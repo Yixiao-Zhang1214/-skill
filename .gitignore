@@ -1,0 +1,18 @@
+.DS_Store
+.superpowers/
+.codex-repo/
+__pycache__/
+*.py[cod]
+
+# Local credentials and environment state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor and local scratch files
+.idea/
+.vscode/
+*.swp
+*.tmp

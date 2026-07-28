@@ -1,0 +1,91 @@
+# Product Manual Visual Guide
+
+The report is a compact product manual, not a marketing page or dashboard.
+
+## Design read
+
+Design for a curious nontechnical reader. The page should feel calm, precise, and inviting. Use native HTML, CSS, and small progressive-enhancement JavaScript.
+
+Default dials:
+
+- design variance: 4 of 10
+- motion intensity: 3 of 10
+- visual density: 5 of 10
+
+## Visual language
+
+- On desktop, use one readable content column with a sticky, collapsible left-side chapter list.
+- On small screens, move the chapter list above the content and make it horizontally scrollable.
+- Use a warm off-white canvas with neutral surfaces and one blue-teal accent.
+- Keep green out of neutral backgrounds. Reserve teal for links, active navigation, step lines, borders, and selected states.
+- Render matching trigger examples with a pale cyan-green fill and a dark teal outline. Keep non-trigger examples warm neutral.
+- Prefer PingFang SC and PingFang TC for Chinese, with native system fallbacks.
+- Keep the report title at 30px or below and chapter titles at 22px or below.
+- Use one restrained radius system.
+- Prefer whitespace, typography, and hairlines over containers.
+- Use system fonts only.
+- Support automatic light and dark modes.
+- Avoid gradients, glass effects, decorative status dots, fake screenshots, and generic three-card rows.
+- Do not use em dash or en dash characters in visible copy.
+
+## Chapter rhythm
+
+Each chapter gets one dominant visual:
+
+- summary: one or two natural sentences plus three visual facts for audience, input, and output
+- problem: before and after contrast
+- triggers: static highlighted user utterances with reasons
+- workflow: compact two-column action grid
+- composition: expandable file tree
+- dependencies: required, optional, and missing states
+- strengths: annotated design choices
+- limitations: risk and uncertainty map
+- lessons: copyable patterns
+- alternatives: horizontal comparison rail or compact table
+- conclusion: best fit, poor fit, next action
+
+Do not repeat the same layout family for consecutive chapters.
+
+## Interaction rules
+
+- Essential content must exist in the HTML before JavaScript runs.
+- Use buttons only for real state changes and links for navigation.
+- Preserve visible keyboard focus.
+- Make hit targets at least 40 by 40 CSS pixels where practical.
+- Use `details` for evidence disclosure.
+- Use `IntersectionObserver`, not scroll event listeners.
+- Do not add a reading progress bar or selectable trigger effect.
+- Remember the desktop navigation state when local storage is available.
+- Use low-shadow, one-pixel hover lift only on bounded content surfaces.
+- Motion must communicate focus or state change.
+- Respect `prefers-reduced-motion`.
+
+## Responsive rules
+
+- At 320px, collapse diagrams into readable vertical sequences.
+- Never require horizontal page scrolling.
+- Allow comparison rails to scroll within their own region.
+- Keep body lines near 65 characters.
+- Use `clamp()` for type and spacing.
+- At 1280 by 720, the first screen should show the title, summary facts, and the start of the next chapter.
+
+## Copy rules
+
+- Use short chapter titles in the report language.
+- Start with the conclusion.
+- Keep body paragraphs short.
+- Explain technical names next to the first use.
+- Label inference and missing evidence where the claim appears.
+- Do not repeat the same conclusion in multiple chapters.
+
+## Preflight
+
+- One accent color across the page.
+- No external runtime resources.
+- No hidden essential content.
+- No duplicate IDs or broken anchors.
+- No em dash or en dash in visible copy.
+- Light and dark modes both readable.
+- Keyboard focus visible.
+- Reduced motion supported.
+- Print output remains coherent.

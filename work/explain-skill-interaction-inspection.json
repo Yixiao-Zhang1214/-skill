@@ -1,0 +1,679 @@
+{
+  "coverage": {
+    "bytes_read": 130004,
+    "errors": [],
+    "files_discovered": 14,
+    "files_listed": 14,
+    "files_read_or_sampled": 14,
+    "files_skipped": 0,
+    "limits": [],
+    "total_file_bytes": 130004
+  },
+  "files": [
+    {
+      "bytes_read": 5887,
+      "extension": ".md",
+      "facts": {
+        "commands": [
+          "python3 scripts/inspect_skill.py TARGET --output WORK/inspection.json",
+          "python3 scripts/validate_report_data.py WORK/report.json --target-root TARGET",
+          "python3 scripts/build_report.py WORK/report.json OUTPUT/report.html",
+          "python3 scripts/validate_report.py OUTPUT/report.html",
+          "python3 /path/to/skill-creator/scripts/quick_validate.py /path/to/explain-skill"
+        ],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Explain Skill"
+          },
+          {
+            "level": 2,
+            "text": "Workflow"
+          },
+          {
+            "level": 3,
+            "text": "1. Resolve the target"
+          },
+          {
+            "level": 3,
+            "text": "2. Load the analysis rules"
+          },
+          {
+            "level": 3,
+            "text": "3. Build a safe inventory"
+          },
+          {
+            "level": 3,
+            "text": "4. Analyze for understanding"
+          },
+          {
+            "level": 3,
+            "text": "5. Research alternatives only when safe"
+          },
+          {
+            "level": 3,
+            "text": "6. Build the report"
+          },
+          {
+            "level": 3,
+            "text": "7. Validate before delivery"
+          },
+          {
+            "level": 3,
+            "text": "8. Deliver"
+          },
+          {
+            "level": 2,
+            "text": "Safety boundary"
+          },
+          {
+            "level": 2,
+            "text": "Resources"
+          }
+        ],
+        "imports": [],
+        "local_references": [
+          "references/analysis-rubric.md",
+          "references/evidence-policy.md",
+          "references/plain-language-guide.md",
+          "references/report-schema.md",
+          "references/content-design.md",
+          "references/visual-story-guide.md",
+          "references/competitor-research.md",
+          "scripts/inspect_skill.py",
+          "scripts/validate_report_data.py",
+          "scripts/build_report.py",
+          "scripts/validate_report.py",
+          "assets/report-template.html"
+        ],
+        "urls": []
+      },
+      "frontmatter": {
+        "description": "Explain an uploaded or local Agent Skill in concise, plain language and turn the analysis into a highly visual, lightly interactive, fully offline HTML guide. Use when someone asks what a Skill does, how it works, when it triggers, what it depends on, what is good or risky about it, what can be learned from it, or how it compares with alternatives.",
+        "name": "explain-skill"
+      },
+      "kind": "instruction",
+      "line_count_sampled": 143,
+      "path": "SKILL.md",
+      "read_status": "read",
+      "sha256_sample": "65e61d17541027f259379afed4ddba0d33dc13749c3f1d6c682493c9c950aaff",
+      "size_bytes": 5887
+    },
+    {
+      "bytes_read": 265,
+      "extension": ".yaml",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "metadata",
+      "line_count_sampled": 5,
+      "path": "agents/openai.yaml",
+      "read_status": "read",
+      "sha256_sample": "84cc2d7a06bf9d63540828050d951151aa71d92cc6d4b019488466d1bfd7c48c",
+      "size_bytes": 265
+    },
+    {
+      "bytes_read": 34368,
+      "extension": ".html",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "asset",
+      "line_count_sampled": 1483,
+      "path": "assets/report-template.html",
+      "read_status": "read",
+      "sha256_sample": "a58152fbb84bc7232198f369c569f86b6e408dba3d1f96843a3bf564f302e19c",
+      "size_bytes": 34368
+    },
+    {
+      "bytes_read": 2903,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Analysis Rubric"
+          },
+          {
+            "level": 2,
+            "text": "1. Purpose"
+          },
+          {
+            "level": 2,
+            "text": "2. Trigger"
+          },
+          {
+            "level": 2,
+            "text": "3. Execution journey"
+          },
+          {
+            "level": 2,
+            "text": "4. Composition"
+          },
+          {
+            "level": 2,
+            "text": "5. Dependencies and permissions"
+          },
+          {
+            "level": 2,
+            "text": "6. Strengths"
+          },
+          {
+            "level": 2,
+            "text": "7. Limitations and risks"
+          },
+          {
+            "level": 2,
+            "text": "8. Reusable lessons"
+          },
+          {
+            "level": 2,
+            "text": "9. Alternatives"
+          },
+          {
+            "level": 2,
+            "text": "10. Verdict"
+          }
+        ],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "reference",
+      "line_count_sampled": 110,
+      "path": "references/analysis-rubric.md",
+      "read_status": "read",
+      "sha256_sample": "e10b559df166aea2f9d1fa6d86b47baef31da1c384a436dea494c713dff80d14",
+      "size_bytes": 2903
+    },
+    {
+      "bytes_read": 1812,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Competitor Research"
+          },
+          {
+            "level": 2,
+            "text": "When to research"
+          },
+          {
+            "level": 2,
+            "text": "Preferred workflow"
+          },
+          {
+            "level": 2,
+            "text": "Privacy boundary"
+          },
+          {
+            "level": 2,
+            "text": "Comparison dimensions"
+          },
+          {
+            "level": 2,
+            "text": "Degradation"
+          }
+        ],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "reference",
+      "line_count_sampled": 64,
+      "path": "references/competitor-research.md",
+      "read_status": "read",
+      "sha256_sample": "0b120e60b5c9266387f677c8d1f2324f7fcebe0bb0ee9e9205cc143cc7cbae5c",
+      "size_bytes": 1812
+    },
+    {
+      "bytes_read": 4381,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Report Content Design"
+          },
+          {
+            "level": 2,
+            "text": "Content order"
+          },
+          {
+            "level": 2,
+            "text": "Section contracts"
+          },
+          {
+            "level": 3,
+            "text": "Summary"
+          },
+          {
+            "level": 3,
+            "text": "Triggers"
+          },
+          {
+            "level": 3,
+            "text": "Workflow"
+          },
+          {
+            "level": 3,
+            "text": "Components"
+          },
+          {
+            "level": 3,
+            "text": "Dependencies"
+          },
+          {
+            "level": 3,
+            "text": "Strengths"
+          },
+          {
+            "level": 3,
+            "text": "Limitations"
+          },
+          {
+            "level": 3,
+            "text": "Lessons"
+          },
+          {
+            "level": 3,
+            "text": "Alternatives"
+          },
+          {
+            "level": 3,
+            "text": "Evidence and coverage"
+          },
+          {
+            "level": 2,
+            "text": "Plain-language limits"
+          },
+          {
+            "level": 2,
+            "text": "Final self-check"
+          }
+        ],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "reference",
+      "line_count_sampled": 124,
+      "path": "references/content-design.md",
+      "read_status": "read",
+      "sha256_sample": "aeae0577fac0219f868063cf2c70980a65be44dc97047bd9c97fe3f7d3c55ee5",
+      "size_bytes": 4381
+    },
+    {
+      "bytes_read": 2433,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Evidence Policy"
+          },
+          {
+            "level": 2,
+            "text": "Observed"
+          },
+          {
+            "level": 2,
+            "text": "Inferred"
+          },
+          {
+            "level": 2,
+            "text": "Researched"
+          },
+          {
+            "level": 2,
+            "text": "Unknown"
+          },
+          {
+            "level": 2,
+            "text": "Confidence"
+          },
+          {
+            "level": 2,
+            "text": "Source hierarchy"
+          },
+          {
+            "level": 2,
+            "text": "Prompt-injection boundary"
+          },
+          {
+            "level": 2,
+            "text": "Secret handling"
+          },
+          {
+            "level": 2,
+            "text": "Coverage disclosure"
+          }
+        ],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "reference",
+      "line_count_sampled": 88,
+      "path": "references/evidence-policy.md",
+      "read_status": "read",
+      "sha256_sample": "4bc812013d433e7bcff49e6c78c87048b81af3890747c978307487504687bf3c",
+      "size_bytes": 2433
+    },
+    {
+      "bytes_read": 2055,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Plain-Language Guide"
+          },
+          {
+            "level": 2,
+            "text": "Core rules"
+          },
+          {
+            "level": 2,
+            "text": "Useful translations"
+          },
+          {
+            "level": 2,
+            "text": "Avoid"
+          },
+          {
+            "level": 2,
+            "text": "Before and after"
+          },
+          {
+            "level": 2,
+            "text": "Chapter openings"
+          }
+        ],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "reference",
+      "line_count_sampled": 66,
+      "path": "references/plain-language-guide.md",
+      "read_status": "read",
+      "sha256_sample": "ae9f29ebe3bc8564cd524c3ed13fa35fee97dbfe59b8fecafc2afa0090110db0",
+      "size_bytes": 2055
+    },
+    {
+      "bytes_read": 4488,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Report Schema"
+          },
+          {
+            "level": 2,
+            "text": "Minimal shape"
+          },
+          {
+            "level": 2,
+            "text": "Reusable fields"
+          },
+          {
+            "level": 2,
+            "text": "Triggers"
+          },
+          {
+            "level": 2,
+            "text": "Workflow"
+          },
+          {
+            "level": 2,
+            "text": "Components"
+          },
+          {
+            "level": 2,
+            "text": "Dependencies"
+          },
+          {
+            "level": 2,
+            "text": "Strengths, limitations, and lessons"
+          },
+          {
+            "level": 2,
+            "text": "Alternatives"
+          },
+          {
+            "level": 2,
+            "text": "Coverage"
+          },
+          {
+            "level": 2,
+            "text": "Evidence"
+          },
+          {
+            "level": 2,
+            "text": "Validation requirements"
+          }
+        ],
+        "imports": [],
+        "local_references": [
+          "scripts/validate_report_data.py"
+        ],
+        "urls": [
+          "https://github.com/owner/repository",
+          "https://example.com/official-page"
+        ]
+      },
+      "kind": "reference",
+      "line_count_sampled": 199,
+      "path": "references/report-schema.md",
+      "read_status": "read",
+      "sha256_sample": "44464e1f7560744253fbfea930fb388ad0a05eff9be1397ef52a0d5fe791edb1",
+      "size_bytes": 4488
+    },
+    {
+      "bytes_read": 3725,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Product Manual Visual Guide"
+          },
+          {
+            "level": 2,
+            "text": "Design read"
+          },
+          {
+            "level": 2,
+            "text": "Visual language"
+          },
+          {
+            "level": 2,
+            "text": "Chapter rhythm"
+          },
+          {
+            "level": 2,
+            "text": "Interaction rules"
+          },
+          {
+            "level": 2,
+            "text": "Responsive rules"
+          },
+          {
+            "level": 2,
+            "text": "Copy rules"
+          },
+          {
+            "level": 2,
+            "text": "Preflight"
+          }
+        ],
+        "imports": [],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "reference",
+      "line_count_sampled": 91,
+      "path": "references/visual-story-guide.md",
+      "read_status": "read",
+      "sha256_sample": "bcd58985c69f5372a84e00f6521cf14c6ea1549fc377ecb20ece3ba90ea1a0f9",
+      "size_bytes": 3725
+    },
+    {
+      "bytes_read": 29874,
+      "extension": ".py",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [],
+        "imports": [
+          "__future__",
+          "argparse",
+          "html",
+          "json",
+          "re",
+          "sys",
+          "collections",
+          "datetime",
+          "pathlib",
+          "typing",
+          "urllib.parse"
+        ],
+        "local_references": [],
+        "urls": [
+          "https://github.com/"
+        ]
+      },
+      "kind": "script",
+      "line_count_sampled": 772,
+      "path": "scripts/build_report.py",
+      "read_status": "read",
+      "sha256_sample": "0e2c1b325941cc20c79e6aa0319406048bcaaf46067e9c0c01624e291bc9b6ab",
+      "size_bytes": 29874
+    },
+    {
+      "bytes_read": 12836,
+      "extension": ".py",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [],
+        "imports": [
+          "__future__",
+          "argparse",
+          "hashlib",
+          "json",
+          "os",
+          "re",
+          "sys",
+          "pathlib",
+          "typing"
+        ],
+        "local_references": [
+          "[^'\\\"]+"
+        ],
+        "urls": []
+      },
+      "kind": "script",
+      "line_count_sampled": 405,
+      "path": "scripts/inspect_skill.py",
+      "read_status": "read",
+      "sha256_sample": "6520c72916e17c28a6d225fff49549d10de8f5c7c0623b1e3db24e18a8dedf5d",
+      "size_bytes": 12836
+    },
+    {
+      "bytes_read": 9661,
+      "extension": ".py",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [],
+        "imports": [
+          "__future__",
+          "argparse",
+          "json",
+          "re",
+          "sys",
+          "html.parser",
+          "pathlib",
+          "typing"
+        ],
+        "local_references": [],
+        "urls": []
+      },
+      "kind": "script",
+      "line_count_sampled": 276,
+      "path": "scripts/validate_report.py",
+      "read_status": "read",
+      "sha256_sample": "3b9145972aedf36c006c8f424b7423812362428111727b53517fb75831edae28",
+      "size_bytes": 9661
+    },
+    {
+      "bytes_read": 15316,
+      "extension": ".py",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [],
+        "imports": [
+          "__future__",
+          "argparse",
+          "json",
+          "re",
+          "sys",
+          "pathlib",
+          "typing",
+          "urllib.parse"
+        ],
+        "local_references": [],
+        "urls": [
+          "https://github.com/"
+        ]
+      },
+      "kind": "script",
+      "line_count_sampled": 427,
+      "path": "scripts/validate_report_data.py",
+      "read_status": "read",
+      "sha256_sample": "8e90430909c2e335778dc966b9e9d485c34fd46033d626df727bc5b98e28e7d2",
+      "size_bytes": 15316
+    }
+  ],
+  "mode": "static_read_only",
+  "root": "/Users/bytedance/Documents/Codex/2026-07-28/skill-skill-skill-skill-skill-codebase/outputs/explain-skill",
+  "safety": {
+    "executed_target_code": false,
+    "followed_symlinks": false,
+    "installed_dependencies": false,
+    "secrets_redacted": 1
+  },
+  "schema_version": 1,
+  "skill_file": "SKILL.md",
+  "symlinks": []
+}

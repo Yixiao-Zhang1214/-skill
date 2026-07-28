@@ -1,0 +1,61 @@
+{
+  "coverage": {
+    "bytes_read": 606,
+    "errors": [],
+    "files_discovered": 2,
+    "files_listed": 1,
+    "files_read_or_sampled": 1,
+    "files_skipped": 0,
+    "limits": [
+      "file count limit reached at 1"
+    ],
+    "total_file_bytes": 606
+  },
+  "files": [
+    {
+      "bytes_read": 606,
+      "extension": ".md",
+      "facts": {
+        "commands": [],
+        "environment_variables": [],
+        "headings": [
+          {
+            "level": 1,
+            "text": "Meeting Brief"
+          },
+          {
+            "level": 2,
+            "text": "Workflow"
+          }
+        ],
+        "imports": [],
+        "local_references": [
+          "references/brief-format.md",
+          "scripts/normalize_dates.py"
+        ],
+        "urls": []
+      },
+      "frontmatter": {
+        "description": "Turn meeting notes into a short brief with decisions, open questions, and owners. Use when a user asks to summarize a meeting or prepare a follow-up.",
+        "name": "meeting-brief"
+      },
+      "kind": "instruction",
+      "line_count_sampled": 18,
+      "path": "SKILL.md",
+      "read_status": "read",
+      "sha256_sample": "e07c40f681af1f56b10705c8087a5f164322b15ce2db9702af395e80861eb32e",
+      "size_bytes": 606
+    }
+  ],
+  "mode": "static_read_only",
+  "root": "/Users/bytedance/Documents/Codex/2026-07-28/skill-skill-skill-skill-skill-codebase/work/fixtures/mini-skill",
+  "safety": {
+    "executed_target_code": false,
+    "followed_symlinks": false,
+    "installed_dependencies": false,
+    "secrets_redacted": 0
+  },
+  "schema_version": 1,
+  "skill_file": "SKILL.md",
+  "symlinks": []
+}

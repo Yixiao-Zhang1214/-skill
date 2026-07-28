@@ -1,0 +1,4 @@
+interface:
+  display_name: "Meeting Brief"
+  short_description: "Turn notes into a clear follow-up"
+  default_prompt: "Use $meeting-brief to turn these notes into a concise follow-up."

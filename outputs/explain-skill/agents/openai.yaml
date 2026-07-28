@@ -1,0 +1,5 @@
+interface:
+  display_name: "Explain Skill"
+  short_description: "Turn any Agent Skill into a clear visual guide"
+  brand_color: "#087563"
+  default_prompt: "Use $explain-skill to analyze this Skill and create a plain-language, evidence-backed, offline HTML guide."

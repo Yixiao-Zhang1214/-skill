@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "title": "看懂 Meeting Brief",
+    "skill_name": "meeting-brief",
+    "generated_at": "2026-07-28T16:30:00+08:00",
+    "language": "zh-CN",
+    "confidence": "high",
+    "research_status": "not_performed"
+  },
+  "summary": {
+    "one_liner": "它把散乱的会议笔记整理成一份可以直接跟进的短简报。",
+    "audience": "需要快速确认决定、负责人和待解决问题的人",
+    "problem": "会议信息散在笔记里，决定、负责人和截止日期容易被漏掉。",
+    "verdict": "这是一个范围小、边界清楚的整理型 Skill。它适合把已有笔记变成行动材料，不负责替你判断会议中没有说清的事实。",
+    "best_for": [
+      "会后快速整理决定和负责人",
+      "为跟进邮件准备结构化内容",
+      "从长笔记中提取未解决问题"
+    ],
+    "not_for": [
+      "自动参加会议或生成逐字稿",
+      "在原始笔记没有信息时猜测负责人",
+      "需要复杂项目管理同步的场景"
+    ]
+  },
+  "triggers": [
+    {
+      "phrase": "帮我总结这次会议",
+      "kind": "declared",
+      "why": "Skill 的描述明确把总结会议列为使用场景。",
+      "evidence_ids": ["ev-description"]
+    },
+    {
+      "phrase": "把这些笔记整理成跟进清单",
+      "kind": "inferred",
+      "why": "输出包含决定、负责人、日期和开放问题，适合会后跟进。",
+      "evidence_ids": ["ev-description", "ev-format"]
+    },
+    {
+      "phrase": "帮我加入下周的客户会议",
+      "kind": "non_trigger",
+      "why": "这个 Skill 只处理已经存在的笔记，没有入会能力。",
+      "evidence_ids": ["ev-overview"]
+    }
+  ],
+  "workflow": [
+    {
+      "action": "读取会议笔记",
+      "purpose": "找到决定、问题、负责人和日期。",
+      "input": "用户提供的会议笔记",
+      "output": "四类待整理信息",
+      "optional": false,
+      "evidence_ids": ["ev-workflow-1"]
+    },
+    {
+      "action": "套用简报结构",
+      "purpose": "让每次输出都按同一种方式组织。",
+      "input": "已识别的信息",
+      "output": "决定、负责人、截止日期和开放问题",
+      "optional": false,
+      "evidence_ids": ["ev-workflow-2", "ev-format"]
+    },
+    {
+      "action": "规范日期",
+      "purpose": "只在日期表达不一致时做标准化。",
+      "input": "需要规范的日期",
+      "output": "统一格式的日期",
+      "optional": true,
+      "evidence_ids": ["ev-workflow-3", "ev-script"]
+    },
+    {
+      "action": "核对日历",
+      "purpose": "有日历权限时，再确认日期是否准确。",
+      "input": "简报中的日期",
+      "output": "经过核对的日期",
+      "optional": true,
+      "evidence_ids": ["ev-calendar"]
+    },
+    {
+      "action": "交付 Markdown",
+      "purpose": "得到一份容易复制、发送和继续编辑的简报。",
+      "input": "整理后的全部内容",
+      "output": "Markdown 简报",
+      "optional": false,
+      "evidence_ids": ["ev-delivery"]
+    }
+  ],
+  "components": [
+    {
+      "path": "SKILL.md",
+      "role": "说明触发条件、工作顺序和不能猜测负责人的边界。",
+      "kind": "instruction",
+      "importance": "core",
+      "evidence_ids": ["ev-description", "ev-boundary"]
+    },
+    {
+      "path": "references/brief-format.md",
+      "role": "定义输出需要包含的四类信息和默认长度。",
+      "kind": "reference",
+      "importance": "core",
+      "evidence_ids": ["ev-format", "ev-length"]
+    },
+    {
+      "path": "scripts/normalize_dates.py",
+      "role": "提供日期和时区相关的基础处理。",
+      "kind": "script",
+      "importance": "supporting",
+      "evidence_ids": ["ev-script"]
+    },
+    {
+      "path": "agents/openai.yaml",
+      "role": "提供界面名称、简短说明和默认调用提示。",
+      "kind": "metadata",
+      "importance": "supporting",
+      "evidence_ids": ["ev-metadata"]
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "会议笔记",
+      "kind": "required",
+      "purpose": "这是所有决定和待办的事实来源。",
+      "data_access": "用户提供的会议内容，可能包含内部信息。",
+      "fallback": "没有笔记时不能生成可靠简报。",
+      "risk": "不应把缺失信息补成事实。",
+      "evidence_ids": ["ev-overview", "ev-boundary"]
+    },
+    {
+      "name": "Python 3",
+      "kind": "optional_runtime",
+      "purpose": "在需要时运行日期规范脚本。",
+      "data_access": "传给脚本的日期和 MEETING_TIMEZONE 环境变量。",
+      "fallback": "直接保留原始日期，并提示用户核对。",
+      "risk": "静态检查没有证明脚本在所有环境都能运行。",
+      "evidence_ids": ["ev-script"]
+    },
+    {
+      "name": "日历访问",
+      "kind": "optional_tool",
+      "purpose": "核对笔记中的会议日期。",
+      "data_access": "用户账号可见的日历事件。",
+      "fallback": "跳过核对，并标注日期来自原始笔记。",
+      "risk": "需要用户已有权限，不应静默扩大访问范围。",
+      "evidence_ids": ["ev-calendar"]
+    }
+  ],
+  "strengths": [
+    {
+      "title": "触发条件很具体",
+      "plain": "用户说总结会议或准备跟进时，它知道自己该介入。",
+      "detail": "描述同时给出任务类型和两个常见说法，降低误触发。",
+      "evidence_ids": ["ev-description"],
+      "confidence": "high"
+    },
+    {
+      "title": "输出结构可预测",
+      "plain": "每份简报都围绕决定、负责人、日期和问题展开。",
+      "detail": "独立参考文件让格式规则可以修改，不需要重写主流程。",
+      "evidence_ids": ["ev-format"],
+      "confidence": "high"
+    },
+    {
+      "title": "明确禁止猜负责人",
+      "plain": "信息不够时保持空白，比编造一个看起来完整的答案更可靠。",
+      "detail": "这条边界直接写在主说明中，优先级清楚。",
+      "evidence_ids": ["ev-boundary"],
+      "confidence": "high"
+    }
+  ],
+  "limitations": [
+    {
+      "title": "没有证明运行效果",
+      "plain": "本报告只读取了文件，没有真正运行日期脚本或连接日历。",
+      "detail": "静态分析可以解释意图，但不能验证权限、环境和异常处理。",
+      "severity": "medium",
+      "mitigation": "用一份包含多种日期格式的样例笔记做受控测试。",
+      "evidence_ids": ["ev-script", "ev-calendar"],
+      "confidence": "high"
+    },
+    {
+      "title": "日期脚本能力有限",
+      "plain": "脚本目前只返回时区名称和今天的日期，没有解析自然语言日期。",
+      "detail": "文件名暗示日期规范化，但可见函数还没有覆盖完整的规范化流程。",
+      "severity": "medium",
+      "mitigation": "补充输入解析、错误处理和固定样例测试。",
+      "evidence_ids": ["ev-script"],
+      "confidence": "high"
+    },
+    {
+      "title": "日历依赖没有写清接口",
+      "plain": "主流程提到日历访问，但没有指定用哪个工具或如何处理失败。",
+      "detail": "这会让不同运行环境做出不一致的选择。",
+      "severity": "low",
+      "mitigation": "写明首选工具、只读权限和无法访问时的提示。",
+      "evidence_ids": ["ev-calendar"],
+      "confidence": "high"
+    }
+  ],
+  "lessons": [
+    {
+      "title": "把输出格式单独存放",
+      "pattern": "主流程负责顺序，参考文件负责格式",
+      "plain": "这样修改简报结构时，不会让主说明变得越来越长。",
+      "copy_when": "输出模板会迭代，但核心任务步骤稳定。",
+      "caution": "主流程仍要明确何时读取这份参考。",
+      "evidence_ids": ["ev-workflow-2", "ev-format"],
+      "confidence": "high"
+    },
+    {
+      "title": "把不能做的事写成一句硬边界",
+      "pattern": "明确禁止高风险猜测",
+      "plain": "短而具体的限制比笼统提醒更容易执行。",
+      "copy_when": "任务可能诱导模型补全缺失事实。",
+      "caution": "边界要说明缺失时应该怎样处理。",
+      "evidence_ids": ["ev-boundary"],
+      "confidence": "high"
+    },
+    {
+      "title": "可选能力要有退路",
+      "pattern": "增强步骤不阻塞核心输出",
+      "plain": "即使没有日历，仍然可以基于笔记生成简报。",
+      "copy_when": "Skill 会在权限和工具不一致的环境运行。",
+      "caution": "当前文件没有明确写出退路，这是可以继续补强的地方。",
+      "evidence_ids": ["ev-calendar"],
+      "confidence": "medium"
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "通用对话助手",
+      "category": "substitute",
+      "best_at": "临时、快速地总结一份笔记。",
+      "tradeoff": "输出结构和不猜测规则不一定稳定。",
+      "source_url": "",
+      "source_label": "",
+      "retrieved_at": ""
+    },
+    {
+      "name": "人工会议模板",
+      "category": "substitute",
+      "best_at": "团队已经有固定流程，而且会议数量不多。",
+      "tradeoff": "需要人手从笔记中提取和填入信息。",
+      "source_url": "",
+      "source_label": "",
+      "retrieved_at": ""
+    },
+    {
+      "name": "会议转录与总结产品",
+      "category": "adjacent",
+      "best_at": "从录音、逐字稿到摘要的一体化流程。",
+      "tradeoff": "通常需要账号、录音权限和外部数据处理。",
+      "source_url": "",
+      "source_label": "",
+      "retrieved_at": ""
+    }
+  ],
+  "next_actions": [
+    "补充日期脚本的真实解析和错误处理。",
+    "写清日历工具、只读权限和失败时的回退。",
+    "用三份真实风格的会议笔记做端到端测试。"
+  ],
+  "coverage": {
+    "files_discovered": 4,
+    "files_read": 4,
+    "files_skipped": 0,
+    "bytes_read": 1144,
+    "limits": [
+      "所有发现的文本文件都已读取，没有触发大小限制。"
+    ],
+    "blind_spots": [
+      "没有执行日期脚本。",
+      "没有连接任何日历。",
+      "没有用真实会议笔记测试最终输出质量。"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "ev-description",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 3,
+      "heading": "",
+      "excerpt": "Turn meeting notes into a short brief with decisions, open questions, and owners.",
+      "note": "同一段描述还列出总结会议和准备跟进两个触发场景。"
+    },
+    {
+      "id": "ev-overview",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 8,
+      "heading": "Meeting Brief",
+      "excerpt": "Read the supplied notes and write a concise follow-up brief.",
+      "note": ""
+    },
+    {
+      "id": "ev-workflow-1",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 12,
+      "heading": "Workflow",
+      "excerpt": "Identify decisions, open questions, owners, and dates.",
+      "note": ""
+    },
+    {
+      "id": "ev-workflow-2",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 13,
+      "heading": "Workflow",
+      "excerpt": "Read references/brief-format.md.",
+      "note": ""
+    },
+    {
+      "id": "ev-workflow-3",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 14,
+      "heading": "Workflow",
+      "excerpt": "Run scripts/normalize_dates.py only when dates need normalization.",
+      "note": "这是目标 Skill 的指令。本报告没有执行它。"
+    },
+    {
+      "id": "ev-calendar",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 15,
+      "heading": "Workflow",
+      "excerpt": "If calendar access is available, verify dates before delivery.",
+      "note": ""
+    },
+    {
+      "id": "ev-delivery",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 16,
+      "heading": "Workflow",
+      "excerpt": "Save the result as Markdown.",
+      "note": ""
+    },
+    {
+      "id": "ev-boundary",
+      "claim_type": "observed",
+      "path": "SKILL.md",
+      "line": 18,
+      "heading": "",
+      "excerpt": "Do not invent an owner when the notes do not name one.",
+      "note": ""
+    },
+    {
+      "id": "ev-format",
+      "claim_type": "observed",
+      "path": "references/brief-format.md",
+      "line": 3,
+      "heading": "Brief Format",
+      "excerpt": "Use these headings: Decision, Owner, Due date, Open question.",
+      "note": ""
+    },
+    {
+      "id": "ev-length",
+      "claim_type": "observed",
+      "path": "references/brief-format.md",
+      "line": 10,
+      "heading": "Brief Format",
+      "excerpt": "Keep the brief below 500 words unless the user asks for more detail.",
+      "note": ""
+    },
+    {
+      "id": "ev-script",
+      "claim_type": "observed",
+      "path": "scripts/normalize_dates.py",
+      "line": 1,
+      "heading": "",
+      "excerpt": "The file imports datetime and os, reads MEETING_TIMEZONE, and returns today's ISO date.",
+      "note": "这是静态代码阅读结果，没有运行脚本。"
+    },
+    {
+      "id": "ev-metadata",
+      "claim_type": "observed",
+      "path": "agents/openai.yaml",
+      "line": 1,
+      "heading": "",
+      "excerpt": "The metadata names the Skill Meeting Brief and provides a default prompt.",
+      "note": ""
+    }
+  ]
+}
