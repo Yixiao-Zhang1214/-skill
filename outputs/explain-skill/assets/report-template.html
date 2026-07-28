@@ -462,6 +462,7 @@
       position: relative;
       min-width: 0;
       padding: 18px 38px 18px 18px;
+      transition: background-color var(--motion);
     }
 
     .u-flow-item + .u-flow-item {
@@ -491,6 +492,9 @@
       font-size: 1rem;
       font-weight: 700;
       transform: translateY(-50%);
+      transition:
+        color var(--motion),
+        transform var(--motion);
     }
 
     .u-flow-item:last-child .u-flow-arrow {
@@ -1694,6 +1698,14 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
+      .u-flow-item:hover {
+        background: color-mix(in srgb, var(--accent-soft) 58%, var(--surface));
+      }
+
+      .u-flow-item:hover .u-flow-arrow {
+        transform: translate(3px, -50%);
+      }
+
       .summary-fact:hover,
       .state:hover,
       .trigger-item:hover,
@@ -2045,6 +2057,16 @@
       .alternative:hover,
       .evidence-ref:hover {
         transform: none !important;
+      }
+
+      .u-flow-item:hover .u-flow-arrow {
+        transform: translateY(-50%);
+      }
+    }
+
+    @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+      .u-flow-item:not(:last-child):hover .u-flow-arrow {
+        transform: rotate(90deg);
       }
     }
 

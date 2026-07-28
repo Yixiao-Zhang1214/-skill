@@ -56,8 +56,8 @@ The JSON is the single source for two reading modes:
 
 Explain, in this order:
 
-1. The purpose in one or two natural sentences.
-2. The problem it solves and who benefits.
+1. One natural sentence naming the tool type and the recurring problem it solves.
+2. Who benefits and what decision becomes easier.
 3. The situations that should trigger it.
 4. The end-to-end execution journey.
 5. The files and components that make it work.

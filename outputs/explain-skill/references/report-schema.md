@@ -16,7 +16,7 @@
     "repository_url": "https://github.com/owner/repository"
   },
   "summary": {
-    "one_liner": "One sentence.",
+    "one_liner": "One sentence naming the tool type and the problem it solves.",
     "audience": "Who benefits.",
     "problem": "What repeated problem it removes.",
     "verdict": "A balanced short verdict.",

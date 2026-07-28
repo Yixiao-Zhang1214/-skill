@@ -32,6 +32,7 @@ The default mode has six chapters.
 
 ### Meet it
 
+- Open with one sentence that names the tool type and the problem it solves.
 - Answer input, action, and output in one glance.
 - Use ordinary words before file or tool names.
 - Do not show global confidence in the opening.
@@ -73,8 +74,8 @@ The default mode has six chapters.
 
 ### Summary
 
-- Write one or two natural sentences that name the input, transformation, and useful output when possible.
-- Prefer an explicit sentence boundary over relying on automatic line wrapping.
+- Write one natural sentence that names the tool type and the recurring problem it solves.
+- Leave input, transformation, and output to the three-part flow directly below it.
 - Name a concrete audience, not `everyone`.
 - Describe the repeated problem without marketing language.
 - Write a balanced verdict in one or two sentences.

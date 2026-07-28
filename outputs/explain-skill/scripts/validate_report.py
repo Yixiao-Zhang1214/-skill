@@ -275,6 +275,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     css = "\n".join(parser.styles)
     if CSS_EXTERNAL_RE.search(css):
         errors.append("CSS contains an external @import or URL")
+    if not re.search(r"\.u-flow-item:hover\b", css):
+        errors.append("understand summary flow needs a hover reading state")
     if re.search(r"\.journey-step:hover\b", css):
         errors.append("non-interactive journey steps must not define a hover state")
     script = "\n".join(parser.scripts)

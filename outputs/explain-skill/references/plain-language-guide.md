@@ -13,6 +13,15 @@ Write for an intelligent reader who may not know how Agent Skills are built.
 - Put caveats next to the claim they qualify.
 - Keep paragraphs to three sentences or fewer.
 
+## Opening sentence
+
+The opening `summary.one_liner` is exactly one natural sentence. It must name:
+
+1. what kind of tool the Skill is
+2. what recurring understanding or decision problem it solves
+
+Do not use the opening to repeat the input, process, and output already shown directly below it.
+
 ## Useful translations
 
 | Technical phrase | Plain-language version |

@@ -462,6 +462,7 @@
       position: relative;
       min-width: 0;
       padding: 18px 38px 18px 18px;
+      transition: background-color var(--motion);
     }
 
     .u-flow-item + .u-flow-item {
@@ -491,6 +492,9 @@
       font-size: 1rem;
       font-weight: 700;
       transform: translateY(-50%);
+      transition:
+        color var(--motion),
+        transform var(--motion);
     }
 
     .u-flow-item:last-child .u-flow-arrow {
@@ -1694,6 +1698,14 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
+      .u-flow-item:hover {
+        background: color-mix(in srgb, var(--accent-soft) 58%, var(--surface));
+      }
+
+      .u-flow-item:hover .u-flow-arrow {
+        transform: translate(3px, -50%);
+      }
+
       .summary-fact:hover,
       .state:hover,
       .trigger-item:hover,
@@ -2046,6 +2058,16 @@
       .evidence-ref:hover {
         transform: none !important;
       }
+
+      .u-flow-item:hover .u-flow-arrow {
+        transform: translateY(-50%);
+      }
+    }
+
+    @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+      .u-flow-item:not(:last-child):hover .u-flow-arrow {
+        transform: rotate(90deg);
+      }
     }
 
     @media print {
@@ -2175,7 +2197,7 @@
       <div class="report-mode" data-mode-panel="understand">
       <section class="chapter" id="u-summary" data-chapter data-chapter-mode="understand">
         <header class="chapter-header"><h2>认识它</h2></header>
-        <p class="u-lead">它把散乱的会议笔记整理成一份可以直接跟进的短简报。</p><div class="u-flow" aria-label="认识它"><div class="u-flow-item"><span class="u-flow-label">你给它</span><p>一份已经存在的会议笔记</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">它会做</span><p>找出决定、负责人、日期和未解决问题，并套用固定格式</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">你得到</span><p>一份可直接复制和跟进的 Markdown 简报</p><span class="u-flow-arrow" aria-hidden="true">✓</span></div></div><div class="u-fit-line"><div><strong>适合</strong><ul><li>会后快速整理决定和负责人</li><li>为跟进邮件准备结构化内容</li><li>从长笔记中提取未解决问题</li></ul></div><div><strong>不适合</strong><ul><li>自动参加会议或生成逐字稿</li><li>在原始笔记没有信息时猜测负责人</li><li>需要复杂项目管理同步的场景</li></ul></div></div>
+        <p class="u-lead">Meeting Brief 是一个把散乱会议笔记整理成跟进简报的工具，解决决定、负责人和截止日期容易遗漏的问题。</p><div class="u-flow" aria-label="认识它"><div class="u-flow-item"><span class="u-flow-label">你给它</span><p>一份已经存在的会议笔记</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">它会做</span><p>找出决定、负责人、日期和未解决问题，并套用固定格式</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">你得到</span><p>一份可直接复制和跟进的 Markdown 简报</p><span class="u-flow-arrow" aria-hidden="true">✓</span></div></div><div class="u-fit-line"><div><strong>适合</strong><ul><li>会后快速整理决定和负责人</li><li>为跟进邮件准备结构化内容</li><li>从长笔记中提取未解决问题</li></ul></div><div><strong>不适合</strong><ul><li>自动参加会议或生成逐字稿</li><li>在原始笔记没有信息时猜测负责人</li><li>需要复杂项目管理同步的场景</li></ul></div></div>
       </section>
 
       <section class="chapter" id="u-triggers" data-chapter data-chapter-mode="understand">
@@ -2208,12 +2230,12 @@
       <div class="report-mode" data-mode-panel="professional">
       <section class="chapter" id="summary" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>先用 30 秒看懂</h2></header>
-        <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">它把散乱的会议笔记整理成一份可以直接跟进的短简报。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">人</span><dt>适合谁</dt></div><dd>需要快速确认决定、负责人和待解决问题的人</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">入</span><dt>输入</dt></div><dd>用户提供的会议笔记</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">出</span><dt>输出</dt></div><dd>Markdown 简报</dd></div></dl></div>
+        <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">Meeting Brief 是一个把散乱会议笔记整理成跟进简报的工具，解决决定、负责人和截止日期容易遗漏的问题。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">人</span><dt>适合谁</dt></div><dd>需要快速确认决定、负责人和待解决问题的人</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">入</span><dt>输入</dt></div><dd>用户提供的会议笔记</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">出</span><dt>输出</dt></div><dd>Markdown 简报</dd></div></dl></div>
       </section>
 
       <section class="chapter" id="problem" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它为什么存在</h2></header>
-        <div class="before-after"><div class="state state-before"><p class="state-label">没有它时</p><p>会议信息散在笔记里，决定、负责人和截止日期容易被漏掉。</p></div><div class="state-arrow" aria-hidden="true">→</div><div class="state state-after"><p class="state-label">使用它后</p><p>它把散乱的会议笔记整理成一份可以直接跟进的短简报。</p></div></div>
+        <div class="before-after"><div class="state state-before"><p class="state-label">没有它时</p><p>会议信息散在笔记里，决定、负责人和截止日期容易被漏掉。</p></div><div class="state-arrow" aria-hidden="true">→</div><div class="state state-after"><p class="state-label">使用它后</p><p>Meeting Brief 是一个把散乱会议笔记整理成跟进简报的工具，解决决定、负责人和截止日期容易遗漏的问题。</p></div></div>
       </section>
 
       <section class="chapter" id="triggers" data-chapter data-chapter-mode="professional">

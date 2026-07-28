@@ -9,7 +9,7 @@
     "repository_url": "https://github.com/Yixiao-Zhang1214/-skill"
   },
   "summary": {
-    "one_liner": "它先读懂一个 Agent Skill，再拆解它的用途、流程、依赖与边界。最后生成一份带证据、可离线阅读的 HTML 说明书。",
+    "one_liner": "Explain Skill 是一个把陌生 Skill 翻译成通俗说明书的解读工具，解决普通用户难以快速判断它能做什么、怎么运行和是否适合使用的问题。",
     "audience": "想快速看懂、评估或学习一个陌生 Skill 的普通用户和 Skill 作者",
     "problem": "Skill 的价值、执行方式和风险分散在说明、脚本与参考文件里，非作者很难快速形成完整判断。",
     "verdict": "这是一个重视证据和安全边界的静态解读 Skill。它适合建立可验证的理解，但不能证明目标 Skill 在真实环境中一定能运行。",

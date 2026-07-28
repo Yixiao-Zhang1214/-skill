@@ -462,6 +462,7 @@
       position: relative;
       min-width: 0;
       padding: 18px 38px 18px 18px;
+      transition: background-color var(--motion);
     }
 
     .u-flow-item + .u-flow-item {
@@ -491,6 +492,9 @@
       font-size: 1rem;
       font-weight: 700;
       transform: translateY(-50%);
+      transition:
+        color var(--motion),
+        transform var(--motion);
     }
 
     .u-flow-item:last-child .u-flow-arrow {
@@ -1694,6 +1698,14 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
+      .u-flow-item:hover {
+        background: color-mix(in srgb, var(--accent-soft) 58%, var(--surface));
+      }
+
+      .u-flow-item:hover .u-flow-arrow {
+        transform: translate(3px, -50%);
+      }
+
       .summary-fact:hover,
       .state:hover,
       .trigger-item:hover,
@@ -2046,6 +2058,16 @@
       .evidence-ref:hover {
         transform: none !important;
       }
+
+      .u-flow-item:hover .u-flow-arrow {
+        transform: translateY(-50%);
+      }
+    }
+
+    @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+      .u-flow-item:not(:last-child):hover .u-flow-arrow {
+        transform: rotate(90deg);
+      }
     }
 
     @media print {
@@ -2175,7 +2197,7 @@
       <div class="report-mode" data-mode-panel="understand">
       <section class="chapter" id="u-summary" data-chapter data-chapter-mode="understand">
         <header class="chapter-header"><h2>认识它</h2></header>
-        <p class="u-lead">它先读懂一个 Agent Skill，再拆解它的用途、流程、依赖与边界。最后生成一份带证据、可离线阅读的 HTML 说明书。</p><div class="u-flow" aria-label="认识它"><div class="u-flow-item"><span class="u-flow-label">你给它</span><p>一个 Skill 目录、SKILL.md，或已安全解压的 Skill 文件</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">它会做</span><p>只读检查文件，解释用途、流程、结构、依赖和风险</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">你得到</span><p>一份可离线打开、能追溯证据的 HTML 说明书</p><span class="u-flow-arrow" aria-hidden="true">✓</span></div></div><div class="u-fit-line"><div><strong>适合</strong><ul><li>快速理解一个陌生 Skill 的用途和流程</li><li>检查依赖、权限、边界和证据覆盖</li><li>从现有 Skill 中提炼可复用的写法</li></ul></div><div><strong>不适合</strong><ul><li>执行或安装被分析 Skill</li><li>证明目标 Skill 的真实运行效果</li><li>替代深入的安全审计和受控测试</li></ul></div></div>
+        <p class="u-lead">Explain Skill 是一个把陌生 Skill 翻译成通俗说明书的解读工具，解决普通用户难以快速判断它能做什么、怎么运行和是否适合使用的问题。</p><div class="u-flow" aria-label="认识它"><div class="u-flow-item"><span class="u-flow-label">你给它</span><p>一个 Skill 目录、SKILL.md，或已安全解压的 Skill 文件</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">它会做</span><p>只读检查文件，解释用途、流程、结构、依赖和风险</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">你得到</span><p>一份可离线打开、能追溯证据的 HTML 说明书</p><span class="u-flow-arrow" aria-hidden="true">✓</span></div></div><div class="u-fit-line"><div><strong>适合</strong><ul><li>快速理解一个陌生 Skill 的用途和流程</li><li>检查依赖、权限、边界和证据覆盖</li><li>从现有 Skill 中提炼可复用的写法</li></ul></div><div><strong>不适合</strong><ul><li>执行或安装被分析 Skill</li><li>证明目标 Skill 的真实运行效果</li><li>替代深入的安全审计和受控测试</li></ul></div></div>
       </section>
 
       <section class="chapter" id="u-triggers" data-chapter data-chapter-mode="understand">
@@ -2208,12 +2230,12 @@
       <div class="report-mode" data-mode-panel="professional">
       <section class="chapter" id="summary" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>先用 30 秒看懂</h2></header>
-        <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">它先读懂一个 Agent Skill，再拆解它的用途、流程、依赖与边界。</p><p class="one-liner-sentence one-liner-detail">最后生成一份带证据、可离线阅读的 HTML 说明书。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">人</span><dt>适合谁</dt></div><dd>想快速看懂、评估或学习一个陌生 Skill 的普通用户和 Skill 作者</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">入</span><dt>输入</dt></div><dd>Skill 目录、SKILL.md 或已安全解压的上传内容</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">出</span><dt>输出</dt></div><dd>通过校验的离线说明书</dd></div></dl></div>
+        <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">Explain Skill 是一个把陌生 Skill 翻译成通俗说明书的解读工具，解决普通用户难以快速判断它能做什么、怎么运行和是否适合使用的问题。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">人</span><dt>适合谁</dt></div><dd>想快速看懂、评估或学习一个陌生 Skill 的普通用户和 Skill 作者</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">入</span><dt>输入</dt></div><dd>Skill 目录、SKILL.md 或已安全解压的上传内容</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">出</span><dt>输出</dt></div><dd>通过校验的离线说明书</dd></div></dl></div>
       </section>
 
       <section class="chapter" id="problem" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它为什么存在</h2></header>
-        <div class="before-after"><div class="state state-before"><p class="state-label">没有它时</p><p>Skill 的价值、执行方式和风险分散在说明、脚本与参考文件里，非作者很难快速形成完整判断。</p></div><div class="state-arrow" aria-hidden="true">→</div><div class="state state-after"><p class="state-label">使用它后</p><p>它先读懂一个 Agent Skill，再拆解它的用途、流程、依赖与边界。最后生成一份带证据、可离线阅读的 HTML 说明书。</p></div></div>
+        <div class="before-after"><div class="state state-before"><p class="state-label">没有它时</p><p>Skill 的价值、执行方式和风险分散在说明、脚本与参考文件里，非作者很难快速形成完整判断。</p></div><div class="state-arrow" aria-hidden="true">→</div><div class="state state-after"><p class="state-label">使用它后</p><p>Explain Skill 是一个把陌生 Skill 翻译成通俗说明书的解读工具，解决普通用户难以快速判断它能做什么、怎么运行和是否适合使用的问题。</p></div></div>
       </section>
 
       <section class="chapter" id="triggers" data-chapter data-chapter-mode="professional">
