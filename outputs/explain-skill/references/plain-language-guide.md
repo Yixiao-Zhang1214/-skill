@@ -64,3 +64,30 @@ Open each chapter with:
 3. evidence or detail on demand
 
 Do not begin every chapter with a label, number, or definition.
+
+## Two reading levels
+
+Write each fact once, then choose how much of it to expose.
+
+- In understand mode, lead with what the reader gives, what happens, and what comes back.
+- In professional mode, keep exact paths, dependencies, confidence, evidence, and inspection limits.
+- Do not simplify by removing a boundary that would change the reader's decision.
+- Do not repeat the complete professional paragraph in the short mode.
+
+## Explaining a file tree
+
+For each visible structure item:
+
+1. Give it a plain name, such as `instructions and rules` or `execution tools`.
+2. State what it is.
+3. State what it contributes to this Skill.
+4. Say whether it is core or supporting.
+5. Name only relationships the reader can verify in the same tree.
+
+Prefer:
+
+> `scripts/build_report.py` is the report generator. It turns validated analysis data into one offline HTML file.
+
+Avoid:
+
+> This Python module operationalizes a deterministic presentation pipeline.

@@ -23,6 +23,22 @@
     "best_for": ["Use case"],
     "not_for": ["Boundary"]
   },
+  "understand": {
+    "input": "What the user supplies.",
+    "action": "What the Skill does in plain language.",
+    "output": "What the user receives.",
+    "story_title": "A representative task.",
+    "story_request": "A natural user request.",
+    "story": [],
+    "lesson_indexes": [0],
+    "limitation_indexes": [0]
+  },
+  "structure": {
+    "root_label": "example-skill/",
+    "completeness": "complete",
+    "default_node_id": "structure-skill",
+    "nodes": []
+  },
   "triggers": [],
   "workflow": [],
   "components": [],
@@ -38,6 +54,81 @@
 ```
 
 `meta.repository_url` is optional. When present, it must use HTTPS and point to `github.com`. The report shows it as a compact source link in the header.
+
+## Understand mode
+
+`understand` is a short projection of the same analysis used by the professional report. It does not contain a second verdict.
+
+```json
+{
+  "input": "A Skill directory or SKILL.md.",
+  "action": "Read it without executing target code, then explain the important parts.",
+  "output": "One offline HTML guide.",
+  "story_title": "Hand it one unfamiliar Skill",
+  "story_request": "Help me understand what this Skill does.",
+  "story": [
+    {
+      "title": "Map the files",
+      "plain": "List what exists and record inspection limits.",
+      "result": "A safe file map.",
+      "workflow_indexes": [0, 1]
+    }
+  ],
+  "lesson_indexes": [0, 1, 2],
+  "limitation_indexes": [0, 1]
+}
+```
+
+- Keep `story` between two and five grouped stages.
+- `workflow_indexes` uses zero-based indexes into `workflow`.
+- `lesson_indexes` and `limitation_indexes` use zero-based indexes into their professional collections.
+- Keep each list unique and inside the referenced collection.
+
+## Skill structure
+
+`structure` describes files that actually exist in the inspected Skill.
+
+```json
+{
+  "root_label": "example-skill/",
+  "completeness": "complete",
+  "default_node_id": "structure-skill",
+  "nodes": [
+    {
+      "node_id": "structure-skill",
+      "parent_id": "",
+      "path": "SKILL.md",
+      "node_type": "file",
+      "kind": "instruction",
+      "name": "Instructions and rules",
+      "role": "Defines when the Skill runs and what work it performs.",
+      "importance": "core",
+      "core": true,
+      "child_count": 0,
+      "default_expanded": false,
+      "relations": ["scripts/"],
+      "evidence_ids": ["ev-1"]
+    }
+  ]
+}
+```
+
+Allowed `completeness` values: `complete`, `sampled`, `partial`, `unknown`.
+
+Allowed `node_type` values: `file`, `directory`.
+
+Rules:
+
+- Use one unique `node_id` per node.
+- Use an empty `parent_id` only for top-level nodes.
+- Every non-empty parent must exist and must be a directory.
+- Keep `path` relative to the inspected Skill root.
+- Do not include empty conventional folders or invented files.
+- Set `default_node_id` to an existing file, normally `SKILL.md`.
+- `child_count` must match the number of direct children present in `nodes`.
+- `relations` contains relative paths already present in the structure.
+- Directory evidence may be empty. Material file claims should cite evidence.
+- When inspection is not complete, explain the limitation in `coverage` and use the matching `completeness` value.
 
 ## Reusable fields
 
@@ -66,7 +157,7 @@ Allowed confidence values: `high`, `medium`, `low`, `unknown`. Global confidence
 }
 ```
 
-`kind` is `declared`, `inferred`, or `non_trigger`.
+`kind` is `declared`, `inferred`, `needs_context`, or `non_trigger`.
 
 ## Workflow
 
@@ -189,7 +280,9 @@ For researched evidence, add:
 
 - All top-level keys in the minimal shape are required.
 - `meta.title`, `meta.skill_name`, and `summary.one_liner` must be non-empty.
+- `understand` and `structure` must be objects for new reports.
 - Every referenced evidence ID must exist.
+- Structure node IDs, parent relationships, paths, and direct child counts must be valid.
 - Strings are plain text. Do not place raw HTML in JSON fields.
 - URLs are allowed only for citations. The final document must not load them as runtime resources.
 - Keep the generated HTML below 3 MB unless the user approves a larger artifact.

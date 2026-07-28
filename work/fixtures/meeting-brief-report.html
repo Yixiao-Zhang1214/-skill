@@ -17,9 +17,9 @@
       --faint: #858a83;
       --line: #dadad2;
       --line-strong: #c7c8bf;
-      --accent: #087563;
-      --accent-soft: #ddebe6;
-      --accent-ink: #006451;
+      --accent: #1b735d;
+      --accent-soft: #dce9e3;
+      --accent-ink: #0b6551;
       --on-accent: #fafaf7;
       --risk: #93503c;
       --focus: #007a67;
@@ -127,6 +127,56 @@
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 24px;
       align-items: center;
+    }
+
+    .header-primary {
+      min-width: 0;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-switch {
+      display: none;
+      flex: 0 0 auto;
+      padding: 3px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .js .mode-switch {
+      display: inline-flex;
+    }
+
+    .mode-switch button {
+      min-width: 68px;
+      min-height: 36px;
+      padding: 6px 12px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .76rem;
+      font-weight: 650;
+      white-space: nowrap;
+      transition:
+        color var(--motion),
+        background-color var(--motion),
+        box-shadow var(--motion),
+        transform var(--motion);
+    }
+
+    .mode-switch button[aria-pressed="true"] {
+      color: var(--accent-ink);
+      background: var(--surface);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .mode-switch button:active {
+      transform: scale(.98);
     }
 
     .skill-kicker {
@@ -271,6 +321,17 @@
       list-style: none;
     }
 
+    .chapter-nav .nav-mode-label {
+      margin: 12px 9px 5px;
+      color: var(--faint);
+      font-size: .66rem;
+      font-weight: 650;
+    }
+
+    .js .chapter-nav .nav-mode-label {
+      display: none;
+    }
+
     .chapter-nav a {
       display: block;
       margin: 2px 0;
@@ -324,6 +385,27 @@
       min-width: 0;
     }
 
+    .mode-fallback-title {
+      margin: 34px 0 0;
+      padding-bottom: 12px;
+      color: var(--accent-ink);
+      border-bottom: 1px solid var(--line-strong);
+      font-size: .82rem;
+    }
+
+    .js .mode-fallback-title {
+      display: none;
+    }
+
+    .report-mode {
+      min-width: 0;
+    }
+
+    .js [data-mode-panel][hidden],
+    .js [data-mode-nav][hidden] {
+      display: none !important;
+    }
+
     .chapter {
       padding: 50px 0 56px;
       border-bottom: 1px solid var(--line);
@@ -355,6 +437,566 @@
       margin: 0;
       font-size: 1rem;
       line-height: 1.35;
+    }
+
+    .u-lead {
+      max-width: 34em;
+      margin: 0 0 24px;
+      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+      font-weight: 620;
+      letter-spacing: -.025em;
+      line-height: 1.42;
+    }
+
+    .u-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .u-flow-item {
+      position: relative;
+      min-width: 0;
+      padding: 18px 38px 18px 18px;
+    }
+
+    .u-flow-item + .u-flow-item {
+      border-left: 1px solid var(--line);
+    }
+
+    .u-flow-label,
+    .u-section-hint,
+    .u-request > span {
+      color: var(--faint);
+      font-size: .7rem;
+      font-weight: 650;
+    }
+
+    .u-flow-item p {
+      margin: 7px 0 0;
+      color: var(--ink);
+      font-size: .86rem;
+      line-height: 1.5;
+    }
+
+    .u-flow-arrow {
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      color: var(--accent);
+      font-size: 1rem;
+      font-weight: 700;
+      transform: translateY(-50%);
+    }
+
+    .u-flow-item:last-child .u-flow-arrow {
+      color: var(--accent-ink);
+    }
+
+    .u-fit-line {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .u-fit-line > div {
+      padding-top: 12px;
+      border-top: 2px solid var(--accent);
+    }
+
+    .u-fit-line > div:last-child {
+      border-top-color: var(--line-strong);
+    }
+
+    .u-fit-line strong {
+      font-size: .76rem;
+    }
+
+    .u-fit-line ul {
+      margin: 8px 0 0;
+      padding-left: 1.15rem;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .u-section-hint {
+      max-width: 58ch;
+      margin: -10px 0 16px;
+      line-height: 1.5;
+    }
+
+    .u-choice-layout,
+    .u-story {
+      display: grid;
+      grid-template-columns: minmax(210px, .82fr) minmax(0, 1.18fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .u-choice-list,
+    .u-story-tabs {
+      display: none;
+      gap: 8px;
+    }
+
+    .js .u-choice-list,
+    .js .u-story-tabs {
+      display: grid;
+    }
+
+    .u-choice-button,
+    .u-story-tab {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-align: left;
+      transition:
+        color var(--motion),
+        background-color var(--motion),
+        border-color var(--motion),
+        box-shadow var(--motion),
+        transform var(--motion);
+    }
+
+    .u-choice-button {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .u-choice-button small {
+      flex: 0 0 auto;
+      color: var(--faint);
+      font-size: .64rem;
+    }
+
+    .u-choice-button.is-active,
+    .u-story-tab.is-active {
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .u-choice-stage,
+    .u-story-stage,
+    .u-structure-stage {
+      min-width: 0;
+    }
+
+    .u-choice-detail,
+    .u-story-detail,
+    .u-structure-detail {
+      min-height: 188px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .u-choice-detail + .u-choice-detail,
+    .u-story-detail + .u-story-detail,
+    .u-structure-detail + .u-structure-detail {
+      margin-top: 12px;
+    }
+
+    .js .u-choice-detail:not(.is-active),
+    .js .u-story-detail:not(.is-active),
+    .js .u-structure-detail:not(.is-active) {
+      display: none;
+    }
+
+    .u-decision,
+    .u-importance {
+      color: var(--accent-ink);
+      font-size: .7rem;
+      font-weight: 650;
+    }
+
+    .u-choice-detail[data-kind="non_trigger"] .u-decision {
+      color: var(--risk);
+    }
+
+    .u-choice-detail[data-kind="needs_context"] .u-decision {
+      color: var(--muted);
+    }
+
+    .u-choice-detail blockquote {
+      margin: 14px 0 10px;
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 620;
+    }
+
+    .u-choice-detail p,
+    .u-story-detail p,
+    .u-structure-detail > p {
+      max-width: 58ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .u-request {
+      display: flex;
+      gap: 14px;
+      align-items: baseline;
+      margin-bottom: 24px;
+      padding: 15px 17px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--line));
+      border-radius: var(--radius);
+    }
+
+    .u-request > span {
+      flex: 0 0 auto;
+      color: var(--accent-ink);
+    }
+
+    .u-request p {
+      margin: 0;
+      font-size: .92rem;
+      font-weight: 580;
+    }
+
+    .u-story-tabs {
+      position: relative;
+    }
+
+    .u-story-tab {
+      position: relative;
+      padding-left: 34px;
+    }
+
+    .u-story-tab::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      width: 7px;
+      height: 7px;
+      background: var(--line-strong);
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+
+    .u-story-tab.is-active::before {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .u-story-detail h3,
+    .u-structure-detail h3 {
+      margin-bottom: 10px;
+      font-size: 1.12rem;
+    }
+
+    .u-story-result {
+      display: grid;
+      gap: 4px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .u-story-result strong {
+      color: var(--faint);
+      font-size: .7rem;
+    }
+
+    .u-story-result span {
+      color: var(--accent-ink);
+      font-size: .86rem;
+      font-weight: 620;
+    }
+
+    .u-coverage-note {
+      display: inline-block;
+      margin: 0 0 14px;
+      padding: 6px 9px;
+      color: var(--muted);
+      background: var(--surface-muted);
+      border-radius: 6px;
+      font-size: .7rem;
+    }
+
+    .u-coverage-note[data-completeness="complete"] {
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+    }
+
+    .u-structure-interactive {
+      display: none;
+      grid-template-columns: minmax(230px, .84fr) minmax(0, 1.16fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .js .u-structure-interactive {
+      display: grid;
+    }
+
+    .u-tree-panel {
+      min-width: 0;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .u-tree-root {
+      margin: 0 0 10px;
+      color: var(--accent-ink);
+      font-family: var(--mono);
+      font-size: .76rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+
+    .u-tree,
+    .u-tree ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .u-tree ul {
+      margin-left: 15px;
+      padding-left: 9px;
+      border-left: 1px solid var(--line);
+    }
+
+    .u-tree-row {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 2px;
+      align-items: stretch;
+      margin: 2px 0;
+    }
+
+    .u-tree-toggle,
+    .u-tree-choice {
+      min-height: 40px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .u-tree-toggle {
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .u-tree-toggle span {
+      display: inline-block;
+      font-size: 1.05rem;
+      transition: transform var(--motion);
+    }
+
+    .u-tree-toggle[aria-expanded="true"] span {
+      transform: rotate(90deg);
+    }
+
+    .u-tree-spacer {
+      width: 28px;
+    }
+
+    .u-tree-choice {
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr) auto;
+      gap: 7px;
+      align-items: center;
+      padding: 6px 8px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .u-tree-choice small {
+      color: var(--faint);
+      font-size: .6rem;
+    }
+
+    .u-tree-choice.is-active {
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      font-weight: 650;
+    }
+
+    .u-tree-kind {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: .72rem;
+    }
+
+    .u-structure-detail {
+      min-height: 280px;
+    }
+
+    .u-structure-detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .u-structure-detail-head code {
+      max-width: 100%;
+      color: var(--faint);
+      font-size: .68rem;
+      overflow-wrap: anywhere;
+    }
+
+    .u-relations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .u-relations strong {
+      width: 100%;
+      color: var(--faint);
+      font-size: .68rem;
+    }
+
+    .u-relations code {
+      max-width: 100%;
+      padding: 3px 6px;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border-radius: 5px;
+      font-size: .67rem;
+      overflow-wrap: anywhere;
+    }
+
+    .u-structure-fallback {
+      display: grid;
+      gap: 8px;
+    }
+
+    .js .u-structure-fallback {
+      display: none;
+    }
+
+    .u-structure-fallback-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .u-structure-fallback-item summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .u-structure-fallback-item summary code {
+      color: var(--accent-ink);
+      font-size: .72rem;
+    }
+
+    .u-structure-fallback-item > p {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .u-lessons {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 18px;
+    }
+
+    .u-lesson {
+      padding: 18px 0 18px 18px;
+      border-left: 2px solid var(--accent);
+    }
+
+    .u-lesson:nth-child(3) {
+      grid-column: 1 / -1;
+      max-width: 70%;
+      border-left-color: var(--line-strong);
+    }
+
+    .u-lesson > span {
+      color: var(--accent-ink);
+      font-size: .68rem;
+      font-weight: 650;
+    }
+
+    .u-lesson[data-transfer="caution"] > span {
+      color: var(--risk);
+    }
+
+    .u-lesson h3 {
+      margin: 7px 0;
+    }
+
+    .u-lesson p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .u-lesson small {
+      color: var(--faint);
+      font-size: .72rem;
+    }
+
+    .u-cautions {
+      display: grid;
+      gap: 12px;
+    }
+
+    .u-caution-item {
+      display: grid;
+      grid-template-columns: minmax(150px, .6fr) minmax(0, 1.4fr);
+      gap: 24px;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .u-caution-item h3 {
+      color: var(--risk);
+    }
+
+    .u-caution-item dl {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+    }
+
+    .u-caution-item dt {
+      color: var(--faint);
+      font-size: .66rem;
+      font-weight: 650;
+    }
+
+    .u-caution-item dd {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.5;
     }
 
     .summary-lead {
@@ -976,7 +1618,10 @@
     .state,
     .trigger-item,
     .dependency,
-    .alternative {
+    .alternative,
+    .u-choice-detail,
+    .u-story-detail,
+    .u-structure-detail {
       transition:
         transform var(--motion),
         box-shadow var(--motion),
@@ -1027,6 +1672,21 @@
         box-shadow: var(--shadow);
         transform: translateY(-1px);
       }
+
+      .u-choice-button:hover,
+      .u-story-tab:hover,
+      .u-tree-choice:hover,
+      .u-tree-toggle:hover {
+        color: var(--accent-ink);
+        background: var(--surface-muted);
+        border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+      }
+
+      .u-choice-button:hover,
+      .u-story-tab:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow);
+      }
     }
 
     .report-footer {
@@ -1049,6 +1709,10 @@
         padding: 10px 0 0;
         border-top: 1px solid var(--line);
         border-left: 0;
+      }
+
+      .header-primary {
+        gap: 16px;
       }
 
       .report-layout {
@@ -1117,6 +1781,42 @@
       }
     }
 
+    @media (max-width: 760px) {
+      .u-choice-layout,
+      .u-story,
+      .u-structure-interactive,
+      .u-caution-item {
+        grid-template-columns: 1fr;
+      }
+
+      .js .u-structure-interactive {
+        display: block;
+      }
+
+      .js .u-tree-panel {
+        display: none;
+      }
+
+      .js .u-structure-stage {
+        display: grid;
+        gap: 8px;
+      }
+
+      .js .u-structure-detail,
+      .js .u-structure-detail:not(.is-active) {
+        display: block;
+        min-height: 0;
+      }
+
+      .u-structure-detail + .u-structure-detail {
+        margin-top: 0;
+      }
+
+      .u-caution-item {
+        gap: 12px;
+      }
+    }
+
     @media (max-width: 640px) {
       body {
         font-size: 14px;
@@ -1128,6 +1828,14 @@
 
       h1 {
         font-size: 1.625rem;
+      }
+
+      .header-primary {
+        display: grid;
+      }
+
+      .mode-switch {
+        justify-self: start;
       }
 
       .report-layout,
@@ -1157,6 +1865,47 @@
 
       .summary-facts {
         grid-template-columns: 1fr;
+      }
+
+      .u-flow,
+      .u-fit-line,
+      .u-lessons,
+      .u-caution-item dl {
+        grid-template-columns: 1fr;
+      }
+
+      .u-flow-item {
+        padding: 15px 36px 15px 15px;
+      }
+
+      .u-flow-item + .u-flow-item {
+        border-top: 1px solid var(--line);
+        border-left: 0;
+      }
+
+      .u-flow-item:not(:last-child) .u-flow-arrow {
+        top: auto;
+        right: 16px;
+        bottom: -12px;
+        z-index: 1;
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        transform: rotate(90deg);
+      }
+
+      .u-lesson:nth-child(3) {
+        grid-column: auto;
+        max-width: none;
+      }
+
+      .u-request {
+        display: grid;
+        gap: 4px;
       }
 
       .summary-fact {
@@ -1241,8 +1990,21 @@
 
       .skip-link,
       .chapter-nav,
-      .filter-controls {
+      .filter-controls,
+      .mode-switch {
         display: none !important;
+      }
+
+      .js [data-mode-panel][hidden] {
+        display: block !important;
+      }
+
+      .u-structure-interactive {
+        display: none !important;
+      }
+
+      .u-structure-fallback {
+        display: grid !important;
       }
 
       .report-header {
@@ -1274,13 +2036,19 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#summary">跳到报告正文</a>
+  <a class="skip-link" href="#u-summary">跳到报告正文</a>
 
   <header class="report-header">
     <div class="header-inner">
-      <div>
-        <p class="skill-kicker">meeting-brief</p>
-        <h1>看懂 Meeting Brief</h1>
+      <div class="header-primary">
+        <div>
+          <p class="skill-kicker">meeting-brief</p>
+          <h1>看懂 Meeting Brief</h1>
+        </div>
+        <div class="mode-switch" role="group" aria-label="阅读模式">
+          <button type="button" data-mode-button="understand" aria-pressed="true">看懂</button>
+          <button type="button" data-mode-button="professional" aria-pressed="false">专业</button>
+        </div>
       </div>
       <div class="header-note">
         <p>一份通俗、可验证的 Agent Skill 导览。</p>
@@ -1300,14 +2068,24 @@
           class="chapter-nav-toggle"
           type="button"
           aria-expanded="true"
-          aria-controls="report-chapters"
+          aria-controls="understand-chapters professional-chapters"
           aria-label="收起目录"
           data-nav-toggle
           data-collapse-label="收起目录"
           data-expand-label="展开目录"
         ><span aria-hidden="true">‹</span></button>
       </div>
-      <ol id="report-chapters">
+      <p class="nav-mode-label">看懂</p>
+      <ol id="understand-chapters" data-mode-nav="understand">
+        <li><a href="#u-summary">认识它</a></li>
+        <li><a href="#u-triggers">什么时候会用</a></li>
+        <li><a href="#u-story">看一次具体任务</a></li>
+        <li><a href="#u-structure">它由什么构成</a></li>
+        <li><a href="#u-lessons">值得学什么</a></li>
+        <li><a href="#u-cautions">使用前注意</a></li>
+      </ol>
+      <p class="nav-mode-label">专业</p>
+      <ol id="professional-chapters" data-mode-nav="professional">
         <li><a href="#summary">先用 30 秒看懂</a></li>
         <li><a href="#problem">它为什么存在</a></li>
         <li><a href="#triggers">什么时候该用它</a></li>
@@ -1324,65 +2102,101 @@
     </nav>
 
     <main id="report">
-      <section class="chapter" id="summary" data-chapter>
+      <h2 class="mode-fallback-title">看懂</h2>
+      <div class="report-mode" data-mode-panel="understand">
+      <section class="chapter" id="u-summary" data-chapter data-chapter-mode="understand">
+        <header class="chapter-header"><h2>认识它</h2></header>
+        <p class="u-lead">它把散乱的会议笔记整理成一份可以直接跟进的短简报。</p><div class="u-flow" aria-label="认识它"><div class="u-flow-item"><span class="u-flow-label">你给它</span><p>一份已经存在的会议笔记</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">它会做</span><p>找出决定、负责人、日期和未解决问题，并套用固定格式</p><span class="u-flow-arrow" aria-hidden="true">→</span></div><div class="u-flow-item"><span class="u-flow-label">你得到</span><p>一份可直接复制和跟进的 Markdown 简报</p><span class="u-flow-arrow" aria-hidden="true">✓</span></div></div><div class="u-fit-line"><div><strong>适合</strong><ul><li>会后快速整理决定和负责人</li><li>为跟进邮件准备结构化内容</li><li>从长笔记中提取未解决问题</li></ul></div><div><strong>不适合</strong><ul><li>自动参加会议或生成逐字稿</li><li>在原始笔记没有信息时猜测负责人</li><li>需要复杂项目管理同步的场景</li></ul></div></div>
+      </section>
+
+      <section class="chapter" id="u-triggers" data-chapter data-chapter-mode="understand">
+        <header class="chapter-header"><h2>什么时候会用</h2></header>
+        <p class="u-section-hint">选一句话，看它会不会接手</p><div class="u-choice-layout"><div class="u-choice-list" role="listbox" aria-label="什么时候会用"><button type="button" class="u-choice-button is-active" data-trigger-choice data-target="u-trigger-detail-0" aria-controls="u-trigger-detail-0" aria-selected="true" role="option"><span>帮我总结这次会议</span><small>明确匹配</small></button><button type="button" class="u-choice-button" data-trigger-choice data-target="u-trigger-detail-1" aria-controls="u-trigger-detail-1" aria-selected="false" role="option"><span>把这些笔记整理成跟进清单</span><small>可能匹配</small></button><button type="button" class="u-choice-button" data-trigger-choice data-target="u-trigger-detail-2" aria-controls="u-trigger-detail-2" aria-selected="false" role="option"><span>帮我整理一下这个</span><small>需要补充信息</small></button><button type="button" class="u-choice-button" data-trigger-choice data-target="u-trigger-detail-3" aria-controls="u-trigger-detail-3" aria-selected="false" role="option"><span>帮我加入下周的客户会议</span><small>不应触发</small></button></div><div class="u-choice-stage"><article class="u-choice-detail is-active" id="u-trigger-detail-0" data-trigger-detail data-kind="declared"><span class="u-decision">明确匹配</span><blockquote>“帮我总结这次会议”</blockquote><p>Skill 的描述明确把总结会议列为使用场景。</p></article><article class="u-choice-detail" id="u-trigger-detail-1" data-trigger-detail data-kind="inferred"><span class="u-decision">可能匹配</span><blockquote>“把这些笔记整理成跟进清单”</blockquote><p>输出包含决定、负责人、日期和开放问题，适合会后跟进。</p></article><article class="u-choice-detail" id="u-trigger-detail-2" data-trigger-detail data-kind="needs_context"><span class="u-decision">需要补充信息</span><blockquote>“帮我整理一下这个”</blockquote><p>还没有提供会议笔记，也没有说明要整理的对象，需要先补充输入。</p></article><article class="u-choice-detail" id="u-trigger-detail-3" data-trigger-detail data-kind="non_trigger"><span class="u-decision">不应触发</span><blockquote>“帮我加入下周的客户会议”</blockquote><p>这个 Skill 只处理已经存在的笔记，没有入会能力。</p></article></div></div>
+      </section>
+
+      <section class="chapter" id="u-story" data-chapter data-chapter-mode="understand">
+        <header class="chapter-header"><h2>看一次具体任务</h2></header>
+        <div class="u-request"><span>这次任务</span><p>“请把这份会议笔记整理成跟进简报。”</p></div><p class="u-section-hint">选一个阶段，看输入怎样变成结果</p><div class="u-story"><div class="u-story-tabs" role="tablist" aria-label="把一次项目会议交给它整理"><button type="button" class="u-story-tab is-active" data-story-choice data-target="u-story-detail-0" aria-controls="u-story-detail-0" aria-selected="true" role="tab"><span>找出关键信息</span></button><button type="button" class="u-story-tab" data-story-choice data-target="u-story-detail-1" aria-controls="u-story-detail-1" aria-selected="false" role="tab"><span>套用简报结构</span></button><button type="button" class="u-story-tab" data-story-choice data-target="u-story-detail-2" aria-controls="u-story-detail-2" aria-selected="false" role="tab"><span>按需核对日期</span></button><button type="button" class="u-story-tab" data-story-choice data-target="u-story-detail-3" aria-controls="u-story-detail-3" aria-selected="false" role="tab"><span>交付可编辑简报</span></button></div><div class="u-story-stage"><article class="u-story-detail is-active" id="u-story-detail-0" data-story-detail role="tabpanel"><h3>找出关键信息</h3><p>它从笔记中寻找决定、问题、负责人和日期。</p><div class="u-story-result"><strong>这一步得到</strong><span>得到四类待整理信息。</span></div></article><article class="u-story-detail" id="u-story-detail-1" data-story-detail role="tabpanel"><h3>套用简报结构</h3><p>它按照参考文件组织内容，避免每次输出格式不同。</p><div class="u-story-result"><strong>这一步得到</strong><span>得到结构统一的简报草稿。</span></div></article><article class="u-story-detail" id="u-story-detail-2" data-story-detail role="tabpanel"><h3>按需核对日期</h3><p>只有需要时才规范日期；有日历权限时再做核对。</p><div class="u-story-result"><strong>这一步得到</strong><span>日期来源和可信度更清楚。</span></div></article><article class="u-story-detail" id="u-story-detail-3" data-story-detail role="tabpanel"><h3>交付可编辑简报</h3><p>它输出 Markdown，方便继续修改、发送或放进项目记录。</p><div class="u-story-result"><strong>这一步得到</strong><span>得到可直接跟进的短简报。</span></div></article></div></div>
+      </section>
+
+      <section class="chapter" id="u-structure" data-chapter data-chapter-mode="understand">
+        <header class="chapter-header"><h2>它由什么构成</h2></header>
+        <p class="u-section-hint">选择真实文件或目录，查看它在这个 Skill 里的作用</p><p class="u-coverage-note" data-completeness="complete">已展示本次检查发现的完整结构</p><div class="u-structure-interactive"><div class="u-tree-panel"><p class="u-tree-root">meeting-brief/</p><ul class="u-tree" aria-label="它由什么构成"><li data-depth="0"><div class="u-tree-row"><button type="button" class="u-tree-toggle" data-tree-toggle aria-controls="u-tree-group-group-structure-agents" aria-expanded="false" aria-label="选择 agents/"><span aria-hidden="true">›</span></button><button type="button" class="u-tree-choice" data-structure-choice data-target="u-structure-detail-node-structure-agents" aria-controls="u-structure-detail-node-structure-agents" aria-selected="false"><span class="u-tree-kind" aria-hidden="true">▣</span><span>agents</span><small>1 项内容</small></button></div><ul id="u-tree-group-group-structure-agents" data-tree-group data-default-expanded="false"><li data-depth="1"><div class="u-tree-row"><span class="u-tree-spacer" aria-hidden="true"></span><button type="button" class="u-tree-choice" data-structure-choice data-target="u-structure-detail-node-structure-metadata" aria-controls="u-structure-detail-node-structure-metadata" aria-selected="false"><span class="u-tree-kind" aria-hidden="true">·</span><span>openai.yaml</span></button></div></li></ul></li><li data-depth="0"><div class="u-tree-row"><button type="button" class="u-tree-toggle" data-tree-toggle aria-controls="u-tree-group-group-structure-references" aria-expanded="true" aria-label="选择 references/"><span aria-hidden="true">›</span></button><button type="button" class="u-tree-choice" data-structure-choice data-target="u-structure-detail-node-structure-references" aria-controls="u-structure-detail-node-structure-references" aria-selected="false"><span class="u-tree-kind" aria-hidden="true">▣</span><span>references</span><small>1 项内容</small></button></div><ul id="u-tree-group-group-structure-references" data-tree-group data-default-expanded="true"><li data-depth="1"><div class="u-tree-row"><span class="u-tree-spacer" aria-hidden="true"></span><button type="button" class="u-tree-choice" data-structure-choice data-target="u-structure-detail-node-structure-format" aria-controls="u-structure-detail-node-structure-format" aria-selected="false"><span class="u-tree-kind" aria-hidden="true">·</span><span>brief-format.md</span></button></div></li></ul></li><li data-depth="0"><div class="u-tree-row"><button type="button" class="u-tree-toggle" data-tree-toggle aria-controls="u-tree-group-group-structure-scripts" aria-expanded="true" aria-label="选择 scripts/"><span aria-hidden="true">›</span></button><button type="button" class="u-tree-choice" data-structure-choice data-target="u-structure-detail-node-structure-scripts" aria-controls="u-structure-detail-node-structure-scripts" aria-selected="false"><span class="u-tree-kind" aria-hidden="true">▣</span><span>scripts</span><small>1 项内容</small></button></div><ul id="u-tree-group-group-structure-scripts" data-tree-group data-default-expanded="true"><li data-depth="1"><div class="u-tree-row"><span class="u-tree-spacer" aria-hidden="true"></span><button type="button" class="u-tree-choice" data-structure-choice data-target="u-structure-detail-node-structure-date" aria-controls="u-structure-detail-node-structure-date" aria-selected="false"><span class="u-tree-kind" aria-hidden="true">·</span><span>normalize_dates.py</span></button></div></li></ul></li><li data-depth="0"><div class="u-tree-row"><span class="u-tree-spacer" aria-hidden="true"></span><button type="button" class="u-tree-choice is-active" data-structure-choice data-target="u-structure-detail-node-structure-skill" aria-controls="u-structure-detail-node-structure-skill" aria-selected="true"><span class="u-tree-kind" aria-hidden="true">·</span><span>SKILL.md</span></button></div></li></ul></div><div class="u-structure-stage"><article class="u-structure-detail is-active" id="u-structure-detail-node-structure-skill" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">核心部分</span><code>SKILL.md</code></div><h3>说明与规则</h3><p>规定何时整理会议笔记、按什么顺序处理，以及缺少负责人时不能猜测。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>references/brief-format.md</code><code>scripts/normalize_dates.py</code></div><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></article><article class="u-structure-detail" id="u-structure-detail-node-structure-references" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">核心部分</span><code>references/</code></div><h3>参考知识</h3><p>保存简报的固定格式，让主说明只负责工作顺序。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>SKILL.md</code></div><div class="item-meta"></div></article><article class="u-structure-detail" id="u-structure-detail-node-structure-format" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">核心部分</span><code>references/brief-format.md</code></div><h3>简报格式</h3><p>规定输出包含决定、负责人、截止日期和开放问题，并控制默认长度。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>SKILL.md</code></div><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-format">证据 9</a> <a class="evidence-ref" href="#evidence-ev-length">证据 10</a></div></article><article class="u-structure-detail" id="u-structure-detail-node-structure-scripts" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">辅助部分</span><code>scripts/</code></div><h3>执行工具</h3><p>保存需要时才运行的日期处理工具。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>SKILL.md</code></div><div class="item-meta"></div></article><article class="u-structure-detail" id="u-structure-detail-node-structure-date" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">辅助部分</span><code>scripts/normalize_dates.py</code></div><h3>日期处理脚本</h3><p>读取时区并返回 ISO 日期。当前能力比文件名暗示的完整日期规范化更有限。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>SKILL.md</code></div><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></article><article class="u-structure-detail" id="u-structure-detail-node-structure-agents" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">辅助部分</span><code>agents/</code></div><h3>展示身份</h3><p>保存 Skill 在产品界面中的展示信息。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>SKILL.md</code></div><div class="item-meta"></div></article><article class="u-structure-detail" id="u-structure-detail-node-structure-metadata" data-structure-detail><div class="u-structure-detail-head"><span class="u-importance">辅助部分</span><code>agents/openai.yaml</code></div><h3>界面元数据</h3><p>提供显示名称、简短说明和默认调用提示。</p><div class="u-relations"><strong>会和这些部分配合</strong><code>SKILL.md</code></div><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-metadata">证据 12</a></div></article></div></div><div class="u-structure-fallback"><details class="u-structure-fallback-item"><summary><code>SKILL.md</code><span>说明与规则</span></summary><p class="u-importance">核心部分</p><p>规定何时整理会议笔记、按什么顺序处理，以及缺少负责人时不能猜测。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></details><details class="u-structure-fallback-item"><summary><code>references/</code><span>参考知识</span></summary><p class="u-importance">核心部分</p><p>保存简报的固定格式，让主说明只负责工作顺序。</p><div class="item-meta"></div></details><details class="u-structure-fallback-item"><summary><code>references/brief-format.md</code><span>简报格式</span></summary><p class="u-importance">核心部分</p><p>规定输出包含决定、负责人、截止日期和开放问题，并控制默认长度。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-format">证据 9</a> <a class="evidence-ref" href="#evidence-ev-length">证据 10</a></div></details><details class="u-structure-fallback-item"><summary><code>scripts/</code><span>执行工具</span></summary><p class="u-importance">辅助部分</p><p>保存需要时才运行的日期处理工具。</p><div class="item-meta"></div></details><details class="u-structure-fallback-item"><summary><code>scripts/normalize_dates.py</code><span>日期处理脚本</span></summary><p class="u-importance">辅助部分</p><p>读取时区并返回 ISO 日期。当前能力比文件名暗示的完整日期规范化更有限。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></details><details class="u-structure-fallback-item"><summary><code>agents/</code><span>展示身份</span></summary><p class="u-importance">辅助部分</p><p>保存 Skill 在产品界面中的展示信息。</p><div class="item-meta"></div></details><details class="u-structure-fallback-item"><summary><code>agents/openai.yaml</code><span>界面元数据</span></summary><p class="u-importance">辅助部分</p><p>提供显示名称、简短说明和默认调用提示。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-metadata">证据 12</a></div></details></div>
+      </section>
+
+      <section class="chapter" id="u-lessons" data-chapter data-chapter-mode="understand">
+        <header class="chapter-header"><h2>值得学什么</h2></header>
+        <div class="u-lessons"><article class="u-lesson" data-transfer="direct"><span>可以直接学</span><h3>把输出格式单独存放</h3><p>这样修改简报结构时，不会让主说明变得越来越长。</p><small><strong>适合借鉴</strong> 输出模板会迭代，但核心任务步骤稳定。</small></article><article class="u-lesson" data-transfer="adapt"><span>需要改造</span><h3>把不能做的事写成一句硬边界</h3><p>短而具体的限制比笼统提醒更容易执行。</p><small><strong>适合借鉴</strong> 任务可能诱导模型补全缺失事实。</small></article><article class="u-lesson" data-transfer="caution"><span>谨慎照搬</span><h3>可选能力要有退路</h3><p>即使没有日历，仍然可以基于笔记生成简报。</p><small><strong>适合借鉴</strong> Skill 会在权限和工具不一致的环境运行。</small></article></div>
+      </section>
+
+      <section class="chapter" id="u-cautions" data-chapter data-chapter-mode="understand">
+        <header class="chapter-header"><h2>使用前注意</h2></header>
+        <div class="u-cautions"><article class="u-caution-item"><h3>没有证明运行效果</h3><dl><div><dt>什么时候会遇到</dt><dd>静态分析可以解释意图，但不能验证权限、环境和异常处理。</dd></div><div><dt>可能影响</dt><dd>本报告只读取了文件，没有真正运行日期脚本或连接日历。</dd></div><div><dt>可以怎么做</dt><dd>用一份包含多种日期格式的样例笔记做受控测试。</dd></div></dl></article><article class="u-caution-item"><h3>日期脚本能力有限</h3><dl><div><dt>什么时候会遇到</dt><dd>文件名暗示日期规范化，但可见函数还没有覆盖完整的规范化流程。</dd></div><div><dt>可能影响</dt><dd>脚本目前只返回时区名称和今天的日期，没有解析自然语言日期。</dd></div><div><dt>可以怎么做</dt><dd>补充输入解析、错误处理和固定样例测试。</dd></div></dl></article><article class="u-caution-item"><h3>日历依赖没有写清接口</h3><dl><div><dt>什么时候会遇到</dt><dd>这会让不同运行环境做出不一致的选择。</dd></div><div><dt>可能影响</dt><dd>主流程提到日历访问，但没有指定用哪个工具或如何处理失败。</dd></div><div><dt>可以怎么做</dt><dd>写明首选工具、只读权限和无法访问时的提示。</dd></div></dl></article></div>
+      </section>
+      </div>
+
+      <h2 class="mode-fallback-title">专业</h2>
+      <div class="report-mode" data-mode-panel="professional">
+      <section class="chapter" id="summary" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>先用 30 秒看懂</h2></header>
         <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">它把散乱的会议笔记整理成一份可以直接跟进的短简报。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">人</span><dt>适合谁</dt></div><dd>需要快速确认决定、负责人和待解决问题的人</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">入</span><dt>输入</dt></div><dd>用户提供的会议笔记</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">出</span><dt>输出</dt></div><dd>Markdown 简报</dd></div></dl></div>
       </section>
 
-      <section class="chapter" id="problem" data-chapter>
+      <section class="chapter" id="problem" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它为什么存在</h2></header>
         <div class="before-after"><div class="state state-before"><p class="state-label">没有它时</p><p>会议信息散在笔记里，决定、负责人和截止日期容易被漏掉。</p></div><div class="state-arrow" aria-hidden="true">→</div><div class="state state-after"><p class="state-label">使用它后</p><p>它把散乱的会议笔记整理成一份可以直接跟进的短简报。</p></div></div>
       </section>
 
-      <section class="chapter" id="triggers" data-chapter>
+      <section class="chapter" id="triggers" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>什么时候该用它</h2></header>
-        <div class="trigger-list"><article class="trigger-item" data-kind="declared"><span class="trigger-kind">明确匹配</span><p class="trigger-phrase">“帮我总结这次会议”</p><p>Skill 的描述明确把总结会议列为使用场景。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a></div></article><article class="trigger-item" data-kind="inferred"><span class="trigger-kind">可能匹配</span><p class="trigger-phrase">“把这些笔记整理成跟进清单”</p><p>输出包含决定、负责人、日期和开放问题，适合会后跟进。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></article><article class="trigger-item" data-kind="non_trigger"><span class="trigger-kind">不应触发</span><p class="trigger-phrase">“帮我加入下周的客户会议”</p><p>这个 Skill 只处理已经存在的笔记，没有入会能力。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-overview">证据 2</a></div></article></div>
+        <div class="trigger-list"><article class="trigger-item" data-kind="declared"><span class="trigger-kind">明确匹配</span><p class="trigger-phrase">“帮我总结这次会议”</p><p>Skill 的描述明确把总结会议列为使用场景。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a></div></article><article class="trigger-item" data-kind="inferred"><span class="trigger-kind">可能匹配</span><p class="trigger-phrase">“把这些笔记整理成跟进清单”</p><p>输出包含决定、负责人、日期和开放问题，适合会后跟进。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></article><article class="trigger-item" data-kind="needs_context"><span class="trigger-kind">需要补充信息</span><p class="trigger-phrase">“帮我整理一下这个”</p><p>还没有提供会议笔记，也没有说明要整理的对象，需要先补充输入。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-overview">证据 2</a></div></article><article class="trigger-item" data-kind="non_trigger"><span class="trigger-kind">不应触发</span><p class="trigger-phrase">“帮我加入下周的客户会议”</p><p>这个 Skill 只处理已经存在的笔记，没有入会能力。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-overview">证据 2</a></div></article></div>
       </section>
 
-      <section class="chapter" id="workflow" data-chapter>
+      <section class="chapter" id="workflow" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>一次任务怎么走完</h2></header>
         <ol class="journey"><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>读取会议笔记</h3><p>找到决定、问题、负责人和日期。</p><dl class="io-pair"><div><dt>输入</dt><dd>用户提供的会议笔记</dd></div><div><dt>输出</dt><dd>四类待整理信息</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-1">证据 3</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>套用简报结构</h3><p>让每次输出都按同一种方式组织。</p><dl class="io-pair"><div><dt>输入</dt><dd>已识别的信息</dd></div><div><dt>输出</dt><dd>决定、负责人、截止日期和开放问题</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-2">证据 4</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>规范日期</h3><p>只在日期表达不一致时做标准化。</p><dl class="io-pair"><div><dt>输入</dt><dd>需要规范的日期</dd></div><div><dt>输出</dt><dd>统一格式的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-3">证据 5</a> <a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>核对日历</h3><p>有日历权限时，再确认日期是否准确。</p><dl class="io-pair"><div><dt>输入</dt><dd>简报中的日期</dd></div><div><dt>输出</dt><dd>经过核对的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>交付 Markdown</h3><p>得到一份容易复制、发送和继续编辑的简报。</p><dl class="io-pair"><div><dt>输入</dt><dd>整理后的全部内容</dd></div><div><dt>输出</dt><dd>Markdown 简报</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-delivery">证据 7</a></div></li></ol>
       </section>
 
-      <section class="chapter" id="components" data-chapter>
+      <section class="chapter" id="components" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它由什么构成</h2></header>
         <div class="file-tree"><details class="file-group" open><summary><span>SKILL.md</span><span>1 个文件</span></summary><ul><li><code>SKILL.md</code><p>说明触发条件、工作顺序和不能猜测负责人的边界。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></li></ul></details><details class="file-group" open><summary><span>agents</span><span>1 个文件</span></summary><ul><li><code>agents/openai.yaml</code><p>提供界面名称、简短说明和默认调用提示。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-metadata">证据 12</a></div></li></ul></details><details class="file-group" open><summary><span>references</span><span>1 个文件</span></summary><ul><li><code>references/brief-format.md</code><p>定义输出需要包含的四类信息和默认长度。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-format">证据 9</a> <a class="evidence-ref" href="#evidence-ev-length">证据 10</a></div></li></ul></details><details class="file-group" open><summary><span>scripts</span><span>1 个文件</span></summary><ul><li><code>scripts/normalize_dates.py</code><p>提供日期和时区相关的基础处理。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></li></ul></details></div>
       </section>
 
-      <section class="chapter" id="dependencies" data-chapter>
+      <section class="chapter" id="dependencies" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它依赖什么</h2></header>
         <div class="filter-controls" aria-label="它依赖什么"><button type="button" class="filter-button is-active" data-filter="all">全部</button><button type="button" class="filter-button" data-filter="required">核心需要</button><button type="button" class="filter-button" data-filter="optional">可选增强</button></div><div class="dependency-list"><article class="dependency" data-dependency-group="required"><div class="dependency-head"><h3>会议笔记</h3><span>核心需要</span></div><p>这是所有决定和待办的事实来源。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>用户提供的会议内容，可能包含内部信息。</dd></div><div><dt>缺少时</dt><dd>没有笔记时不能生成可靠简报。</dd></div><div><dt>注意</dt><dd>不应把缺失信息补成事实。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-overview">证据 2</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></article><article class="dependency" data-dependency-group="optional"><div class="dependency-head"><h3>Python 3</h3><span>可选增强</span></div><p>在需要时运行日期规范脚本。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>传给脚本的日期和 MEETING_TIMEZONE 环境变量。</dd></div><div><dt>缺少时</dt><dd>直接保留原始日期，并提示用户核对。</dd></div><div><dt>注意</dt><dd>静态检查没有证明脚本在所有环境都能运行。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></article><article class="dependency" data-dependency-group="optional"><div class="dependency-head"><h3>日历访问</h3><span>可选增强</span></div><p>核对笔记中的会议日期。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>用户账号可见的日历事件。</dd></div><div><dt>缺少时</dt><dd>跳过核对，并标注日期来自原始笔记。</dd></div><div><dt>注意</dt><dd>需要用户已有权限，不应静默扩大访问范围。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></article></div>
       </section>
 
-      <section class="chapter" id="strengths" data-chapter>
+      <section class="chapter" id="strengths" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>值得肯定的设计</h2></header>
         <div class="annotation-list"><article class="annotation"><h3>触发条件很具体</h3><p>用户说总结会议或准备跟进时，它知道自己该介入。</p><details class="technical-detail"><summary>查看技术细节</summary><p>描述同时给出任务类型和两个常见说法，降低误触发。</p></details><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-description">证据 1</a></div></article><article class="annotation"><h3>输出结构可预测</h3><p>每份简报都围绕决定、负责人、日期和问题展开。</p><details class="technical-detail"><summary>查看技术细节</summary><p>独立参考文件让格式规则可以修改，不需要重写主流程。</p></details><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></article><article class="annotation"><h3>明确禁止猜负责人</h3><p>信息不够时保持空白，比编造一个看起来完整的答案更可靠。</p><details class="technical-detail"><summary>查看技术细节</summary><p>这条边界直接写在主说明中，优先级清楚。</p></details><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></article></div>
       </section>
 
-      <section class="chapter" id="limitations" data-chapter>
+      <section class="chapter" id="limitations" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>边界与风险</h2></header>
         <div class="annotation-list"><article class="annotation"><h3>没有证明运行效果</h3><p>本报告只读取了文件，没有真正运行日期脚本或连接日历。</p><p class="mitigation"><strong>建议处理:</strong> 用一份包含多种日期格式的样例笔记做受控测试。</p><details class="technical-detail"><summary>查看技术细节</summary><p>静态分析可以解释意图，但不能验证权限、环境和异常处理。</p></details><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-script">证据 11</a> <a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></article><article class="annotation"><h3>日期脚本能力有限</h3><p>脚本目前只返回时区名称和今天的日期，没有解析自然语言日期。</p><p class="mitigation"><strong>建议处理:</strong> 补充输入解析、错误处理和固定样例测试。</p><details class="technical-detail"><summary>查看技术细节</summary><p>文件名暗示日期规范化，但可见函数还没有覆盖完整的规范化流程。</p></details><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></article><article class="annotation"><h3>日历依赖没有写清接口</h3><p>主流程提到日历访问，但没有指定用哪个工具或如何处理失败。</p><p class="mitigation"><strong>建议处理:</strong> 写明首选工具、只读权限和无法访问时的提示。</p><details class="technical-detail"><summary>查看技术细节</summary><p>这会让不同运行环境做出不一致的选择。</p></details><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></article></div>
       </section>
 
-      <section class="chapter" id="lessons" data-chapter>
+      <section class="chapter" id="lessons" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>可以学走什么</h2></header>
         <div class="annotation-list"><article class="annotation"><h3>把输出格式单独存放</h3><p>这样修改简报结构时，不会让主说明变得越来越长。</p><p><strong>适合借鉴:</strong> 输出模板会迭代，但核心任务步骤稳定。</p><p><strong>注意:</strong> 主流程仍要明确何时读取这份参考。</p><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-workflow-2">证据 4</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></article><article class="annotation"><h3>把不能做的事写成一句硬边界</h3><p>短而具体的限制比笼统提醒更容易执行。</p><p><strong>适合借鉴:</strong> 任务可能诱导模型补全缺失事实。</p><p><strong>注意:</strong> 边界要说明缺失时应该怎样处理。</p><div class="item-meta"><span class="confidence confidence-high">高</span><a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></article><article class="annotation"><h3>可选能力要有退路</h3><p>即使没有日历，仍然可以基于笔记生成简报。</p><p><strong>适合借鉴:</strong> Skill 会在权限和工具不一致的环境运行。</p><p><strong>注意:</strong> 当前文件没有明确写出退路，这是可以继续补强的地方。</p><div class="item-meta"><span class="confidence confidence-medium">中</span><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></article></div>
       </section>
 
-      <section class="chapter" id="alternatives" data-chapter>
+      <section class="chapter" id="alternatives" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>还有哪些选择</h2></header>
         <p class="research-note">未进行外部竞品研究</p><div class="alternative-rail"><article class="alternative"><p class="alternative-category">substitute</p><h3>通用对话助手</h3><p><strong>更擅长:</strong> 临时、快速地总结一份笔记。</p><p><strong>代价:</strong> 输出结构和不猜测规则不一定稳定。</p><div class="alternative-source"></div></article><article class="alternative"><p class="alternative-category">substitute</p><h3>人工会议模板</h3><p><strong>更擅长:</strong> 团队已经有固定流程，而且会议数量不多。</p><p><strong>代价:</strong> 需要人手从笔记中提取和填入信息。</p><div class="alternative-source"></div></article><article class="alternative"><p class="alternative-category">adjacent</p><h3>会议转录与总结产品</h3><p><strong>更擅长:</strong> 从录音、逐字稿到摘要的一体化流程。</p><p><strong>代价:</strong> 通常需要账号、录音权限和外部数据处理。</p><div class="alternative-source"></div></article></div>
       </section>
 
-      <section class="chapter" id="conclusion" data-chapter>
+      <section class="chapter" id="conclusion" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>最后怎么判断</h2></header>
         <p class="verdict">这是一个范围小、边界清楚的整理型 Skill。它适合把已有笔记变成行动材料，不负责替你判断会议中没有说清的事实。</p><div class="fit-split"><div><h3>适合</h3><ul><li>会后快速整理决定和负责人</li><li>为跟进邮件准备结构化内容</li><li>从长笔记中提取未解决问题</li></ul></div><div><h3>不适合</h3><ul><li>自动参加会议或生成逐字稿</li><li>在原始笔记没有信息时猜测负责人</li><li>需要复杂项目管理同步的场景</li></ul></div></div><div class="next-actions"><h3>接下来可以做</h3><ol><li>补充日期脚本的真实解析和错误处理。</li><li>写清日历工具、只读权限和失败时的回退。</li><li>用三份真实风格的会议笔记做端到端测试。</li></ol></div>
       </section>
 
-      <section class="chapter" id="evidence" data-chapter>
+      <section class="chapter" id="evidence" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>证据与覆盖范围</h2></header>
         <dl class="coverage-metrics"><div><dt>检查覆盖</dt><dd>4 个文件</dd></div><div><dt>已读取或抽样</dt><dd>4</dd></div><div><dt>未读取</dt><dd>0</dd></div></dl><div class="coverage-notes"><div><h3>检查限制</h3><ul><li>所有发现的文本文件都已读取，没有触发大小限制。</li></ul></div><div><h3>仍然看不到</h3><ul><li>没有执行日期脚本。</li><li>没有连接任何日历。</li><li>没有用真实会议笔记测试最终输出质量。</li></ul></div></div><div class="evidence-list"><details class="evidence-item" id="evidence-ev-description"><summary><span>1. 直接看到</span><code>SKILL.md:3</code></summary><blockquote>Turn meeting notes into a short brief with decisions, open questions, and owners.</blockquote><p>同一段描述还列出总结会议和准备跟进两个触发场景。</p></details><details class="evidence-item" id="evidence-ev-overview"><summary><span>2. 直接看到</span><code>SKILL.md:8</code></summary><blockquote>Read the supplied notes and write a concise follow-up brief.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-workflow-1"><summary><span>3. 直接看到</span><code>SKILL.md:12</code></summary><blockquote>Identify decisions, open questions, owners, and dates.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-workflow-2"><summary><span>4. 直接看到</span><code>SKILL.md:13</code></summary><blockquote>Read references/brief-format.md.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-workflow-3"><summary><span>5. 直接看到</span><code>SKILL.md:14</code></summary><blockquote>Run scripts/normalize_dates.py only when dates need normalization.</blockquote><p>这是目标 Skill 的指令。本报告没有执行它。</p></details><details class="evidence-item" id="evidence-ev-calendar"><summary><span>6. 直接看到</span><code>SKILL.md:15</code></summary><blockquote>If calendar access is available, verify dates before delivery.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-delivery"><summary><span>7. 直接看到</span><code>SKILL.md:16</code></summary><blockquote>Save the result as Markdown.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-boundary"><summary><span>8. 直接看到</span><code>SKILL.md:18</code></summary><blockquote>Do not invent an owner when the notes do not name one.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-format"><summary><span>9. 直接看到</span><code>references/brief-format.md:3</code></summary><blockquote>Use these headings: Decision, Owner, Due date, Open question.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-length"><summary><span>10. 直接看到</span><code>references/brief-format.md:10</code></summary><blockquote>Keep the brief below 500 words unless the user asks for more detail.</blockquote><p></p></details><details class="evidence-item" id="evidence-ev-script"><summary><span>11. 直接看到</span><code>scripts/normalize_dates.py:1</code></summary><blockquote>The file imports datetime and os, reads MEETING_TIMEZONE, and returns today&#x27;s ISO date.</blockquote><p>这是静态代码阅读结果，没有运行脚本。</p></details><details class="evidence-item" id="evidence-ev-metadata"><summary><span>12. 直接看到</span><code>agents/openai.yaml:1</code></summary><blockquote>The metadata names the Skill Meeting Brief and provides a default prompt.</blockquote><p></p></details></div>
       </section>
+      </div>
     </main>
   </div>
 
@@ -1399,7 +2213,12 @@
       const navById = new Map(navLinks.map((link) => [link.getAttribute("href").slice(1), link]));
       const reportLayout = document.querySelector(".report-layout");
       const navToggle = document.querySelector("[data-nav-toggle]");
+      const modeButtons = [...document.querySelectorAll("[data-mode-button]")];
+      const modePanels = [...document.querySelectorAll("[data-mode-panel]")];
+      const modeNavs = [...document.querySelectorAll("[data-mode-nav]")];
+      const skipLink = document.querySelector(".skip-link");
       const navStorageKey = "explain-skill-nav-collapsed";
+      let activeMode = "understand";
 
       const setNavCollapsed = (collapsed, persist = false) => {
         if (!(reportLayout instanceof HTMLElement) || !(navToggle instanceof HTMLButtonElement)) {
@@ -1440,10 +2259,74 @@
         if (active) active.setAttribute("aria-current", "true");
       };
 
+      const modeFromHash = () => {
+        let id = "";
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return "understand";
+        }
+        if (!id) return "understand";
+        const target = document.getElementById(id);
+        const panel = target instanceof Element ? target.closest("[data-mode-panel]") : null;
+        if (panel instanceof HTMLElement && panel.dataset.modePanel === "professional") {
+          return "professional";
+        }
+        return id.startsWith("u-") ? "understand" : "professional";
+      };
+
+      const setMode = (mode) => {
+        activeMode = mode === "professional" ? "professional" : "understand";
+        document.documentElement.dataset.reportMode = activeMode;
+        modeButtons.forEach((button) => {
+          button.setAttribute(
+            "aria-pressed",
+            button.dataset.modeButton === activeMode ? "true" : "false"
+          );
+        });
+        modePanels.forEach((panel) => {
+          panel.hidden = panel.dataset.modePanel !== activeMode;
+        });
+        modeNavs.forEach((nav) => {
+          nav.hidden = nav.dataset.modeNav !== activeMode;
+        });
+        if (skipLink instanceof HTMLAnchorElement) {
+          skipLink.href = activeMode === "understand" ? "#u-summary" : "#summary";
+        }
+        const hashId = location.hash.slice(1);
+        const current = document.getElementById(hashId);
+        const currentChapter = current instanceof Element
+          ? current.closest("[data-chapter]")
+          : null;
+        if (
+          currentChapter instanceof HTMLElement
+          && currentChapter.dataset.chapterMode === activeMode
+        ) {
+          activateChapter(currentChapter.id);
+        } else {
+          activateChapter(activeMode === "understand" ? "u-summary" : "summary");
+        }
+      };
+
+      modeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const nextMode = button.dataset.modeButton === "professional"
+            ? "professional"
+            : "understand";
+          if (nextMode === activeMode) return;
+          location.hash = nextMode === "understand" ? "u-summary" : "summary";
+        });
+      });
+
+      setMode(modeFromHash());
+
       if ("IntersectionObserver" in window) {
         const chapterObserver = new IntersectionObserver((entries) => {
           const visible = entries
-            .filter((entry) => entry.isIntersecting)
+            .filter(
+              (entry) => entry.isIntersecting
+                && entry.target.dataset.chapterMode === activeMode
+            )
             .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
           if (visible[0]) activateChapter(visible[0].target.id);
         }, { rootMargin: "-18% 0px -58% 0px", threshold: [0, .2, .5] });
@@ -1465,7 +2348,61 @@
         });
       });
 
-      const openHashEvidence = () => {
+      const bindChoices = (choiceSelector, detailSelector) => {
+        const choices = [...document.querySelectorAll(choiceSelector)];
+        const details = [...document.querySelectorAll(detailSelector)];
+        const select = (choice) => {
+          const targetId = choice.dataset.target;
+          choices.forEach((item) => {
+            const active = item === choice;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          details.forEach((detail) => {
+            detail.classList.toggle("is-active", detail.id === targetId);
+          });
+        };
+        choices.forEach((choice) => {
+          choice.addEventListener("click", () => select(choice));
+          choice.addEventListener("keydown", (event) => {
+            if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"].includes(event.key)) {
+              return;
+            }
+            event.preventDefault();
+            const currentIndex = choices.indexOf(choice);
+            const nextIndex = event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? choices.length - 1
+                : event.key === "ArrowDown" || event.key === "ArrowRight"
+                  ? (currentIndex + 1) % choices.length
+                  : (currentIndex - 1 + choices.length) % choices.length;
+            choices[nextIndex].focus();
+            select(choices[nextIndex]);
+          });
+        });
+      };
+
+      bindChoices("[data-trigger-choice]", "[data-trigger-detail]");
+      bindChoices("[data-story-choice]", "[data-story-detail]");
+      bindChoices("[data-structure-choice]", "[data-structure-detail]");
+
+      const treeGroups = [...document.querySelectorAll("[data-tree-group]")];
+      treeGroups.forEach((group) => {
+        group.hidden = group.dataset.defaultExpanded !== "true";
+      });
+      document.querySelectorAll("[data-tree-toggle]").forEach((button) => {
+        const group = document.getElementById(button.getAttribute("aria-controls") || "");
+        if (!(group instanceof HTMLElement)) return;
+        button.setAttribute("aria-expanded", group.hidden ? "false" : "true");
+        button.addEventListener("click", () => {
+          group.hidden = !group.hidden;
+          button.setAttribute("aria-expanded", group.hidden ? "false" : "true");
+        });
+      });
+
+      const handleHash = () => {
+        setMode(modeFromHash());
         let id = "";
         try {
           id = decodeURIComponent(location.hash.slice(1));
@@ -1475,8 +2412,8 @@
         const target = document.getElementById(id);
         if (target instanceof HTMLDetailsElement) target.open = true;
       };
-      window.addEventListener("hashchange", openHashEvidence);
-      openHashEvidence();
+      window.addEventListener("hashchange", handleHash);
+      handleHash();
     })();
   </script>
 </body>

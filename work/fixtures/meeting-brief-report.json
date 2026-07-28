@@ -23,6 +23,153 @@
       "需要复杂项目管理同步的场景"
     ]
   },
+  "understand": {
+    "input": "一份已经存在的会议笔记",
+    "action": "找出决定、负责人、日期和未解决问题，并套用固定格式",
+    "output": "一份可直接复制和跟进的 Markdown 简报",
+    "story_title": "把一次项目会议交给它整理",
+    "story_request": "请把这份会议笔记整理成跟进简报。",
+    "story": [
+      {
+        "title": "找出关键信息",
+        "plain": "它从笔记中寻找决定、问题、负责人和日期。",
+        "result": "得到四类待整理信息。",
+        "workflow_indexes": [0]
+      },
+      {
+        "title": "套用简报结构",
+        "plain": "它按照参考文件组织内容，避免每次输出格式不同。",
+        "result": "得到结构统一的简报草稿。",
+        "workflow_indexes": [1]
+      },
+      {
+        "title": "按需核对日期",
+        "plain": "只有需要时才规范日期；有日历权限时再做核对。",
+        "result": "日期来源和可信度更清楚。",
+        "workflow_indexes": [2, 3]
+      },
+      {
+        "title": "交付可编辑简报",
+        "plain": "它输出 Markdown，方便继续修改、发送或放进项目记录。",
+        "result": "得到可直接跟进的短简报。",
+        "workflow_indexes": [4]
+      }
+    ],
+    "lesson_indexes": [0, 1, 2],
+    "limitation_indexes": [0, 1, 2]
+  },
+  "structure": {
+    "root_label": "meeting-brief/",
+    "completeness": "complete",
+    "default_node_id": "structure-skill",
+    "nodes": [
+      {
+        "node_id": "structure-skill",
+        "parent_id": "",
+        "path": "SKILL.md",
+        "node_type": "file",
+        "kind": "instruction",
+        "name": "说明与规则",
+        "role": "规定何时整理会议笔记、按什么顺序处理，以及缺少负责人时不能猜测。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["references/brief-format.md", "scripts/normalize_dates.py"],
+        "evidence_ids": ["ev-description", "ev-boundary"]
+      },
+      {
+        "node_id": "structure-references",
+        "parent_id": "",
+        "path": "references/",
+        "node_type": "directory",
+        "kind": "reference",
+        "name": "参考知识",
+        "role": "保存简报的固定格式，让主说明只负责工作顺序。",
+        "importance": "core",
+        "core": true,
+        "child_count": 1,
+        "default_expanded": true,
+        "relations": ["SKILL.md"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-format",
+        "parent_id": "structure-references",
+        "path": "references/brief-format.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "简报格式",
+        "role": "规定输出包含决定、负责人、截止日期和开放问题，并控制默认长度。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["SKILL.md"],
+        "evidence_ids": ["ev-format", "ev-length"]
+      },
+      {
+        "node_id": "structure-scripts",
+        "parent_id": "",
+        "path": "scripts/",
+        "node_type": "directory",
+        "kind": "script",
+        "name": "执行工具",
+        "role": "保存需要时才运行的日期处理工具。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 1,
+        "default_expanded": true,
+        "relations": ["SKILL.md"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-date",
+        "parent_id": "structure-scripts",
+        "path": "scripts/normalize_dates.py",
+        "node_type": "file",
+        "kind": "script",
+        "name": "日期处理脚本",
+        "role": "读取时区并返回 ISO 日期。当前能力比文件名暗示的完整日期规范化更有限。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["SKILL.md"],
+        "evidence_ids": ["ev-script"]
+      },
+      {
+        "node_id": "structure-agents",
+        "parent_id": "",
+        "path": "agents/",
+        "node_type": "directory",
+        "kind": "metadata",
+        "name": "展示身份",
+        "role": "保存 Skill 在产品界面中的展示信息。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 1,
+        "default_expanded": false,
+        "relations": ["SKILL.md"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-metadata",
+        "parent_id": "structure-agents",
+        "path": "agents/openai.yaml",
+        "node_type": "file",
+        "kind": "metadata",
+        "name": "界面元数据",
+        "role": "提供显示名称、简短说明和默认调用提示。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["SKILL.md"],
+        "evidence_ids": ["ev-metadata"]
+      }
+    ]
+  },
   "triggers": [
     {
       "phrase": "帮我总结这次会议",
@@ -35,6 +182,12 @@
       "kind": "inferred",
       "why": "输出包含决定、负责人、日期和开放问题，适合会后跟进。",
       "evidence_ids": ["ev-description", "ev-format"]
+    },
+    {
+      "phrase": "帮我整理一下这个",
+      "kind": "needs_context",
+      "why": "还没有提供会议笔记，也没有说明要整理的对象，需要先补充输入。",
+      "evidence_ids": ["ev-overview"]
     },
     {
       "phrase": "帮我加入下周的客户会议",

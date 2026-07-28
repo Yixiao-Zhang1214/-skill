@@ -8,16 +8,16 @@ Design for a curious nontechnical reader. The page should feel calm, precise, an
 
 Default dials:
 
-- design variance: 4 of 10
+- design variance: 5 of 10
 - motion intensity: 3 of 10
-- visual density: 5 of 10
+- visual density: 6 of 10
 
 ## Visual language
 
 - On desktop, use one readable content column with a sticky, collapsible left-side chapter list.
 - On small screens, move the chapter list above the content and make it horizontally scrollable.
-- Use a warm off-white canvas with neutral surfaces and one blue-teal accent.
-- Keep green out of neutral backgrounds. Reserve teal for links, active navigation, step lines, borders, and selected states.
+- Use a warm light-gray canvas with neutral surfaces and one muted sage-green accent.
+- Reserve sage green for links, active navigation, step lines, borders, and selected states.
 - Render matching trigger examples with a pale cyan-green fill and a dark teal outline. Keep non-trigger examples warm neutral.
 - Prefer PingFang SC and PingFang TC for Chinese, with native system fallbacks.
 - Keep the report title at 30px or below and chapter titles at 22px or below.
@@ -29,6 +29,17 @@ Default dials:
 - Do not use em dash or en dash characters in visible copy.
 
 ## Chapter rhythm
+
+The default understand mode uses six compact chapters:
+
+- meet it: input, action, and output
+- when it steps in: selectable trigger examples
+- one concrete task: selectable grouped stages
+- what it contains: the real file tree and one explanation panel
+- what is worth learning: up to three transfer lessons
+- before using it: up to three boundaries
+
+The professional mode preserves the complete report:
 
 Each chapter gets one dominant visual:
 
@@ -44,6 +55,8 @@ Each chapter gets one dominant visual:
 - alternatives: horizontal comparison rail or compact table
 - conclusion: best fit, poor fit, next action
 
+The mode switch sits in the header. Without a mode hash, open understand mode. Each mode has its own chapter anchors and directory items.
+
 Do not repeat the same layout family for consecutive chapters.
 
 ## Interaction rules
@@ -54,8 +67,10 @@ Do not repeat the same layout family for consecutive chapters.
 - Make hit targets at least 40 by 40 CSS pixels where practical.
 - Use `details` for evidence disclosure.
 - Use `IntersectionObserver`, not scroll event listeners.
-- Do not add a reading progress bar or selectable trigger effect.
+- Trigger examples may be selectable when the selection reveals the decision and reason.
+- The task story and file tree may be selectable when they reveal one focused explanation.
 - Remember the desktop navigation state when local storage is available.
+- Store only navigation collapse state. Express report mode in the URL hash.
 - Use low-shadow, one-pixel hover lift only on bounded content surfaces.
 - Motion must communicate focus or state change.
 - Respect `prefers-reduced-motion`.
@@ -63,6 +78,9 @@ Do not repeat the same layout family for consecutive chapters.
 ## Responsive rules
 
 - At 320px, collapse diagrams into readable vertical sequences.
+- At 320px, render the structure as inline native disclosures instead of a two-column tree.
+- At 768px, reduce the tree width and keep the explanation panel readable.
+- At 1024px and wider, use a tree plus explanation panel.
 - Never require horizontal page scrolling.
 - Allow comparison rails to scroll within their own region.
 - Keep body lines near 65 characters.
@@ -84,6 +102,7 @@ Do not repeat the same layout family for consecutive chapters.
 - No external runtime resources.
 - No hidden essential content.
 - No duplicate IDs or broken anchors.
+- Understand and professional anchors use separate prefixes.
 - No em dash or en dash in visible copy.
 - Light and dark modes both readable.
 - Keyboard focus visible.

@@ -15,6 +15,8 @@ from urllib.parse import urlsplit
 REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
+    "understand",
+    "structure",
     "triggers",
     "workflow",
     "components",
@@ -28,8 +30,18 @@ REQUIRED_TOP_LEVEL = {
     "evidence",
 }
 CONFIDENCE_VALUES = {"high", "medium", "low", "unknown"}
-TRIGGER_KINDS = {"declared", "inferred", "non_trigger"}
+TRIGGER_KINDS = {"declared", "inferred", "needs_context", "non_trigger"}
 CLAIM_TYPES = {"observed", "inferred", "researched", "unknown"}
+STRUCTURE_COMPLETENESS = {"complete", "sampled", "partial", "unknown"}
+STRUCTURE_NODE_TYPES = {"file", "directory"}
+STRUCTURE_KINDS = {
+    "instruction",
+    "script",
+    "reference",
+    "asset",
+    "metadata",
+    "other",
+}
 RESEARCH_PERFORMED = {"performed", "complete", "completed", "researched"}
 HTML_RE = re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
 EVIDENCE_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
@@ -153,6 +165,14 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     if not isinstance(summary, dict):
         errors.append("summary must be an object")
         summary = {}
+    understand = data.get("understand")
+    structure = data.get("structure")
+    if not isinstance(understand, dict):
+        errors.append("understand must be an object")
+        understand = {}
+    if not isinstance(structure, dict):
+        errors.append("structure must be an object")
+        structure = {}
 
     add_missing(
         errors,
@@ -172,6 +192,31 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             errors.append(f"summary.{field} needs at least one item")
         elif len(values) > 4:
             warnings.append(f"summary.{field} is long; prefer two or three items")
+
+    add_missing(
+        errors,
+        understand,
+        ("input", "action", "output", "story_title", "story_request"),
+        "understand",
+    )
+    story = objects(understand.get("story"))
+    if not isinstance(understand.get("story"), list):
+        errors.append("understand.story must be an array")
+    elif not 2 <= len(story) <= 5:
+        errors.append("understand.story must contain two to five grouped stages")
+    for index, item in enumerate(story):
+        path = f"understand.story[{index}]"
+        add_missing(errors, item, ("title", "plain", "result"), path)
+        workflow_indexes = item.get("workflow_indexes")
+        if not isinstance(workflow_indexes, list) or not workflow_indexes:
+            errors.append(f"{path}.workflow_indexes must be a non-empty array")
+        elif any(
+            not isinstance(value, int) or isinstance(value, bool) or value < 0
+            for value in workflow_indexes
+        ):
+            errors.append(f"{path}.workflow_indexes must contain non-negative integers")
+        elif len(set(workflow_indexes)) != len(workflow_indexes):
+            errors.append(f"{path}.workflow_indexes must be unique")
 
     confidence = text(meta.get("confidence") or "unknown").lower()
     if confidence not in CONFIDENCE_VALUES:
@@ -235,8 +280,8 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         warnings.append("next_actions should normally contain one to four actions")
 
     triggers = collections["triggers"]
-    if not 3 <= len(triggers) <= 5:
-        warnings.append("triggers should normally contain three to five examples")
+    if not 3 <= len(triggers) <= 6:
+        warnings.append("triggers should normally contain three to six examples")
     trigger_phrases: set[str] = set()
     trigger_kinds: set[str] = set()
     for index, item in enumerate(triggers):
@@ -252,6 +297,8 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         trigger_kinds.add(kind)
     if triggers and "non_trigger" not in trigger_kinds:
         warnings.append("triggers should include at least one non_trigger example")
+    if triggers and "needs_context" not in trigger_kinds:
+        warnings.append("triggers should include at least one needs_context example")
 
     workflow = collections["workflow"]
     if not 3 <= len(workflow) <= 8:
@@ -261,6 +308,13 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         add_missing(errors, item, ("action", "purpose", "input", "output"), path)
         if "optional" not in item or not isinstance(item.get("optional"), bool):
             errors.append(f"{path}.optional must be a boolean")
+    for index, item in enumerate(story):
+        for workflow_index in item.get("workflow_indexes", []):
+            if isinstance(workflow_index, int) and workflow_index >= len(workflow):
+                errors.append(
+                    f"understand.story[{index}].workflow_indexes contains "
+                    f"out-of-range index {workflow_index}"
+                )
 
     components = collections["components"]
     if not components:
@@ -309,6 +363,141 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                     ("pattern", "copy_when", "caution"),
                     f"{name}[{index}]",
                 )
+
+    for field, collection_name in (
+        ("lesson_indexes", "lessons"),
+        ("limitation_indexes", "limitations"),
+    ):
+        indexes = understand.get(field)
+        if not isinstance(indexes, list):
+            errors.append(f"understand.{field} must be an array")
+            continue
+        if len(indexes) > 3:
+            errors.append(f"understand.{field} may contain at most three indexes")
+        if len(set(value for value in indexes if isinstance(value, int))) != len(indexes):
+            errors.append(f"understand.{field} must contain unique indexes")
+        for value in indexes:
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or value < 0
+                or value >= len(collections[collection_name])
+            ):
+                errors.append(
+                    f"understand.{field} contains out-of-range index {value!r}"
+                )
+
+    add_missing(errors, structure, ("root_label", "completeness", "default_node_id"), "structure")
+    completeness = text(structure.get("completeness")).lower()
+    if completeness not in STRUCTURE_COMPLETENESS:
+        errors.append(
+            f"structure.completeness must be one of {sorted(STRUCTURE_COMPLETENESS)}"
+        )
+    nodes = objects(structure.get("nodes"))
+    if not isinstance(structure.get("nodes"), list):
+        errors.append("structure.nodes must be an array")
+    elif not nodes:
+        errors.append("structure.nodes needs at least one real file or directory")
+
+    node_ids: set[str] = set()
+    nodes_by_id: dict[str, dict[str, Any]] = {}
+    paths: set[str] = set()
+    for index, node in enumerate(nodes):
+        path = f"structure.nodes[{index}]"
+        add_missing(
+            errors,
+            node,
+            ("node_id", "path", "node_type", "kind", "name", "role", "importance"),
+            path,
+        )
+        node_id = text(node.get("node_id"))
+        if node_id and not EVIDENCE_ID_RE.fullmatch(node_id):
+            errors.append(f"{path}.node_id contains unsupported characters")
+        elif node_id in node_ids:
+            errors.append(f"{path}.node_id duplicates {node_id}")
+        node_ids.add(node_id)
+        if node_id:
+            nodes_by_id[node_id] = node
+
+        relative = text(node.get("path"))
+        candidate = Path(relative)
+        if candidate.is_absolute() or ".." in candidate.parts:
+            errors.append(f"{path}.path must stay relative to the Skill root")
+        elif root is not None:
+            resolved = (root / candidate).resolve()
+            try:
+                resolved.relative_to(root)
+            except ValueError:
+                errors.append(f"{path}.path escapes the Skill root")
+            else:
+                node_type = text(node.get("node_type")).lower()
+                if not resolved.exists():
+                    errors.append(f"{path}.path does not exist: {relative}")
+                elif node_type == "file" and not resolved.is_file():
+                    errors.append(f"{path}.path is not a file: {relative}")
+                elif node_type == "directory" and not resolved.is_dir():
+                    errors.append(f"{path}.path is not a directory: {relative}")
+        normalized_path = relative.rstrip("/")
+        if normalized_path in paths:
+            errors.append(f"{path}.path duplicates another structure path")
+        paths.add(normalized_path)
+
+        node_type = text(node.get("node_type")).lower()
+        if node_type not in STRUCTURE_NODE_TYPES:
+            errors.append(f"{path}.node_type must be one of {sorted(STRUCTURE_NODE_TYPES)}")
+        kind = text(node.get("kind")).lower()
+        if kind not in STRUCTURE_KINDS:
+            errors.append(f"{path}.kind must be one of {sorted(STRUCTURE_KINDS)}")
+        if not isinstance(node.get("core"), bool):
+            errors.append(f"{path}.core must be a boolean")
+        if not isinstance(node.get("default_expanded"), bool):
+            errors.append(f"{path}.default_expanded must be a boolean")
+        child_count = node.get("child_count")
+        if not isinstance(child_count, int) or isinstance(child_count, bool) or child_count < 0:
+            errors.append(f"{path}.child_count must be a non-negative integer")
+        if not isinstance(node.get("relations"), list):
+            errors.append(f"{path}.relations must be an array")
+        if not isinstance(node.get("evidence_ids"), list):
+            errors.append(f"{path}.evidence_ids must be an array")
+
+    direct_children: dict[str, int] = {}
+    for index, node in enumerate(nodes):
+        path = f"structure.nodes[{index}]"
+        node_id = text(node.get("node_id"))
+        parent_id = text(node.get("parent_id"))
+        if parent_id:
+            parent = nodes_by_id.get(parent_id)
+            if parent is None:
+                errors.append(f"{path}.parent_id references unknown node {parent_id}")
+            elif text(parent.get("node_type")).lower() != "directory":
+                errors.append(f"{path}.parent_id must reference a directory")
+            direct_children[parent_id] = direct_children.get(parent_id, 0) + 1
+        seen: set[str] = set()
+        cursor = parent_id
+        while cursor:
+            if cursor == node_id or cursor in seen:
+                errors.append(f"{path}.parent_id creates a cycle")
+                break
+            seen.add(cursor)
+            parent = nodes_by_id.get(cursor)
+            if parent is None:
+                break
+            cursor = text(parent.get("parent_id"))
+
+        relations = strings(node.get("relations"))
+        for relation in relations:
+            if relation.rstrip("/") not in paths:
+                errors.append(f"{path}.relations references unknown path {relation}")
+
+    for index, node in enumerate(nodes):
+        expected = direct_children.get(text(node.get("node_id")), 0)
+        if node.get("child_count") != expected:
+            errors.append(
+                f"structure.nodes[{index}].child_count must be {expected}"
+            )
+    default_node_id = text(structure.get("default_node_id"))
+    if default_node_id and default_node_id not in nodes_by_id:
+        errors.append("structure.default_node_id must reference an existing node")
 
     research_status = text(meta.get("research_status")).lower()
     alternatives = collections["alternatives"]
@@ -373,6 +562,11 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             if not ids:
                 warnings.append(f"{name}[{index}] has no evidence_ids")
             referenced.update(ids)
+    for index, node in enumerate(nodes):
+        ids = strings(node.get("evidence_ids"))
+        if text(node.get("node_type")).lower() == "file" and not ids:
+            warnings.append(f"structure.nodes[{index}] has no evidence_ids")
+        referenced.update(ids)
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         errors.append(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")

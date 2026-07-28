@@ -2,7 +2,7 @@
 
 - 技术对象：`explain-skill`
 - 文档类型：技术架构与实现设计
-- 状态：设计基线
+- 状态：V1 双模式实现基线
 - 日期：2026-07-28
 
 ## 1. 技术目标
@@ -18,6 +18,7 @@
 5. 使用固定模板保证视觉、交互和安全稳定。
 6. 外部 Skill、浏览器和网络能力全部可降级。
 7. 最终用户只收到一个 HTML 文件。
+8. 看懂模式与专业模式共用同一份报告数据，避免结论分叉。
 
 ## 2. 架构原则
 
@@ -56,6 +57,7 @@
 → 结构数据
 → 语义分析
 → 报告数据模型
+→ 看懂投影 + 专业数据 + 真实结构树
 → 固定模板渲染
 → 静态与浏览器验证
 → 单文件 HTML
@@ -286,7 +288,7 @@ explain-skill/
 - 学习迁移列表。
 - 替代方案比较。
 
-全局采用 GitHub Docs 式的左侧可收起目录加正文布局，中文字体优先使用苹方。画布和容器使用暖灰白中性色，偏蓝的深青绿色只用于链接、当前状态、步骤线、描边和选中项。
+全局采用 GitHub Docs 式的左侧可收起目录加正文布局，中文字体优先使用苹方。画布和容器使用暖灰中性色，低饱和鼠尾草绿色只用于链接、当前状态、步骤线、描边和选中项。
 
 首屏不显示全局置信度，只保留目标用户、输入和输出。`summary.one_liner` 在自然句末最多拆成两个语义段。`meta.repository_url` 为可选字段，只接受 HTTPS GitHub URL，存在时在顶部显示源码链接。
 
@@ -571,23 +573,37 @@ inferred
 
 ```json
 {
-  "schema_version": "1.0",
   "meta": {},
   "summary": {},
-  "problem": {},
+  "understand": {
+    "input": "",
+    "action": "",
+    "output": "",
+    "story": [],
+    "lesson_indexes": [],
+    "limitation_indexes": []
+  },
+  "structure": {
+    "root_label": "",
+    "completeness": "complete",
+    "default_node_id": "",
+    "nodes": []
+  },
   "triggers": [],
   "workflow": [],
   "components": [],
   "dependencies": [],
   "strengths": [],
   "limitations": [],
-  "learnings": [],
-  "competitor_research": {},
-  "competitors": [],
-  "evidence": [],
-  "gaps": []
+  "lessons": [],
+  "alternatives": [],
+  "next_actions": [],
+  "coverage": {},
+  "evidence": []
 }
 ```
+
+`understand` 只保存必要白话摘要和对专业集合的索引。`structure.nodes` 使用相对路径、唯一节点 ID、父节点 ID、类型、白话作用、核心程度、关系和证据引用。完整性只允许 `complete`、`sampled`、`partial` 或 `unknown`。
 
 ### 9.2 元数据
 
@@ -788,20 +804,19 @@ browser:control-in-app-browser
 
 JavaScript 只增强：
 
-- 阅读进度。
+- 看懂与专业模式切换。
 - 章节高亮。
-- 流程播放。
-- 文件关系高亮。
+- 触发示例选择。
+- 任务故事阶段选择。
+- 文件树节点选择和目录展开。
 - 依赖筛选。
 - 证据展开。
-- 竞品详情切换。
 
 ### 11.2 技术栈
 
 - HTML5。
 - CSS。
 - 原生 JavaScript。
-- 内联 SVG。
 - Python 3 标准库。
 
 不使用：
@@ -821,6 +836,9 @@ JavaScript 只增强：
 所有核心内容必须直接写入 HTML。
 
 - 目录树使用嵌套列表。
+- 看懂模式先完整显示，随后显示专业模式。
+- 触发判断和任务故事显示为静态列表。
+- 真实结构使用原生 `<details>` 逐项解释。
 - 证据使用 `<details>`。
 - 导航使用锚点。
 - 筛选内容默认全部显示。
@@ -861,14 +879,17 @@ JavaScript 只增强：
 只实现固定组件：
 
 1. `summary-facts`
-2. `before-after`
-3. `trigger-list`
-4. `workflow-grid`
-5. `file-tree`
-6. `dependency-list`
-7. `annotation-list`
-8. `alternative-rail`
-9. `evidence-list`
+2. `mode-switch`
+3. `understand-flow`
+4. `trigger-lab`
+5. `task-story`
+6. `skill-structure-tree`
+7. `before-after`
+8. `workflow-grid`
+9. `dependency-list`
+10. `annotation-list`
+11. `alternative-rail`
+12. `evidence-list`
 
 不实现通用图布局引擎。
 
@@ -955,14 +976,15 @@ max_output_bytes = 5 MB
 2. 检查页面标题和主要章节。
 3. 检查控制台错误。
 4. 测试章节导航。
-5. 测试流程播放。
-6. 测试文件树。
-7. 测试依赖筛选。
-8. 测试证据展开。
-9. 测试键盘导航。
-10. 测试 320px、736px 和桌面宽度。
-11. 测试减少动态效果。
-12. 检查打印样式。
+5. 测试双模式 hash 切换。
+6. 测试触发判断和任务故事。
+7. 测试真实文件树和窄屏原地解释。
+8. 测试依赖筛选。
+9. 测试证据展开。
+10. 测试键盘导航。
+11. 测试 320px、768px、1024px 和 1440px。
+12. 测试减少动态效果。
+13. 检查打印样式。
 
 浏览器验证不可用时：
 
@@ -1084,6 +1106,9 @@ max_output_bytes = 5 MB
 - JSON 安全注入。
 - CSP。
 - 章节渲染。
+- 双模式渲染。
+- 任务故事索引。
+- 结构树和无 JavaScript 降级。
 - 空数组和 unknown 状态。
 
 `validate_report.py`：
@@ -1093,6 +1118,9 @@ max_output_bytes = 5 MB
 - 重复 ID。
 - 断裂锚点。
 - 证据缺失。
+- 双模式面板与目录。
+- 六个看懂模式锚点。
+- 结构树交互与原生降级。
 
 ### 18.2 集成测试
 

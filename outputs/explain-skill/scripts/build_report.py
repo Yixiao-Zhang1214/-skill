@@ -18,6 +18,8 @@ from urllib.parse import urlsplit
 REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
+    "understand",
+    "structure",
     "triggers",
     "workflow",
     "components",
@@ -82,8 +84,13 @@ def validate_report(data: Any) -> dict[str, Any]:
     missing = sorted(REQUIRED_TOP_LEVEL - set(data))
     if missing:
         fail(f"missing top-level fields: {', '.join(missing)}")
-    if not isinstance(data["meta"], dict) or not isinstance(data["summary"], dict):
-        fail("meta and summary must be objects")
+    if (
+        not isinstance(data["meta"], dict)
+        or not isinstance(data["summary"], dict)
+        or not isinstance(data["understand"], dict)
+        or not isinstance(data["structure"], dict)
+    ):
+        fail("meta, summary, understand, and structure must be objects")
     for collection in (
         "triggers",
         "workflow",
@@ -141,6 +148,8 @@ def validate_report(data: Any) -> dict[str, Any]:
     ):
         for item in object_list(data[collection]):
             referenced.update(text_list(item.get("evidence_ids")))
+    for item in object_list(data["structure"].get("nodes")):
+        referenced.update(text_list(item.get("evidence_ids")))
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         fail(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")
@@ -152,6 +161,39 @@ def labels(language: str) -> dict[str, str]:
         return {
             "nav_label": "报告目录",
             "summary": "先用 30 秒看懂",
+            "understand_mode": "看懂",
+            "professional_mode": "专业",
+            "mode_label": "阅读模式",
+            "u_summary": "认识它",
+            "u_triggers": "什么时候会用",
+            "u_story": "看一次具体任务",
+            "u_structure": "它由什么构成",
+            "u_lessons": "值得学什么",
+            "u_cautions": "使用前注意",
+            "u_input": "你给它",
+            "u_action": "它会做",
+            "u_output": "你得到",
+            "u_trigger_hint": "选一句话，看它会不会接手",
+            "u_story_hint": "选一个阶段，看输入怎样变成结果",
+            "u_structure_hint": "选择真实文件或目录，查看它在这个 Skill 里的作用",
+            "u_core": "核心部分",
+            "u_supporting": "辅助部分",
+            "u_relations": "会和这些部分配合",
+            "u_files_inside": "项内容",
+            "u_structure_complete": "已展示本次检查发现的完整结构",
+            "u_structure_sampled": "只检查了部分文件，结构可能不完整",
+            "u_structure_partial": "当前只展示可确认的局部结构",
+            "u_structure_unknown": "无法确认结构覆盖范围",
+            "u_direct": "可以直接学",
+            "u_adapt": "需要改造",
+            "u_caution": "谨慎照搬",
+            "u_when": "什么时候会遇到",
+            "u_impact": "可能影响",
+            "u_do": "可以怎么做",
+            "u_result": "这一步得到",
+            "u_request": "这次任务",
+            "u_select": "选择",
+            "needs_context_trigger": "需要补充信息",
             "problem": "它为什么存在",
             "triggers": "什么时候该用它",
             "workflow": "一次任务怎么走完",
@@ -218,6 +260,39 @@ def labels(language: str) -> dict[str, str]:
     return {
         "nav_label": "Report contents",
         "summary": "Understand it in 30 seconds",
+        "understand_mode": "Understand",
+        "professional_mode": "Professional",
+        "mode_label": "Reading mode",
+        "u_summary": "Meet it",
+        "u_triggers": "When it steps in",
+        "u_story": "See one real task",
+        "u_structure": "What it contains",
+        "u_lessons": "What is worth learning",
+        "u_cautions": "Before using it",
+        "u_input": "You provide",
+        "u_action": "It does",
+        "u_output": "You receive",
+        "u_trigger_hint": "Choose a request to see whether it should step in",
+        "u_story_hint": "Choose a stage to see how the input becomes the result",
+        "u_structure_hint": "Choose a real file or folder to see its role",
+        "u_core": "Core",
+        "u_supporting": "Supporting",
+        "u_relations": "Works with",
+        "u_files_inside": "items",
+        "u_structure_complete": "This shows the complete structure found during inspection",
+        "u_structure_sampled": "Only some files were inspected, so the structure may be incomplete",
+        "u_structure_partial": "This shows only the structure that could be confirmed",
+        "u_structure_unknown": "Structure coverage could not be confirmed",
+        "u_direct": "Copy directly",
+        "u_adapt": "Adapt first",
+        "u_caution": "Copy with care",
+        "u_when": "When it appears",
+        "u_impact": "Possible impact",
+        "u_do": "What to do",
+        "u_result": "This stage produces",
+        "u_request": "The task",
+        "u_select": "Select",
+        "needs_context_trigger": "Needs more context",
         "problem": "Why it exists",
         "triggers": "When it should step in",
         "workflow": "How one task unfolds",
@@ -329,6 +404,340 @@ def summary_sentences(value: Any) -> list[str]:
     return [text]
 
 
+def indexed_items(items: Any, indexes: Any, limit: int = 3) -> list[dict[str, Any]]:
+    collection = object_list(items)
+    selected: list[dict[str, Any]] = []
+    raw_indexes = indexes if isinstance(indexes, list) else []
+    for value in raw_indexes:
+        if (
+            isinstance(value, int)
+            and not isinstance(value, bool)
+            and 0 <= value < len(collection)
+            and collection[value] not in selected
+        ):
+            selected.append(collection[value])
+        if len(selected) >= limit:
+            break
+    return selected
+
+
+def trigger_label(kind: str, copy: dict[str, str]) -> str:
+    return {
+        "declared": copy["declared_trigger"],
+        "inferred": copy["inferred_trigger"],
+        "needs_context": copy["needs_context_trigger"],
+        "non_trigger": copy["non_trigger"],
+    }.get(kind, copy["inferred_trigger"])
+
+
+def render_understand_summary(data: dict[str, Any], copy: dict[str, str]) -> str:
+    understand = data["understand"]
+    summary = data["summary"]
+    facts = (
+        (copy["u_input"], understand.get("input"), "input"),
+        (copy["u_action"], understand.get("action"), "action"),
+        (copy["u_output"], understand.get("output"), "output"),
+    )
+    fact_html = "".join(
+        '<div class="u-flow-item">'
+        f'<span class="u-flow-label">{esc(label)}</span>'
+        f'<p>{esc(value)}</p>'
+        f'<span class="u-flow-arrow" aria-hidden="true">{"→" if key != "output" else "✓"}</span>'
+        "</div>"
+        for label, value, key in facts
+    )
+    fit_items = text_list(summary.get("best_for"))[:3]
+    not_fit_items = text_list(summary.get("not_for"))[:3]
+    return (
+        f'<p class="u-lead">{esc(summary.get("one_liner"))}</p>'
+        f'<div class="u-flow" aria-label="{esc(copy["u_summary"])}">{fact_html}</div>'
+        '<div class="u-fit-line">'
+        f'<div><strong>{esc(copy["best_for"])}</strong><ul>'
+        + "".join(f"<li>{esc(item)}</li>" for item in fit_items)
+        + "</ul></div>"
+        f'<div><strong>{esc(copy["not_for"])}</strong><ul>'
+        + "".join(f"<li>{esc(item)}</li>" for item in not_fit_items)
+        + "</ul></div></div>"
+    )
+
+
+def render_understand_triggers(
+    items: list[dict[str, Any]], copy: dict[str, str]
+) -> str:
+    choices: list[str] = []
+    details: list[str] = []
+    for index, item in enumerate(items):
+        kind = normalized_text(item.get("kind") or "inferred")
+        active = index == 0
+        target_id = f"u-trigger-detail-{index}"
+        choices.append(
+            f'<button type="button" class="u-choice-button{" is-active" if active else ""}" '
+            f'data-trigger-choice data-target="{target_id}" '
+            f'aria-controls="{target_id}" aria-selected="{"true" if active else "false"}" '
+            f'role="option"><span>{esc(item.get("phrase"))}</span>'
+            f'<small>{esc(trigger_label(kind, copy))}</small></button>'
+        )
+        details.append(
+            f'<article class="u-choice-detail{" is-active" if active else ""}" '
+            f'id="{target_id}" data-trigger-detail data-kind="{esc(kind)}">'
+            f'<span class="u-decision">{esc(trigger_label(kind, copy))}</span>'
+            f'<blockquote>“{esc(item.get("phrase"))}”</blockquote>'
+            f'<p>{esc(item.get("why"))}</p></article>'
+        )
+    if not choices:
+        return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
+    return (
+        f'<p class="u-section-hint">{esc(copy["u_trigger_hint"])}</p>'
+        '<div class="u-choice-layout">'
+        f'<div class="u-choice-list" role="listbox" aria-label="{esc(copy["u_triggers"])}">'
+        + "".join(choices)
+        + '</div><div class="u-choice-stage">'
+        + "".join(details)
+        + "</div></div>"
+    )
+
+
+def render_understand_story(data: dict[str, Any], copy: dict[str, str]) -> str:
+    understand = data["understand"]
+    story = object_list(understand.get("story"))
+    tabs: list[str] = []
+    details: list[str] = []
+    for index, item in enumerate(story):
+        active = index == 0
+        target_id = f"u-story-detail-{index}"
+        tabs.append(
+            f'<button type="button" class="u-story-tab{" is-active" if active else ""}" '
+            f'data-story-choice data-target="{target_id}" aria-controls="{target_id}" '
+            f'aria-selected="{"true" if active else "false"}" role="tab">'
+            f'<span>{esc(item.get("title"))}</span></button>'
+        )
+        details.append(
+            f'<article class="u-story-detail{" is-active" if active else ""}" '
+            f'id="{target_id}" data-story-detail role="tabpanel">'
+            f'<h3>{esc(item.get("title"))}</h3>'
+            f'<p>{esc(item.get("plain"))}</p>'
+            f'<div class="u-story-result"><strong>{esc(copy["u_result"])}</strong>'
+            f'<span>{esc(item.get("result"))}</span></div></article>'
+        )
+    if not tabs:
+        return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
+    return (
+        '<div class="u-request">'
+        f'<span>{esc(copy["u_request"])}</span>'
+        f'<p>“{esc(understand.get("story_request"))}”</p></div>'
+        f'<p class="u-section-hint">{esc(copy["u_story_hint"])}</p>'
+        '<div class="u-story">'
+        f'<div class="u-story-tabs" role="tablist" aria-label="{esc(understand.get("story_title"))}">'
+        + "".join(tabs)
+        + '</div><div class="u-story-stage">'
+        + "".join(details)
+        + "</div></div>"
+    )
+
+
+def structure_coverage_note(structure: dict[str, Any], copy: dict[str, str]) -> str:
+    completeness = normalized_text(structure.get("completeness") or "unknown")
+    return copy.get(f"u_structure_{completeness}", copy["u_structure_unknown"])
+
+
+def render_structure_detail(
+    node: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+    target_id: str,
+    active: bool,
+) -> str:
+    relations = text_list(node.get("relations"))
+    relation_html = ""
+    if relations:
+        relation_html = (
+            f'<div class="u-relations"><strong>{esc(copy["u_relations"])}</strong>'
+            + "".join(f"<code>{esc(item)}</code>" for item in relations)
+            + "</div>"
+        )
+    importance = copy["u_core"] if bool(node.get("core")) else copy["u_supporting"]
+    return (
+        f'<article class="u-structure-detail{" is-active" if active else ""}" '
+        f'id="{target_id}" data-structure-detail>'
+        '<div class="u-structure-detail-head">'
+        f'<span class="u-importance">{esc(importance)}</span>'
+        f'<code>{esc(node.get("path"))}</code></div>'
+        f'<h3>{esc(node.get("name"))}</h3>'
+        f'<p>{esc(node.get("role"))}</p>'
+        f"{relation_html}"
+        f'<div class="item-meta">{evidence_links(node.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+        "</article>"
+    )
+
+
+def render_understand_structure(
+    data: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    structure = data["structure"]
+    nodes = object_list(structure.get("nodes"))
+    if not nodes:
+        nodes = [
+            {
+                "node_id": f"fallback-{index}",
+                "parent_id": "",
+                "path": item.get("path"),
+                "node_type": "file",
+                "kind": item.get("kind", "other"),
+                "name": item.get("path"),
+                "role": item.get("role"),
+                "core": item.get("importance") == "core",
+                "child_count": 0,
+                "default_expanded": False,
+                "relations": [],
+                "evidence_ids": item.get("evidence_ids", []),
+            }
+            for index, item in enumerate(object_list(data["components"]))
+        ]
+    nodes_by_parent: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for node in nodes:
+        nodes_by_parent[normalized_text(node.get("parent_id"))].append(node)
+    for values in nodes_by_parent.values():
+        values.sort(
+            key=lambda item: (
+                0 if normalized_text(item.get("node_type")) == "directory" else 1,
+                normalized_text(item.get("path")).casefold(),
+            )
+        )
+
+    default_node_id = normalized_text(structure.get("default_node_id"))
+    if default_node_id not in {
+        normalized_text(node.get("node_id")) for node in nodes
+    }:
+        default_node_id = normalized_text(nodes[0].get("node_id"))
+
+    def tree_nodes(parent_id: str, depth: int = 0) -> str:
+        chunks: list[str] = []
+        for node in nodes_by_parent.get(parent_id, []):
+            node_id = normalized_text(node.get("node_id"))
+            target_id = f"u-structure-detail-{safe_id(node_id, 'node')}"
+            children = nodes_by_parent.get(node_id, [])
+            active = node_id == default_node_id
+            row = '<div class="u-tree-row">'
+            if children:
+                group_id = f"u-tree-group-{safe_id(node_id, 'group')}"
+                expanded = bool(node.get("default_expanded"))
+                row += (
+                    f'<button type="button" class="u-tree-toggle" data-tree-toggle '
+                    f'aria-controls="{group_id}" aria-expanded="{"true" if expanded else "false"}" '
+                    f'aria-label="{esc(copy["u_select"])} {esc(node.get("path"))}">'
+                    '<span aria-hidden="true">›</span></button>'
+                )
+            else:
+                row += '<span class="u-tree-spacer" aria-hidden="true"></span>'
+            row += (
+                f'<button type="button" class="u-tree-choice{" is-active" if active else ""}" '
+                f'data-structure-choice data-target="{target_id}" '
+                f'aria-controls="{target_id}" aria-selected="{"true" if active else "false"}">'
+                f'<span class="u-tree-kind" aria-hidden="true">'
+                f'{"▣" if children else "·"}</span>'
+                f'<span>{esc(node.get("path").rstrip("/").split("/")[-1])}</span>'
+            )
+            if children:
+                row += (
+                    f'<small>{len(children)} {esc(copy["u_files_inside"])}</small>'
+                )
+            row += "</button></div>"
+            child_html = ""
+            if children:
+                group_id = f"u-tree-group-{safe_id(node_id, 'group')}"
+                child_html = (
+                    f'<ul id="{group_id}" data-tree-group '
+                    f'data-default-expanded="{"true" if bool(node.get("default_expanded")) else "false"}">'
+                    f"{tree_nodes(node_id, depth + 1)}</ul>"
+                )
+            chunks.append(
+                f'<li data-depth="{depth}">{row}{child_html}</li>'
+            )
+        return "".join(chunks)
+
+    details = []
+    fallback = []
+    for node in nodes:
+        node_id = normalized_text(node.get("node_id"))
+        target_id = f"u-structure-detail-{safe_id(node_id, 'node')}"
+        active = node_id == default_node_id
+        details.append(
+            render_structure_detail(node, copy, evidence_index, target_id, active)
+        )
+        importance = copy["u_core"] if bool(node.get("core")) else copy["u_supporting"]
+        fallback.append(
+            '<details class="u-structure-fallback-item">'
+            f'<summary><code>{esc(node.get("path"))}</code><span>{esc(node.get("name"))}</span></summary>'
+            f'<p class="u-importance">{esc(importance)}</p>'
+            f'<p>{esc(node.get("role"))}</p>'
+            f'<div class="item-meta">{evidence_links(node.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</details>"
+        )
+
+    coverage_note = structure_coverage_note(structure, copy)
+    return (
+        f'<p class="u-section-hint">{esc(copy["u_structure_hint"])}</p>'
+        f'<p class="u-coverage-note" data-completeness="{esc(structure.get("completeness"))}">'
+        f'{esc(coverage_note)}</p>'
+        '<div class="u-structure-interactive">'
+        '<div class="u-tree-panel">'
+        f'<p class="u-tree-root">{esc(structure.get("root_label"))}</p>'
+        f'<ul class="u-tree" aria-label="{esc(copy["u_structure"])}">{tree_nodes("")}</ul>'
+        '</div><div class="u-structure-stage">'
+        + "".join(details)
+        + '</div></div><div class="u-structure-fallback">'
+        + "".join(fallback)
+        + "</div>"
+    )
+
+
+def render_understand_lessons(data: dict[str, Any], copy: dict[str, str]) -> str:
+    items = indexed_items(
+        data["lessons"], data["understand"].get("lesson_indexes"), 3
+    )
+    transfer = (
+        ("direct", copy["u_direct"]),
+        ("adapt", copy["u_adapt"]),
+        ("caution", copy["u_caution"]),
+    )
+    chunks = []
+    for index, item in enumerate(items):
+        transfer_key, transfer_label = transfer[min(index, len(transfer) - 1)]
+        chunks.append(
+            f'<article class="u-lesson" data-transfer="{esc(transfer_key)}">'
+            f'<span>{esc(transfer_label)}</span>'
+            f'<h3>{esc(item.get("title") or item.get("pattern"))}</h3>'
+            f'<p>{esc(item.get("plain"))}</p>'
+            f'<small><strong>{esc(copy["copy_when"])}</strong> {esc(item.get("copy_when"))}</small>'
+            "</article>"
+        )
+    if not chunks:
+        return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
+    return '<div class="u-lessons">' + "".join(chunks) + "</div>"
+
+
+def render_understand_cautions(data: dict[str, Any], copy: dict[str, str]) -> str:
+    items = indexed_items(
+        data["limitations"], data["understand"].get("limitation_indexes"), 3
+    )
+    chunks = []
+    for item in items:
+        chunks.append(
+            '<article class="u-caution-item">'
+            f'<h3>{esc(item.get("title"))}</h3>'
+            '<dl>'
+            f'<div><dt>{esc(copy["u_when"])}</dt><dd>{esc(item.get("detail") or item.get("plain"))}</dd></div>'
+            f'<div><dt>{esc(copy["u_impact"])}</dt><dd>{esc(item.get("plain"))}</dd></div>'
+            f'<div><dt>{esc(copy["u_do"])}</dt><dd>{esc(item.get("mitigation"))}</dd></div>'
+            "</dl></article>"
+        )
+    if not chunks:
+        return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
+    return '<div class="u-cautions">' + "".join(chunks) + "</div>"
+
+
 def render_summary(
     data: dict[str, Any], copy: dict[str, str], evidence_index: dict[str, int]
 ) -> tuple[str, str]:
@@ -386,6 +795,7 @@ def render_triggers(
         kind_label = {
             "declared": copy["declared_trigger"],
             "inferred": copy["inferred_trigger"],
+            "needs_context": copy["needs_context_trigger"],
             "non_trigger": copy["non_trigger"],
         }.get(kind, copy["inferred_trigger"])
         chunks.append(
@@ -679,6 +1089,25 @@ def render(data: dict[str, Any], template: str) -> str:
         "__NAV_COLLAPSE_LABEL__": esc(copy["collapse_nav"]),
         "__NAV_EXPAND_LABEL__": esc(copy["expand_nav"]),
         "__FOOTER_NOTE__": esc(copy["footer_note"]),
+        "__MODE_LABEL__": esc(copy["mode_label"]),
+        "__UNDERSTAND_MODE_LABEL__": esc(copy["understand_mode"]),
+        "__PROFESSIONAL_MODE_LABEL__": esc(copy["professional_mode"]),
+        "__U_SUMMARY_LABEL__": esc(copy["u_summary"]),
+        "__U_TRIGGERS_LABEL__": esc(copy["u_triggers"]),
+        "__U_STORY_LABEL__": esc(copy["u_story"]),
+        "__U_STRUCTURE_LABEL__": esc(copy["u_structure"]),
+        "__U_LESSONS_LABEL__": esc(copy["u_lessons"]),
+        "__U_CAUTIONS_LABEL__": esc(copy["u_cautions"]),
+        "__U_SUMMARY_HTML__": render_understand_summary(data, copy),
+        "__U_TRIGGERS_HTML__": render_understand_triggers(
+            object_list(data["triggers"]), copy
+        ),
+        "__U_STORY_HTML__": render_understand_story(data, copy),
+        "__U_STRUCTURE_HTML__": render_understand_structure(
+            data, copy, evidence_index
+        ),
+        "__U_LESSONS_HTML__": render_understand_lessons(data, copy),
+        "__U_CAUTIONS_HTML__": render_understand_cautions(data, copy),
         "__SUMMARY_LABEL__": esc(copy["summary"]),
         "__PROBLEM_LABEL__": esc(copy["problem"]),
         "__TRIGGERS_LABEL__": esc(copy["triggers"]),
@@ -730,7 +1159,7 @@ def render(data: dict[str, Any], template: str) -> str:
     unresolved = sorted(set(re.findall(r"__[A-Z0-9_]+__", result)))
     if unresolved:
         fail(f"unresolved template markers: {', '.join(unresolved)}")
-    return result
+    return "\n".join(line.rstrip() for line in result.splitlines()) + "\n"
 
 
 def main() -> None:

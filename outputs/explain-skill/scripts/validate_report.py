@@ -13,6 +13,12 @@ from typing import Any
 
 
 REQUIRED_IDS = {
+    "u-summary",
+    "u-triggers",
+    "u-story",
+    "u-structure",
+    "u-lessons",
+    "u-cautions",
     "summary",
     "problem",
     "triggers",
@@ -74,6 +80,14 @@ class ReportParser(HTMLParser):
         self.h1_count = 0
         self.section_stack: list[str] = []
         self.section_text: dict[str, list[str]] = {}
+        self.mode_buttons: set[str] = set()
+        self.mode_panels: set[str] = set()
+        self.mode_navs: set[str] = set()
+        self.mode_panels_hidden_in_source: list[str] = []
+        self.trigger_choices = 0
+        self.story_choices = 0
+        self.structure_choices = 0
+        self.structure_fallback_items = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -97,6 +111,23 @@ class ReportParser(HTMLParser):
                 self.section_text.setdefault(section_id, [])
         if attributes.get("id"):
             self.ids.append(attributes["id"])
+        if attributes.get("data-mode-button"):
+            self.mode_buttons.add(attributes["data-mode-button"])
+        if attributes.get("data-mode-panel"):
+            mode = attributes["data-mode-panel"]
+            self.mode_panels.add(mode)
+            if "hidden" in attributes:
+                self.mode_panels_hidden_in_source.append(mode)
+        if attributes.get("data-mode-nav"):
+            self.mode_navs.add(attributes["data-mode-nav"])
+        if "data-trigger-choice" in attributes:
+            self.trigger_choices += 1
+        if "data-story-choice" in attributes:
+            self.story_choices += 1
+        if "data-structure-choice" in attributes:
+            self.structure_choices += 1
+        if "u-structure-fallback-item" in attributes.get("class", "").split():
+            self.structure_fallback_items += 1
         if tag == "a" and attributes.get("href", "").startswith("#"):
             self.anchors.append(attributes["href"][1:])
         if tag == "meta" and attributes.get("name", "").lower() == "viewport":
@@ -195,6 +226,26 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     )
     if empty_sections:
         errors.append(f"required sections have no static text: {', '.join(empty_sections)}")
+    expected_modes = {"understand", "professional"}
+    if parser.mode_buttons != expected_modes:
+        errors.append("mode switch must provide understand and professional buttons")
+    if parser.mode_panels != expected_modes:
+        errors.append("report must provide understand and professional panels")
+    if parser.mode_navs != expected_modes:
+        errors.append("chapter navigation must provide both mode-specific lists")
+    if parser.mode_panels_hidden_in_source:
+        errors.append(
+            "mode panels must not be hidden before JavaScript runs: "
+            + ", ".join(parser.mode_panels_hidden_in_source)
+        )
+    if parser.trigger_choices < 3:
+        errors.append("understand mode needs at least three trigger choices")
+    if not 2 <= parser.story_choices <= 5:
+        errors.append("understand mode needs two to five task-story choices")
+    if parser.structure_choices < 1:
+        errors.append("understand mode needs a selectable structure tree")
+    if parser.structure_fallback_items < 1:
+        errors.append("understand mode needs no-JavaScript structure disclosures")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -250,6 +301,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "ids": len(parser.ids),
             "local_anchors": len(parser.anchors),
             "runtime_resources": len(parser.resources),
+            "mode_buttons": len(parser.mode_buttons),
+            "structure_choices": parser.structure_choices,
         },
     }
 

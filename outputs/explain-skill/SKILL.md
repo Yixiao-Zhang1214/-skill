@@ -46,6 +46,14 @@ Use the inventory as a map, then read only the files needed to explain the Skill
 
 Create one JSON document that follows [report-schema.md](references/report-schema.md).
 
+The JSON is the single source for two reading modes:
+
+- Build `understand` as a concise projection for ordinary readers.
+- Keep the full analysis in the existing professional collections.
+- Build `structure` from the actual inspected file inventory.
+- Do not invent conventional folders that are absent.
+- Default the structure selection to `SKILL.md` when it exists.
+
 Explain, in this order:
 
 1. The purpose in one or two natural sentences.
@@ -61,6 +69,8 @@ Explain, in this order:
 11. A short verdict and sensible next actions.
 
 Keep each idea short. Prefer everyday words, concrete verbs, and examples. Preserve exact technical names only when they help the reader verify a claim.
+
+Group the understand-mode task story into no more than five meaningful stages. Reuse the same workflow, lessons, limitations, and evidence instead of writing a second independent verdict.
 
 If the user supplied a public GitHub repository URL for the analyzed Skill, copy it into optional `meta.repository_url`. Do not infer a repository URL from unrelated links, and do not expose a private repository address without explicit user intent.
 
@@ -106,7 +116,10 @@ python3 /path/to/skill-creator/scripts/quick_validate.py /path/to/explain-skill
 Fix every error. Also open the HTML in a browser when possible and inspect:
 
 - 320px and desktop widths
+- 768px, 1024px, and 1440px widths
 - light and dark color schemes
+- understand and professional modes
+- trigger, task-story, and structure interactions
 - keyboard focus and disclosure controls
 - readable copy with JavaScript disabled
 - no external resource requests

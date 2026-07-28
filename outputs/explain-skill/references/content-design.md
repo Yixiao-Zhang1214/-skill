@@ -2,6 +2,11 @@
 
 Use this guide after inspecting the target and before writing `report.json`.
 
+The report has two reading modes that use the same analysis.
+
+- `understand`: the default, short explanation for a reader who does not know how Skills are built.
+- `professional`: the complete analysis, including dependencies, uncertainty, alternatives, coverage, and evidence.
+
 The report should help a reader answer three questions:
 
 1. What does this Skill help me finish?
@@ -21,6 +26,49 @@ Write conclusions before implementation detail:
 7. alternatives and verdict
 8. evidence and coverage
 
+## Understand mode contracts
+
+The default mode has six chapters.
+
+### Meet it
+
+- Answer input, action, and output in one glance.
+- Use ordinary words before file or tool names.
+- Do not show global confidence in the opening.
+
+### When it steps in
+
+- Reuse the professional trigger examples.
+- Include one clear match, one non-trigger, and one request that needs more context.
+- Explain the decision and the signal that led to it.
+
+### One concrete task
+
+- Use one representative user request.
+- Merge the professional workflow into two to five meaningful stages.
+- Name stages by the work itself, not by generic numbers.
+- Each stage needs a plain explanation and a visible result.
+
+### What it contains
+
+- Show the actual inspected file tree.
+- Explain every visible node with a plain name and role.
+- Select `SKILL.md` by default when it exists.
+- Only show folders and files that exist.
+- Label incomplete inspection next to the tree.
+
+### What is worth learning
+
+- Show at most three lessons.
+- Assign each lesson one transfer label: `direct`, `adapt`, or `caution`.
+- Use the professional lesson text and evidence. Do not invent a second lesson.
+
+### Before using it
+
+- Show at most three high-priority limitations.
+- Follow this order: when it appears, impact, what the user can do.
+- Keep unverified runtime behavior explicitly unverified.
+
 ## Section contracts
 
 ### Summary
@@ -34,9 +82,10 @@ Write conclusions before implementation detail:
 
 ### Triggers
 
-- Provide three to five natural user requests.
+- Provide three to six natural user requests.
 - Include at least one declared or strongly supported trigger.
 - Include at least one nearby request that should not trigger the Skill.
+- Include one request that cannot be decided without more context.
 - Explain why each example matches or does not match.
 - Do not copy the Skill description verbatim as every example.
 
@@ -55,6 +104,15 @@ Write conclusions before implementation detail:
 - Group trivial files by role.
 - Explain what each component contributes, not merely its file type.
 - Prefer four to ten component entries for a normal Skill.
+
+### Structure
+
+- Include every visible top-level node from the inspected Skill.
+- Group large folders using real directory nodes.
+- Give core files a specific plain name and role.
+- Describe relations only when both paths are present.
+- Do not imply full coverage when inspection was sampled or partial.
+- Do not invent missing `scripts`, `references`, `assets`, or `agents` directories.
 
 ### Dependencies
 
@@ -121,4 +179,6 @@ Before rendering, confirm:
 - limitations do not overclaim execution
 - lessons are transferable
 - alternatives state the research boundary
+- understand mode is shorter than the professional report
+- the structure tree matches the inspected file inventory
 - every referenced evidence ID exists

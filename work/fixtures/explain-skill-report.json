@@ -24,6 +24,318 @@
       "替代深入的安全审计和受控测试"
     ]
   },
+  "understand": {
+    "input": "一个 Skill 目录、SKILL.md，或已安全解压的 Skill 文件",
+    "action": "只读检查文件，解释用途、流程、结构、依赖和风险",
+    "output": "一份可离线打开、能追溯证据的 HTML 说明书",
+    "story_title": "把 Explain Skill 交给它解读",
+    "story_request": "帮我看懂这个 Skill 是做什么的，它怎么工作，有什么需要注意。",
+    "story": [
+      {
+        "title": "先确认分析范围",
+        "plain": "它找到唯一的 Skill 根目录，避免把无关文件混进报告。",
+        "result": "得到一个明确、可控的分析对象。",
+        "workflow_indexes": [0]
+      },
+      {
+        "title": "只读建立文件清单",
+        "plain": "它列出真实存在的文件，记录哪些内容读过、跳过或被截断。",
+        "result": "得到文件地图和检查覆盖范围。",
+        "workflow_indexes": [1, 2]
+      },
+      {
+        "title": "把文件翻译成白话",
+        "plain": "它从说明、脚本和参考资料中提炼用途、工作顺序、依赖和边界。",
+        "result": "得到一份带证据引用的结构化分析。",
+        "workflow_indexes": [3, 4]
+      },
+      {
+        "title": "生成并检查说明书",
+        "plain": "固定脚本把分析渲染为 HTML，再检查章节、锚点和离线性。",
+        "result": "交付一份浏览器可直接打开的报告。",
+        "workflow_indexes": [5, 6]
+      }
+    ],
+    "lesson_indexes": [0, 1, 2],
+    "limitation_indexes": [0, 1, 2]
+  },
+  "structure": {
+    "root_label": "explain-skill/",
+    "completeness": "complete",
+    "default_node_id": "structure-skill",
+    "nodes": [
+      {
+        "node_id": "structure-skill",
+        "parent_id": "",
+        "path": "SKILL.md",
+        "node_type": "file",
+        "kind": "instruction",
+        "name": "说明与规则",
+        "role": "这是入口文件。它规定何时触发、按什么顺序分析、如何研究竞品，以及最后怎样验证和交付。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["scripts/", "references/", "assets/report-template.html"],
+        "evidence_ids": ["ev-purpose", "ev-analysis-order", "ev-render"]
+      },
+      {
+        "node_id": "structure-scripts",
+        "parent_id": "",
+        "path": "scripts/",
+        "node_type": "directory",
+        "kind": "script",
+        "name": "执行工具",
+        "role": "这里放可重复运行的确定性工具，负责建立清单、校验数据、生成页面和检查交付物。",
+        "importance": "core",
+        "core": true,
+        "child_count": 4,
+        "default_expanded": true,
+        "relations": ["SKILL.md", "assets/report-template.html"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-inspector",
+        "parent_id": "structure-scripts",
+        "path": "scripts/inspect_skill.py",
+        "node_type": "file",
+        "kind": "script",
+        "name": "安全清单工具",
+        "role": "只读列出目标 Skill 的文件和线索，限制读取量，并记录未读或截断内容。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["SKILL.md", "references/evidence-policy.md"],
+        "evidence_ids": ["ev-inspector-safety", "ev-inspector-limits"]
+      },
+      {
+        "node_id": "structure-builder",
+        "parent_id": "structure-scripts",
+        "path": "scripts/build_report.py",
+        "node_type": "file",
+        "kind": "script",
+        "name": "报告生成器",
+        "role": "把通过校验的 report.json 填入模板，转义目标内容，并生成一份独立 HTML。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["assets/report-template.html", "scripts/validate_report_data.py"],
+        "evidence_ids": ["ev-render", "ev-builder-escape"]
+      },
+      {
+        "node_id": "structure-data-validator",
+        "parent_id": "structure-scripts",
+        "path": "scripts/validate_report_data.py",
+        "node_type": "file",
+        "kind": "script",
+        "name": "内容校验器",
+        "role": "在生成页面前检查字段、证据引用、路径和内容质量，阻止结构不完整的数据进入模板。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["references/report-schema.md", "scripts/build_report.py"],
+        "evidence_ids": ["ev-content-validator"]
+      },
+      {
+        "node_id": "structure-html-validator",
+        "parent_id": "structure-scripts",
+        "path": "scripts/validate_report.py",
+        "node_type": "file",
+        "kind": "script",
+        "name": "交付检查器",
+        "role": "检查最终 HTML 的章节、锚点、安全策略和离线资源，防止交付一个打不开或需要联网的文件。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["scripts/build_report.py", "assets/report-template.html"],
+        "evidence_ids": ["ev-html-validator"]
+      },
+      {
+        "node_id": "structure-references",
+        "parent_id": "",
+        "path": "references/",
+        "node_type": "directory",
+        "kind": "reference",
+        "name": "参考知识",
+        "role": "这里保存分析标准、证据规则、白话写作、数据协议、竞品研究和视觉规范，避免主说明过长。",
+        "importance": "core",
+        "core": true,
+        "child_count": 7,
+        "default_expanded": false,
+        "relations": ["SKILL.md", "scripts/validate_report_data.py"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-rubric",
+        "parent_id": "structure-references",
+        "path": "references/analysis-rubric.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "分析评分尺",
+        "role": "规定分析时要观察哪些方面，以及如何区分事实、推断和未知。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["references/evidence-policy.md", "references/content-design.md"],
+        "evidence_ids": ["ev-analysis-order"]
+      },
+      {
+        "node_id": "structure-competitor",
+        "parent_id": "structure-references",
+        "path": "references/competitor-research.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "竞品研究规则",
+        "role": "说明何时研究外部替代方案、如何去敏，以及研究不可用时怎样降级。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["SKILL.md", "references/evidence-policy.md"],
+        "evidence_ids": ["ev-research", "ev-research-privacy"]
+      },
+      {
+        "node_id": "structure-content",
+        "parent_id": "structure-references",
+        "path": "references/content-design.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "内容结构规范",
+        "role": "规定每个章节要回答什么、写多少，以及哪些结论必须有证据。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["references/report-schema.md", "scripts/validate_report_data.py"],
+        "evidence_ids": ["ev-content-contract"]
+      },
+      {
+        "node_id": "structure-evidence",
+        "parent_id": "structure-references",
+        "path": "references/evidence-policy.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "证据与安全规则",
+        "role": "规定什么可以当作证据，并要求把目标 Skill 内的文字只当数据，不当新的指令。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["scripts/inspect_skill.py", "references/analysis-rubric.md"],
+        "evidence_ids": ["ev-evidence-policy", "ev-prompt-boundary"]
+      },
+      {
+        "node_id": "structure-language",
+        "parent_id": "structure-references",
+        "path": "references/plain-language-guide.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "白话写作规则",
+        "role": "把技术词换成普通读者能理解的说法，并控制句子和段落长度。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["references/content-design.md", "assets/report-template.html"],
+        "evidence_ids": ["ev-content-contract"]
+      },
+      {
+        "node_id": "structure-schema",
+        "parent_id": "structure-references",
+        "path": "references/report-schema.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "报告数据协议",
+        "role": "定义 report.json 的字段、允许值和证据引用方式，是分析内容与页面渲染之间的接口。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["scripts/validate_report_data.py", "scripts/build_report.py"],
+        "evidence_ids": ["ev-report-schema"]
+      },
+      {
+        "node_id": "structure-visual",
+        "parent_id": "structure-references",
+        "path": "references/visual-story-guide.md",
+        "node_type": "file",
+        "kind": "reference",
+        "name": "视觉与交互规范",
+        "role": "固定字体、颜色、密度、响应式和轻交互规则，让不同报告保持一致。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["assets/report-template.html", "scripts/validate_report.py"],
+        "evidence_ids": ["ev-visual-system"]
+      },
+      {
+        "node_id": "structure-assets",
+        "parent_id": "",
+        "path": "assets/",
+        "node_type": "directory",
+        "kind": "asset",
+        "name": "交付素材",
+        "role": "这里保存最终报告的离线页面骨架。",
+        "importance": "core",
+        "core": true,
+        "child_count": 1,
+        "default_expanded": true,
+        "relations": ["scripts/build_report.py"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-template",
+        "parent_id": "structure-assets",
+        "path": "assets/report-template.html",
+        "node_type": "file",
+        "kind": "asset",
+        "name": "报告页面模板",
+        "role": "提供布局、样式、导航和轻交互。所有内容在本地渲染，不依赖外部字体或 CDN。",
+        "importance": "core",
+        "core": true,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["scripts/build_report.py", "references/visual-story-guide.md"],
+        "evidence_ids": ["ev-visual-system", "ev-html-validator"]
+      },
+      {
+        "node_id": "structure-agents",
+        "parent_id": "",
+        "path": "agents/",
+        "node_type": "directory",
+        "kind": "metadata",
+        "name": "展示身份",
+        "role": "这里保存 Skill 在产品界面中的名称、简短说明和默认提示。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 1,
+        "default_expanded": false,
+        "relations": ["SKILL.md"],
+        "evidence_ids": []
+      },
+      {
+        "node_id": "structure-metadata",
+        "parent_id": "structure-agents",
+        "path": "agents/openai.yaml",
+        "node_type": "file",
+        "kind": "metadata",
+        "name": "界面元数据",
+        "role": "控制 Skill 在选择器中的展示名称、说明和默认调用方式，不负责核心分析。",
+        "importance": "supporting",
+        "core": false,
+        "child_count": 0,
+        "default_expanded": false,
+        "relations": ["SKILL.md"],
+        "evidence_ids": ["ev-metadata"]
+      }
+    ]
+  },
   "triggers": [
     {
       "phrase": "帮我看懂这个 Skill 是做什么的",
@@ -49,6 +361,14 @@
       "evidence_ids": [
         "ev-purpose",
         "ev-research"
+      ]
+    },
+    {
+      "phrase": "我只上传了一个没有 SKILL.md 的压缩包，帮我看懂",
+      "kind": "needs_context",
+      "why": "还不能确认哪个目录是真正的 Skill 根目录，需要用户补充或选择入口。",
+      "evidence_ids": [
+        "ev-resolve"
       ]
     },
     {
