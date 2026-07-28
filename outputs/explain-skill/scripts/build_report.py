@@ -815,11 +815,13 @@ def render_workflow(
     items: list[dict[str, Any]], copy: dict[str, str], evidence_index: dict[str, int]
 ) -> str:
     chunks = []
-    for item in items:
+    for index, item in enumerate(items, start=1):
         optional = bool(item.get("optional"))
         chunks.append(
             '<li class="journey-step">'
-            '<div class="journey-marker" aria-hidden="true"></div>'
+            f'<div class="journey-marker" data-journey-index="{index}" '
+            f'aria-hidden="true"><span>{index}</span></div>'
+            '<div class="journey-content">'
             f'<h3>{esc(item.get("action"))}</h3>'
             f'<p>{esc(item.get("purpose"))}</p>'
             '<dl class="io-pair">'
@@ -828,7 +830,7 @@ def render_workflow(
             "</dl>"
             + (f'<p class="optional-note">{esc(copy["optional"])}</p>' if optional else "")
             + f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
-            + "</li>"
+            + "</div></li>"
         )
     if not chunks:
         return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'

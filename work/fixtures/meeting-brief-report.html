@@ -1196,29 +1196,80 @@
 
     .journey {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 32px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
     .journey-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 18px;
       min-width: 0;
-      padding: 13px 0 0;
-      border-top: 2px solid var(--accent);
+      padding: 0 0 32px;
     }
 
     .journey-marker {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-self: stretch;
+    }
+
+    .journey-marker::after {
+      content: "";
+      position: absolute;
+      top: 31px;
+      bottom: -32px;
+      width: 1px;
+      background: var(--line-strong);
+    }
+
+    .journey-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .journey-step:last-child .journey-marker::after {
       display: none;
     }
 
-    .journey-step h3 {
+    .journey-marker span {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+      border-radius: 50%;
+      font-family: var(--mono);
+      font-size: .7rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .journey-content {
+      min-width: 0;
+      padding: 2px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .journey-step:last-child .journey-content {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .journey-content h3 {
       margin-bottom: 6px;
       font-size: 1rem;
     }
 
-    .journey-step > p {
+    .journey-content > p {
       max-width: 58ch;
       margin: 0;
       color: var(--muted);
@@ -1629,7 +1680,6 @@
         background-color var(--motion);
     }
 
-    .journey-step,
     .annotation,
     .file-group summary,
     .technical-detail summary,
@@ -1654,7 +1704,6 @@
         box-shadow: var(--shadow-hover);
       }
 
-      .journey-step:hover,
       .annotation:hover {
         background: color-mix(in srgb, var(--surface) 72%, transparent);
         box-shadow: inset 2px 0 0 var(--accent);
@@ -1926,7 +1975,6 @@
       }
 
       .io-pair,
-      .journey,
       .dependency-list,
       .annotation,
       .fit-split,
@@ -1947,6 +1995,27 @@
 
       .alternative-rail {
         grid-auto-columns: 86%;
+      }
+
+      .journey-step {
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 12px;
+        padding-bottom: 26px;
+      }
+
+      .journey-marker span {
+        width: 26px;
+        height: 26px;
+      }
+
+      .journey-marker::after {
+        top: 27px;
+        bottom: -26px;
+      }
+
+      .journey-content {
+        padding-top: 0;
+        padding-bottom: 20px;
       }
 
       .evidence-item summary {
@@ -2154,7 +2223,7 @@
 
       <section class="chapter" id="workflow" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>一次任务怎么走完</h2></header>
-        <ol class="journey"><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>读取会议笔记</h3><p>找到决定、问题、负责人和日期。</p><dl class="io-pair"><div><dt>输入</dt><dd>用户提供的会议笔记</dd></div><div><dt>输出</dt><dd>四类待整理信息</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-1">证据 3</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>套用简报结构</h3><p>让每次输出都按同一种方式组织。</p><dl class="io-pair"><div><dt>输入</dt><dd>已识别的信息</dd></div><div><dt>输出</dt><dd>决定、负责人、截止日期和开放问题</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-2">证据 4</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>规范日期</h3><p>只在日期表达不一致时做标准化。</p><dl class="io-pair"><div><dt>输入</dt><dd>需要规范的日期</dd></div><div><dt>输出</dt><dd>统一格式的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-3">证据 5</a> <a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>核对日历</h3><p>有日历权限时，再确认日期是否准确。</p><dl class="io-pair"><div><dt>输入</dt><dd>简报中的日期</dd></div><div><dt>输出</dt><dd>经过核对的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>交付 Markdown</h3><p>得到一份容易复制、发送和继续编辑的简报。</p><dl class="io-pair"><div><dt>输入</dt><dd>整理后的全部内容</dd></div><div><dt>输出</dt><dd>Markdown 简报</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-delivery">证据 7</a></div></li></ol>
+        <ol class="journey"><li class="journey-step"><div class="journey-marker" data-journey-index="1" aria-hidden="true"><span>1</span></div><div class="journey-content"><h3>读取会议笔记</h3><p>找到决定、问题、负责人和日期。</p><dl class="io-pair"><div><dt>输入</dt><dd>用户提供的会议笔记</dd></div><div><dt>输出</dt><dd>四类待整理信息</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-1">证据 3</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="2" aria-hidden="true"><span>2</span></div><div class="journey-content"><h3>套用简报结构</h3><p>让每次输出都按同一种方式组织。</p><dl class="io-pair"><div><dt>输入</dt><dd>已识别的信息</dd></div><div><dt>输出</dt><dd>决定、负责人、截止日期和开放问题</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-2">证据 4</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="3" aria-hidden="true"><span>3</span></div><div class="journey-content"><h3>规范日期</h3><p>只在日期表达不一致时做标准化。</p><dl class="io-pair"><div><dt>输入</dt><dd>需要规范的日期</dd></div><div><dt>输出</dt><dd>统一格式的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-3">证据 5</a> <a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="4" aria-hidden="true"><span>4</span></div><div class="journey-content"><h3>核对日历</h3><p>有日历权限时，再确认日期是否准确。</p><dl class="io-pair"><div><dt>输入</dt><dd>简报中的日期</dd></div><div><dt>输出</dt><dd>经过核对的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="5" aria-hidden="true"><span>5</span></div><div class="journey-content"><h3>交付 Markdown</h3><p>得到一份容易复制、发送和继续编辑的简报。</p><dl class="io-pair"><div><dt>输入</dt><dd>整理后的全部内容</dd></div><div><dt>输出</dt><dd>Markdown 简报</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-delivery">证据 7</a></div></div></li></ol>
       </section>
 
       <section class="chapter" id="components" data-chapter data-chapter-mode="professional">

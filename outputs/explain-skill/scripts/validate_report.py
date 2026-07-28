@@ -88,6 +88,8 @@ class ReportParser(HTMLParser):
         self.story_choices = 0
         self.structure_choices = 0
         self.structure_fallback_items = 0
+        self.journey_steps = 0
+        self.journey_indexes: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -128,6 +130,10 @@ class ReportParser(HTMLParser):
             self.structure_choices += 1
         if "u-structure-fallback-item" in attributes.get("class", "").split():
             self.structure_fallback_items += 1
+        if "journey-step" in attributes.get("class", "").split():
+            self.journey_steps += 1
+        if attributes.get("data-journey-index"):
+            self.journey_indexes.append(attributes["data-journey-index"])
         if tag == "a" and attributes.get("href", "").startswith("#"):
             self.anchors.append(attributes["href"][1:])
         if tag == "meta" and attributes.get("name", "").lower() == "viewport":
@@ -246,6 +252,13 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("understand mode needs a selectable structure tree")
     if parser.structure_fallback_items < 1:
         errors.append("understand mode needs no-JavaScript structure disclosures")
+    expected_journey_indexes = [
+        str(index) for index in range(1, parser.journey_steps + 1)
+    ]
+    if parser.journey_steps < 1:
+        errors.append("professional workflow needs at least one journey step")
+    elif parser.journey_indexes != expected_journey_indexes:
+        errors.append("professional workflow journey indexes must be continuous")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -262,6 +275,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     css = "\n".join(parser.styles)
     if CSS_EXTERNAL_RE.search(css):
         errors.append("CSS contains an external @import or URL")
+    if re.search(r"\.journey-step:hover\b", css):
+        errors.append("non-interactive journey steps must not define a hover state")
     script = "\n".join(parser.scripts)
     if NETWORK_JS_RE.search(script):
         errors.append("inline JavaScript contains a networking API")
@@ -303,6 +318,7 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "runtime_resources": len(parser.resources),
             "mode_buttons": len(parser.mode_buttons),
             "structure_choices": parser.structure_choices,
+            "journey_steps": parser.journey_steps,
         },
     }
 

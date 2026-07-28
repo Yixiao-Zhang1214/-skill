@@ -1196,29 +1196,80 @@
 
     .journey {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px 32px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
     .journey-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 18px;
       min-width: 0;
-      padding: 13px 0 0;
-      border-top: 2px solid var(--accent);
+      padding: 0 0 32px;
     }
 
     .journey-marker {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      align-self: stretch;
+    }
+
+    .journey-marker::after {
+      content: "";
+      position: absolute;
+      top: 31px;
+      bottom: -32px;
+      width: 1px;
+      background: var(--line-strong);
+    }
+
+    .journey-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .journey-step:last-child .journey-marker::after {
       display: none;
     }
 
-    .journey-step h3 {
+    .journey-marker span {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+      border-radius: 50%;
+      font-family: var(--mono);
+      font-size: .7rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .journey-content {
+      min-width: 0;
+      padding: 2px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .journey-step:last-child .journey-content {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .journey-content h3 {
       margin-bottom: 6px;
       font-size: 1rem;
     }
 
-    .journey-step > p {
+    .journey-content > p {
       max-width: 58ch;
       margin: 0;
       color: var(--muted);
@@ -1629,7 +1680,6 @@
         background-color var(--motion);
     }
 
-    .journey-step,
     .annotation,
     .file-group summary,
     .technical-detail summary,
@@ -1654,7 +1704,6 @@
         box-shadow: var(--shadow-hover);
       }
 
-      .journey-step:hover,
       .annotation:hover {
         background: color-mix(in srgb, var(--surface) 72%, transparent);
         box-shadow: inset 2px 0 0 var(--accent);
@@ -1926,7 +1975,6 @@
       }
 
       .io-pair,
-      .journey,
       .dependency-list,
       .annotation,
       .fit-split,
@@ -1947,6 +1995,27 @@
 
       .alternative-rail {
         grid-auto-columns: 86%;
+      }
+
+      .journey-step {
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 12px;
+        padding-bottom: 26px;
+      }
+
+      .journey-marker span {
+        width: 26px;
+        height: 26px;
+      }
+
+      .journey-marker::after {
+        top: 27px;
+        bottom: -26px;
+      }
+
+      .journey-content {
+        padding-top: 0;
+        padding-bottom: 20px;
       }
 
       .evidence-item summary {
@@ -2154,7 +2223,7 @@
 
       <section class="chapter" id="workflow" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>一次任务怎么走完</h2></header>
-        <ol class="journey"><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>确定 Skill 根目录</h3><p>把分析范围限制在一个明确的 Skill 中。</p><dl class="io-pair"><div><dt>输入</dt><dd>Skill 目录、SKILL.md 或已安全解压的上传内容</dd></div><div><dt>输出</dt><dd>唯一的 Skill 根目录</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-resolve">证据 3</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>读取分析规则</h3><p>统一证据、语言、内容和视觉标准。</p><dl class="io-pair"><div><dt>输入</dt><dd>Skill 内置参考文件</dd></div><div><dt>输出</dt><dd>分析与写作约束</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-load-rules">证据 4</a> <a class="evidence-ref" href="#evidence-ev-content-contract">证据 12</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>建立安全清单</h3><p>先知道有哪些文件和潜在线索，再决定读什么。</p><dl class="io-pair"><div><dt>输入</dt><dd>目标 Skill 文件</dd></div><div><dt>输出</dt><dd>只读 inspection.json</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-inventory">证据 5</a> <a class="evidence-ref" href="#evidence-ev-inspector-safety">证据 17</a> <a class="evidence-ref" href="#evidence-ev-inspector-limits">证据 18</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>组织报告内容</h3><p>把用途、流程、构成、依赖、亮点和边界整理成稳定字段。</p><dl class="io-pair"><div><dt>输入</dt><dd>文件清单、必要源码片段和分析规则</dd></div><div><dt>输出</dt><dd>带证据引用的 report.json</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-analysis-order">证据 6</a> <a class="evidence-ref" href="#evidence-ev-evidence-policy">证据 14</a> <a class="evidence-ref" href="#evidence-ev-content-contract">证据 12</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>研究替代方案</h3><p>在不泄露私有内容的前提下补充外部选择。</p><dl class="io-pair"><div><dt>输入</dt><dd>去敏后的用户任务和公开类别</dd></div><div><dt>输出</dt><dd>带来源的替代方案条目</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-research">证据 7</a> <a class="evidence-ref" href="#evidence-ev-research-privacy">证据 16</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>校验并渲染</h3><p>先挡住空洞或断裂的内容，再生成固定结构的页面。</p><dl class="io-pair"><div><dt>输入</dt><dd>report.json 和 HTML 模板</dd></div><div><dt>输出</dt><dd>完整的单文件 HTML</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-content-check">证据 8</a> <a class="evidence-ref" href="#evidence-ev-content-validator">证据 19</a> <a class="evidence-ref" href="#evidence-ev-render">证据 9</a> <a class="evidence-ref" href="#evidence-ev-builder-escape">证据 20</a></div></li><li class="journey-step"><div class="journey-marker" aria-hidden="true"></div><h3>检查并交付</h3><p>确认章节、锚点、离线性和可访问性基础没有破损。</p><dl class="io-pair"><div><dt>输入</dt><dd>生成的 HTML</dd></div><div><dt>输出</dt><dd>通过校验的离线说明书</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-html-validator">证据 21</a> <a class="evidence-ref" href="#evidence-ev-runtime-boundary">证据 11</a></div></li></ol>
+        <ol class="journey"><li class="journey-step"><div class="journey-marker" data-journey-index="1" aria-hidden="true"><span>1</span></div><div class="journey-content"><h3>确定 Skill 根目录</h3><p>把分析范围限制在一个明确的 Skill 中。</p><dl class="io-pair"><div><dt>输入</dt><dd>Skill 目录、SKILL.md 或已安全解压的上传内容</dd></div><div><dt>输出</dt><dd>唯一的 Skill 根目录</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-resolve">证据 3</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="2" aria-hidden="true"><span>2</span></div><div class="journey-content"><h3>读取分析规则</h3><p>统一证据、语言、内容和视觉标准。</p><dl class="io-pair"><div><dt>输入</dt><dd>Skill 内置参考文件</dd></div><div><dt>输出</dt><dd>分析与写作约束</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-load-rules">证据 4</a> <a class="evidence-ref" href="#evidence-ev-content-contract">证据 12</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="3" aria-hidden="true"><span>3</span></div><div class="journey-content"><h3>建立安全清单</h3><p>先知道有哪些文件和潜在线索，再决定读什么。</p><dl class="io-pair"><div><dt>输入</dt><dd>目标 Skill 文件</dd></div><div><dt>输出</dt><dd>只读 inspection.json</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-inventory">证据 5</a> <a class="evidence-ref" href="#evidence-ev-inspector-safety">证据 17</a> <a class="evidence-ref" href="#evidence-ev-inspector-limits">证据 18</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="4" aria-hidden="true"><span>4</span></div><div class="journey-content"><h3>组织报告内容</h3><p>把用途、流程、构成、依赖、亮点和边界整理成稳定字段。</p><dl class="io-pair"><div><dt>输入</dt><dd>文件清单、必要源码片段和分析规则</dd></div><div><dt>输出</dt><dd>带证据引用的 report.json</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-analysis-order">证据 6</a> <a class="evidence-ref" href="#evidence-ev-evidence-policy">证据 14</a> <a class="evidence-ref" href="#evidence-ev-content-contract">证据 12</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="5" aria-hidden="true"><span>5</span></div><div class="journey-content"><h3>研究替代方案</h3><p>在不泄露私有内容的前提下补充外部选择。</p><dl class="io-pair"><div><dt>输入</dt><dd>去敏后的用户任务和公开类别</dd></div><div><dt>输出</dt><dd>带来源的替代方案条目</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-research">证据 7</a> <a class="evidence-ref" href="#evidence-ev-research-privacy">证据 16</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="6" aria-hidden="true"><span>6</span></div><div class="journey-content"><h3>校验并渲染</h3><p>先挡住空洞或断裂的内容，再生成固定结构的页面。</p><dl class="io-pair"><div><dt>输入</dt><dd>report.json 和 HTML 模板</dd></div><div><dt>输出</dt><dd>完整的单文件 HTML</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-content-check">证据 8</a> <a class="evidence-ref" href="#evidence-ev-content-validator">证据 19</a> <a class="evidence-ref" href="#evidence-ev-render">证据 9</a> <a class="evidence-ref" href="#evidence-ev-builder-escape">证据 20</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="7" aria-hidden="true"><span>7</span></div><div class="journey-content"><h3>检查并交付</h3><p>确认章节、锚点、离线性和可访问性基础没有破损。</p><dl class="io-pair"><div><dt>输入</dt><dd>生成的 HTML</dd></div><div><dt>输出</dt><dd>通过校验的离线说明书</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-html-validator">证据 21</a> <a class="evidence-ref" href="#evidence-ev-runtime-boundary">证据 11</a></div></div></li></ol>
       </section>
 
       <section class="chapter" id="components" data-chapter data-chapter-mode="professional">
