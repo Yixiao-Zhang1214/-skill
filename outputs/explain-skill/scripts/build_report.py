@@ -257,6 +257,11 @@ def labels(language: str) -> dict[str, str]:
             "skipped": "未读取",
             "blind_spots": "仍然看不到",
             "retrieved": "检索日期",
+            "evidence_count": "条证据",
+            "external_sources": "外部来源",
+            "unknown_source": "未知来源",
+            "line_prefix": "第 ",
+            "line_suffix": " 行",
         }
     return {
         "nav_label": "Report contents",
@@ -357,6 +362,11 @@ def labels(language: str) -> dict[str, str]:
         "skipped": "not read",
         "blind_spots": "What remains unknown",
         "retrieved": "Retrieved",
+        "evidence_count": "evidence",
+        "external_sources": "External sources",
+        "unknown_source": "Unknown source",
+        "line_prefix": "line ",
+        "line_suffix": "",
     }
 
 
@@ -1088,27 +1098,87 @@ def render_evidence(data: dict[str, Any], copy: dict[str, str]) -> str:
         "</div>"
     )
 
-    evidence_chunks = []
+    evidence_groups: dict[str, dict[str, Any]] = {}
     for position, item in enumerate(object_list(data["evidence"]), start=1):
         evidence_id = normalized_text(item.get("id"))
         claim_type = normalized_text(item.get("claim_type", "unknown"))
-        location = normalized_text(item.get("path"))
-        if item.get("line"):
-            location += f":{normalized_text(item.get('line'))}"
+        path = normalized_text(item.get("path")).strip()
+        line = normalized_text(item.get("line")).strip()
         url = safe_http_url(item.get("url"))
-        source_html = (
-            f'<a href="{esc(url)}" target="_blank" rel="noreferrer">{esc(item.get("source_label") or url)}</a>'
-            if url
-            else f"<code>{esc(location)}</code>"
-        )
-        evidence_chunks.append(
+        if url:
+            group_key = "external"
+            group_label = copy["external_sources"]
+        elif "/" in path:
+            group_key = path.split("/", 1)[0]
+            group_label = f"{group_key}/"
+        else:
+            group_key = path or "unknown"
+            group_label = path or copy["unknown_source"]
+
+        title = normalized_text(item.get("note")).strip()
+        if not title:
+            title = normalized_text(item.get("heading")).strip()
+        if not title:
+            title = normalized_text(item.get("excerpt")).strip()
+            if len(title) > 84:
+                title = title[:83].rstrip() + "…"
+        title = title.rstrip("。.!！?？")
+
+        if url:
+            source_label = normalized_text(item.get("source_label")).strip() or url
+            source_html = (
+                f'<a href="{esc(url)}" target="_blank" rel="noreferrer">'
+                f"{esc(source_label)}</a>"
+            )
+        else:
+            source_html = f"<code>{esc(path or copy['unknown_source'])}</code>"
+        if line:
+            source_html += (
+                f'<span class="evidence-line">{esc(copy["line_prefix"])}'
+                f'{esc(line)}{esc(copy["line_suffix"])}</span>'
+            )
+
+        item_html = (
             f'<details class="evidence-item" id="evidence-{esc(evidence_id)}">'
-            f'<summary><span>{position}. {esc(copy.get(claim_type, claim_type))}</span>{source_html}</summary>'
+            '<summary>'
+            f'<span class="evidence-number">{position:02d}</span>'
+            '<span class="evidence-copy">'
+            f'<span class="evidence-title">{esc(title)}</span>'
+            f'<span class="evidence-source">{source_html}</span>'
+            "</span>"
+            f'<span class="evidence-kind">{esc(copy.get(claim_type, claim_type))}</span>'
+            "</summary>"
+            '<div class="evidence-detail">'
             f'<blockquote>{esc(item.get("excerpt"))}</blockquote>'
-            f'<p>{esc(item.get("note"))}</p>'
+            "</div>"
             "</details>"
         )
-    return metrics + coverage_notes + '<div class="evidence-list">' + "".join(evidence_chunks) + "</div>"
+        group = evidence_groups.setdefault(
+            group_key,
+            {"label": group_label, "items": []},
+        )
+        group["items"].append(item_html)
+
+    group_chunks = []
+    for group_index, group in enumerate(evidence_groups.values(), start=1):
+        items = group["items"]
+        group_chunks.append(
+            f'<details class="evidence-group" data-evidence-group="group-{group_index}">'
+            '<summary class="evidence-group-summary">'
+            f'<span class="evidence-group-name">{esc(group["label"])}</span>'
+            f'<span class="evidence-group-count">{len(items)} {esc(copy["evidence_count"])}</span>'
+            '<span class="evidence-group-arrow" aria-hidden="true">›</span>'
+            "</summary>"
+            f'<div class="evidence-grid">{"".join(items)}</div>'
+            "</details>"
+        )
+    return (
+        metrics
+        + coverage_notes
+        + '<div class="evidence-list">'
+        + "".join(group_chunks)
+        + "</div>"
+    )
 
 
 def render(data: dict[str, Any], template: str) -> str:

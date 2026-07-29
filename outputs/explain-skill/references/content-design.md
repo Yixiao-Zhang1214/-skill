@@ -176,7 +176,11 @@ The default mode has six chapters.
 
 - Cite every material workflow, component, dependency, strength, and limitation claim.
 - Keep excerpts short and specific.
+- Write each evidence `note` as a concise answer to “what does this prove?”.
 - Use relative paths for local evidence.
+- Group evidence by root file or top-level source directory and collapse every source group by default.
+- Show the evidence note, claim type, exact path, and line before the original excerpt.
+- Use a compact two-column index when space allows and one column on narrow screens.
 - Record skipped files, binaries, symlinks, limits, and runtime uncertainty.
 - Uncertainty belongs next to the affected claim, not only in the final disclaimer.
 

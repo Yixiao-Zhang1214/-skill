@@ -43,7 +43,7 @@
 python3 outputs/explain-skill/scripts/validate_report_data.py work/fixtures/explain-skill-report.json
 python3 outputs/explain-skill/scripts/build_report.py work/fixtures/explain-skill-report.json outputs/explain-skill-demo.html
 python3 outputs/explain-skill/scripts/validate_report.py outputs/explain-skill-demo.html
-python3 outputs/explain-skill/scripts/package_skill.py
+cd outputs && zip -qr explain-skill.zip explain-skill
 ```
 
 补充检查：

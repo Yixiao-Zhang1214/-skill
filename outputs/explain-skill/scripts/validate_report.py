@@ -93,6 +93,9 @@ class ReportParser(HTMLParser):
         self.journey_disclosures = 0
         self.file_groups = 0
         self.open_file_groups = 0
+        self.evidence_groups = 0
+        self.open_evidence_groups = 0
+        self.evidence_items = 0
         self.summary_marks = 0
         self.setup_badges = 0
         self.required_setup_badges = 0
@@ -145,6 +148,12 @@ class ReportParser(HTMLParser):
             self.file_groups += 1
             if "open" in attributes:
                 self.open_file_groups += 1
+        if "evidence-group" in classes:
+            self.evidence_groups += 1
+            if "open" in attributes:
+                self.open_evidence_groups += 1
+        if "evidence-item" in classes:
+            self.evidence_items += 1
         if "summary-mark" in classes:
             self.summary_marks += 1
         if "setup-badge" in classes:
@@ -286,6 +295,12 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("professional components need at least one collapsible file group")
     if parser.open_file_groups:
         errors.append("professional component groups must be collapsed by default")
+    if parser.evidence_groups < 1:
+        errors.append("professional evidence needs at least one source group")
+    if parser.evidence_items < 1:
+        errors.append("professional evidence needs at least one evidence item")
+    if parser.open_evidence_groups:
+        errors.append("professional evidence source groups must be collapsed by default")
     if parser.summary_marks:
         errors.append("professional summary must not use decorative mark tiles")
     if parser.setup_badges != parser.required_setup_badges:
@@ -310,6 +325,14 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("understand summary flow needs a hover reading state")
     if "repeat(auto-fit, minmax(300px, 1fr))" not in css:
         errors.append("professional triggers need an adaptive grid")
+    if "grid-template-columns: repeat(2, minmax(0, 1fr))" not in css:
+        errors.append("professional evidence needs a compact two-column index")
+    if not re.search(
+        r"\.evidence-grid\s*\{[^}]*grid-template-columns:\s*1fr",
+        css,
+        re.DOTALL,
+    ):
+        errors.append("professional evidence needs a one-column mobile fallback")
     if re.search(r"\.journey-step:hover\b", css):
         errors.append("non-interactive journey steps must not define a hover state")
     script = "\n".join(parser.scripts)
@@ -356,6 +379,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "journey_steps": parser.journey_steps,
             "journey_disclosures": parser.journey_disclosures,
             "file_groups": parser.file_groups,
+            "evidence_groups": parser.evidence_groups,
+            "evidence_items": parser.evidence_items,
             "setup_badges": parser.setup_badges,
         },
     }
