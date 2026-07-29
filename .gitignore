@@ -23,5 +23,7 @@ outputs/*.zip
 outputs/*-report.json
 work/**/*.html
 work/**/*-report.json
+!work/fixtures/*-report.json
+work/*-inspection.json
 work/extracted/
 work/extracted-*/
