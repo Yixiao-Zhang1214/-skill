@@ -288,7 +288,7 @@ explain-skill/
 - 学习迁移列表。
 - 替代方案比较。
 
-全局采用 GitHub Docs 式的左侧可收起目录加正文布局，中文字体优先使用苹方。画布和容器使用暖灰中性色，低饱和鼠尾草绿色只用于链接、当前状态、步骤线、描边和选中项。
+全局采用 GitHub Docs 式的左侧可收起目录加正文布局，中文字体优先使用苹方。画布使用暖灰底色，正文容器使用纯白，链接、当前状态、步骤线、描边和选中项只使用黑灰中性色。页面固定使用浅色主题。
 
 首屏不显示全局置信度，只保留目标用户、输入和输出。`summary.one_liner` 在自然句末最多拆成两个语义段。`meta.repository_url` 为可选字段，只接受 HTTPS GitHub URL，存在时在顶部显示源码链接。
 
@@ -320,12 +320,12 @@ local-directory
 single-skill-md
 current-workspace-skill
 pre-extracted-upload
+safe-zip
 ```
 
 增强模式：
 
 ```text
-safe-zip
 github-url
 skill-collection
 ```
@@ -344,20 +344,23 @@ ZIP 模式必须：
 
 - 拒绝绝对路径。
 - 拒绝 `..` 路径穿越。
-- 拒绝符号链接、硬链接和设备文件。
-- 验证解压目标位于临时目录。
+- 拒绝符号链接、特殊文件、加密成员和重复路径。
+- 只向一个全新的工作目录写入。
 - 限制文件数、单文件大小和总大小。
 - 对压缩比异常的文件停止处理。
-- 清理临时目录。
+- 先完成整包检查，再写入临时目录并原子改名。
+- 失败时清理本次创建的临时目录。
 
 建议默认限制：
 
 ```text
-max_files = 1000
-max_total_unpacked_bytes = 25 MB
-max_single_text_bytes = 1 MB
-max_archive_depth = 8
+max_files = 500
+max_total_unpacked_bytes = 100 MB
+max_single_file_bytes = 20 MB
+max_compression_ratio = 100
 ```
+
+实现使用 Python 标准库 `zipfile`，不调用系统解压命令，不保留成员的可执行位，也不运行解压后的代码。
 
 ## 6. 安全边界与威胁模型
 
@@ -974,18 +977,25 @@ JavaScript 只增强：
 - EventSource。
 - 动态 import。
 
+### 13.4 用户产物隔离
+
+- 生成的 HTML、报告 JSON、inspection JSON、解压目录和交付 ZIP 默认只保留在本地工作目录。
+- 生成流程不运行 `git add`、提交、推送或发布。
+- 用户 GitHub 仓库只同步 Skill 源码、模板、规范、测试和匿名夹具。
+- 公开 HTTPS 是独立且显式的可选交付步骤，不是生成报告的前置条件。
+
 允许：
 
 - 作为普通链接存在的竞品来源 URL。
 
-### 13.4 安全
+### 13.5 安全
 
 - 不存在未转义源文件片段。
 - 不显示完整疑似密钥。
 - JSON 脚本块无法被提前闭合。
 - CSP 存在。
 
-### 13.5 大小
+### 13.6 大小
 
 默认：
 

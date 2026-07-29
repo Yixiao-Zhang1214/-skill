@@ -251,11 +251,24 @@ def labels(language: str) -> dict[str, str]:
             "footer_note": "这是一个独立文件。关闭 JavaScript 后，核心内容仍然可以阅读。",
             "no_findings": "现有证据不足以支持这一部分。",
             "research_not_performed": "未进行外部竞品研究",
+            "research_performed": "已核对公开来源",
+            "direct": "直接竞品",
+            "competitor": "同类工具",
+            "substitute": "替代做法",
+            "adjacent": "相邻选择",
             "files": "个文件",
             "coverage": "检查覆盖",
             "read": "已读取或抽样",
             "skipped": "未读取",
             "blind_spots": "仍然看不到",
+            "validation": "验证状态",
+            "validation_static": "静态校验",
+            "validation_browser": "浏览器检查",
+            "validation_runtime": "真实运行",
+            "passed": "已通过",
+            "partial": "部分完成",
+            "failed": "未通过",
+            "not_performed": "未进行",
             "retrieved": "检索日期",
             "evidence_count": "条证据",
             "external_sources": "外部来源",
@@ -356,11 +369,24 @@ def labels(language: str) -> dict[str, str]:
         "footer_note": "This is a standalone file. Core content remains readable without JavaScript.",
         "no_findings": "The available evidence does not establish this section.",
         "research_not_performed": "No external competitor research performed",
+        "research_performed": "Public sources checked",
+        "direct": "Direct competitor",
+        "competitor": "Comparable tool",
+        "substitute": "Substitute",
+        "adjacent": "Adjacent choice",
         "files": "files",
         "coverage": "Inspection coverage",
         "read": "read or sampled",
         "skipped": "not read",
         "blind_spots": "What remains unknown",
+        "validation": "Validation status",
+        "validation_static": "Static validation",
+        "validation_browser": "Browser check",
+        "validation_runtime": "Runtime verification",
+        "passed": "Passed",
+        "partial": "Partial",
+        "failed": "Failed",
+        "not_performed": "Not performed",
         "retrieved": "Retrieved",
         "evidence_count": "evidence",
         "external_sources": "External sources",
@@ -1033,8 +1059,17 @@ def render_repository_link(meta: dict[str, Any], copy: dict[str, str]) -> str:
 
 
 def render_alternatives(items: list[dict[str, Any]], copy: dict[str, str], research_status: str) -> str:
-    note = ""
-    if research_status != "performed":
+    research_dates = sorted(
+        {
+            normalized_text(item.get("retrieved_at"))
+            for item in items
+            if normalized_text(item.get("retrieved_at"))
+        }
+    )
+    if research_status == "performed":
+        suffix = f" · {esc(research_dates[-1])}" if research_dates else ""
+        note = f'<p class="research-note">{esc(copy["research_performed"])}{suffix}</p>'
+    else:
         note = f'<p class="research-note">{esc(copy["research_not_performed"])}</p>'
     chunks = []
     for item in items:
@@ -1053,7 +1088,7 @@ def render_alternatives(items: list[dict[str, Any]], copy: dict[str, str], resea
                 source += f'<span>{esc(copy["retrieved"])} {esc(item.get("retrieved_at"))}</span>'
         chunks.append(
             '<article class="alternative">'
-            f'<p class="alternative-category">{esc(item.get("category"))}</p>'
+            f'<p class="alternative-category">{esc(copy.get(normalized_text(item.get("category")), item.get("category")))}</p>'
             f'<h3>{name}</h3>'
             f'<p><strong>{esc(copy["best_at"])}:</strong> {esc(item.get("best_at"))}</p>'
             f'<p><strong>{esc(copy["tradeoff"])}:</strong> {esc(item.get("tradeoff"))}</p>'
@@ -1088,6 +1123,24 @@ def render_evidence(data: dict[str, Any], copy: dict[str, str]) -> str:
         f'<div><dt>{esc(copy["read"])}</dt><dd>{esc(coverage.get("files_read", coverage.get("files_read_or_sampled", 0)))}</dd></div>'
         f'<div><dt>{esc(copy["skipped"])}</dt><dd>{esc(coverage.get("files_skipped", 0))}</dd></div>'
         "</dl>"
+    )
+    validation = coverage.get("validation")
+    validation = validation if isinstance(validation, dict) else {}
+    validation_items = []
+    for key in ("static", "browser", "runtime"):
+        item = validation.get(key)
+        item = item if isinstance(item, dict) else {}
+        status = normalized_text(item.get("status") or "not_performed")
+        validation_items.append(
+            f'<article class="validation-item" data-status="{esc(status)}">'
+            f'<p>{esc(copy.get(f"validation_{key}", key))}</p>'
+            f'<strong>{esc(copy.get(status, status))}</strong>'
+            f'<span>{esc(item.get("note"))}</span>'
+            "</article>"
+        )
+    validation_html = (
+        f'<div class="validation-block"><h3>{esc(copy["validation"])}</h3>'
+        f'<div class="validation-grid">{"".join(validation_items)}</div></div>'
     )
     limits = text_list(coverage.get("limits"))
     blind_spots = text_list(coverage.get("blind_spots"))
@@ -1174,6 +1227,7 @@ def render_evidence(data: dict[str, Any], copy: dict[str, str]) -> str:
         )
     return (
         metrics
+        + validation_html
         + coverage_notes
         + '<div class="evidence-list">'
         + "".join(group_chunks)

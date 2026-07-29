@@ -439,7 +439,21 @@
       "没有执行日期脚本。",
       "没有连接任何日历。",
       "没有用真实会议笔记测试最终输出质量。"
-    ]
+    ],
+    "validation": {
+      "static": {
+        "status": "passed",
+        "note": "报告数据和最终 HTML 的离线结构检查已通过。"
+      },
+      "browser": {
+        "status": "not_performed",
+        "note": "这个回归夹具没有单独进行浏览器视觉检查。"
+      },
+      "runtime": {
+        "status": "not_performed",
+        "note": "没有执行日期脚本，也没有连接真实日历。"
+      }
+    }
   },
   "evidence": [
     {

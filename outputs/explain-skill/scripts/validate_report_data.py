@@ -44,6 +44,7 @@ STRUCTURE_KINDS = {
 }
 RESEARCH_PERFORMED = {"performed", "complete", "completed", "researched"}
 ALTERNATIVE_CATEGORIES = {"direct", "competitor", "substitute", "adjacent"}
+VALIDATION_STATUSES = {"passed", "partial", "failed", "not_performed"}
 HTML_RE = re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
 EVIDENCE_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 VAGUE_PRAISE_RE = re.compile(
@@ -271,6 +272,23 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     for field in ("limits", "blind_spots"):
         if not isinstance(coverage.get(field), list):
             errors.append(f"coverage.{field} must be an array")
+    validation = coverage.get("validation")
+    if not isinstance(validation, dict):
+        errors.append("coverage.validation must be an object")
+        validation = {}
+    for key in ("static", "browser", "runtime"):
+        item = validation.get(key)
+        path = f"coverage.validation.{key}"
+        if not isinstance(item, dict):
+            errors.append(f"{path} must be an object")
+            continue
+        status = text(item.get("status")).lower()
+        if status not in VALIDATION_STATUSES:
+            errors.append(
+                f"{path}.status must be one of {sorted(VALIDATION_STATUSES)}"
+            )
+        if not text(item.get("note")):
+            errors.append(f"{path}.note must be a non-empty string")
 
     collection_names = (
         "triggers",
@@ -552,20 +570,28 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             errors.append(
                 f"{path} names a competitor and must provide an HTTPS source_url"
             )
-        if research_status in RESEARCH_PERFORMED:
+        if research_status in RESEARCH_PERFORMED and category in {"direct", "competitor"}:
             add_missing(
                 errors,
                 item,
                 ("source_url", "source_label", "retrieved_at"),
                 path,
             )
+        elif source_url:
+            add_missing(errors, item, ("source_label", "retrieved_at"), path)
         elif any(
             text(item.get(field))
-            for field in ("source_url", "source_label", "retrieved_at")
+            for field in ("source_label", "retrieved_at")
         ):
-            warnings.append(
-                f"{path} has source metadata but research_status is not performed"
+            errors.append(f"{path} has incomplete source metadata")
+        if (
+            research_status not in RESEARCH_PERFORMED
+            and any(
+                text(item.get(field))
+                for field in ("source_url", "source_label", "retrieved_at")
             )
+        ):
+            warnings.append(f"{path} has source metadata but research_status is not performed")
 
     evidence = collections["evidence"]
     evidence_ids: set[str] = set()
@@ -589,6 +615,8 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             warnings.append(f"{path}.excerpt is long; keep only the supporting fragment")
         if claim_type == "researched":
             add_missing(errors, item, ("url", "source_label", "retrieved_at"), path)
+            if text(item.get("url")) and not is_safe_https_url(item.get("url")):
+                errors.append(f"{path}.url must be a safe HTTPS URL")
         else:
             validate_local_evidence(item, path, root, errors, warnings)
 

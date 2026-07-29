@@ -183,6 +183,8 @@ The default mode has six chapters.
 - Use a compact two-column index when space allows and one column on narrow screens.
 - Record skipped files, binaries, symlinks, limits, and runtime uncertainty.
 - Uncertainty belongs next to the affected claim, not only in the final disclaimer.
+- Report static validation, browser inspection, and target runtime verification as three separate states.
+- Never turn a passed HTML check into a claim that the target Skill ran successfully.
 
 ## Plain-language limits
 

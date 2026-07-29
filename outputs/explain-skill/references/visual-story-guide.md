@@ -10,21 +10,21 @@ Default dials:
 
 - design variance: 4 of 10
 - motion intensity: 2 of 10
-- visual density: 7 of 10
+- visual density: 8 of 10
 
 ## Visual language
 
 - On desktop, use one readable content column with a sticky, collapsible left-side chapter list.
 - On small screens, move the chapter list above the content and make it horizontally scrollable.
-- Use a warm light-gray canvas with neutral surfaces and one muted sage-green accent.
-- Reserve sage green for links, active navigation, step lines, borders, and selected states.
-- Render matching trigger examples with a pale cyan-green fill and a dark teal outline. Keep non-trigger examples warm neutral.
+- Use a warm light-gray canvas with pure white content surfaces.
+- Use near-black and warm gray for links, active navigation, step lines, borders, and selected states.
+- Render matching trigger examples with a soft warm-gray fill and a stronger neutral outline. Keep non-trigger examples white.
 - Prefer PingFang SC and PingFang TC for Chinese, with native system fallbacks.
 - Keep the report title at 30px or below and chapter titles at 22px or below.
 - Use one restrained radius system.
 - Prefer whitespace, typography, and hairlines over containers.
 - Use system fonts only.
-- Support automatic light and dark modes.
+- Use one fixed light theme so the report has the same appearance on every device.
 - Avoid gradients, glass effects, decorative status dots, fake screenshots, and generic three-card rows.
 - Do not use em dash or en dash characters in visible copy.
 
@@ -73,6 +73,7 @@ Do not repeat the same layout family for consecutive chapters.
 - Remember the desktop navigation state when local storage is available.
 - Store only navigation collapse state. Express report mode in the URL hash.
 - Use low-shadow, one-pixel hover lift only on bounded content surfaces.
+- Never add a new outer border or inset accent line on hover.
 - Motion must communicate focus or state change.
 - Respect `prefers-reduced-motion`.
 
@@ -99,13 +100,13 @@ Do not repeat the same layout family for consecutive chapters.
 
 ## Preflight
 
-- One accent color across the page.
+- One neutral black-gray accent across the page.
 - No external runtime resources.
 - No hidden essential content.
 - No duplicate IDs or broken anchors.
 - Understand and professional anchors use separate prefixes.
 - No em dash or en dash in visible copy.
-- Light and dark modes both readable.
+- The fixed light theme uses the declared warm-gray and white tokens.
 - Keyboard focus visible.
 - Reduced motion supported.
 - Print output remains coherent.

@@ -16,3 +16,12 @@ __pycache__/
 .vscode/
 *.swp
 *.tmp
+
+# Explain Skill user artifacts stay local
+outputs/*.html
+outputs/*.zip
+outputs/*-report.json
+work/**/*.html
+work/**/*-report.json
+work/extracted/
+work/extracted-*/

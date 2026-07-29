@@ -75,6 +75,7 @@ class ReportParser(HTMLParser):
         self.in_style = False
         self.in_script = False
         self.viewport = False
+        self.color_scheme = ""
         self.csp = ""
         self.main_count = 0
         self.h1_count = 0
@@ -168,6 +169,8 @@ class ReportParser(HTMLParser):
             self.anchors.append(attributes["href"][1:])
         if tag == "meta" and attributes.get("name", "").lower() == "viewport":
             self.viewport = True
+        if tag == "meta" and attributes.get("name", "").lower() == "color-scheme":
+            self.color_scheme = attributes.get("content", "")
         if (
             tag == "meta"
             and attributes.get("http-equiv", "").lower() == "content-security-policy"
@@ -244,6 +247,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("document title is empty")
     if not parser.viewport:
         errors.append("viewport meta tag is missing")
+    if parser.color_scheme.strip().lower() != "light":
+        errors.append("report must declare one fixed light color scheme")
     if parser.main_count != 1:
         errors.append(f"expected one main element, found {parser.main_count}")
     if parser.h1_count != 1:
@@ -335,6 +340,19 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("professional evidence needs a one-column mobile fallback")
     if re.search(r"\.journey-step:hover\b", css):
         errors.append("non-interactive journey steps must not define a hover state")
+    if "prefers-color-scheme" in css:
+        errors.append("report must not switch away from the fixed light theme")
+    for required_token in (
+        "--canvas: #f5f2ed",
+        "--surface: #ffffff",
+        "--ink: #20201e",
+        "--line: #dedad3",
+    ):
+        if required_token not in css:
+            errors.append(f"neutral visual token missing: {required_token}")
+    for retired_color in ("#1b735d", "#0b6551", "#dce9e3", "#63b09d", "#9fd9ca"):
+        if retired_color in css.lower():
+            errors.append(f"retired green visual token remains: {retired_color}")
     script = "\n".join(parser.scripts)
     if NETWORK_JS_RE.search(script):
         errors.append("inline JavaScript contains a networking API")
@@ -356,8 +374,6 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     visible = "\n".join(parser.visible_text)
     if "\u2014" in visible or "\u2013" in visible:
         errors.append("visible copy contains an em dash or en dash")
-    if "prefers-color-scheme" not in css:
-        warnings.append("no automatic dark-mode media query found")
     if "prefers-reduced-motion" not in css:
         warnings.append("no reduced-motion media query found")
     if ":focus-visible" not in css:

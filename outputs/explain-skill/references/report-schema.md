@@ -269,9 +269,31 @@ A lesson may add:
   "files_skipped": 3,
   "bytes_read": 48000,
   "limits": ["Large binary assets were listed but not read."],
-  "blind_spots": ["Runtime behavior was not executed."]
+  "blind_spots": ["Runtime behavior was not executed."],
+  "validation": {
+    "static": {
+      "status": "passed",
+      "note": "Data and HTML validators passed."
+    },
+    "browser": {
+      "status": "passed",
+      "note": "Desktop, narrow layout, focus, and disclosures were checked."
+    },
+    "runtime": {
+      "status": "not_performed",
+      "note": "The target Skill was not executed."
+    }
+  }
 }
 ```
+
+`validation` separates three different claims. Allowed status values are `passed`, `partial`, `failed`, and `not_performed`.
+
+- `static` records deterministic data and HTML checks.
+- `browser` records visual and interaction inspection of the generated report.
+- `runtime` records whether the analyzed Skill itself was executed in a real tool and permission environment.
+
+Passing static or browser checks must not silently change `runtime` to `passed`.
 
 ## Evidence
 
