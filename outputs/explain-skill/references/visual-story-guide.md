@@ -32,12 +32,12 @@ Default dials:
 
 The default understand mode uses six compact chapters:
 
-- meet it: input, action, and output
+- meet it: three independent input, action, and output surfaces connected in order
 - when it steps in: selectable trigger examples
 - one concrete task: selectable grouped stages
 - what it contains: the real file tree and one explanation panel
-- what is worth learning: up to three transfer lessons
-- before using it: up to three boundaries
+- what is worth learning: up to three plain-language transfer lessons
+- before using it: up to three boundaries, with impact and action visible and reasoning disclosed on demand
 
 The professional mode preserves the complete report:
 

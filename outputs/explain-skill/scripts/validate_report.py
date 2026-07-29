@@ -100,6 +100,10 @@ class ReportParser(HTMLParser):
         self.summary_marks = 0
         self.setup_badges = 0
         self.required_setup_badges = 0
+        self.understand_flow_items = 0
+        self.understand_lessons = 0
+        self.understand_cautions = 0
+        self.understand_caution_proofs = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -159,6 +163,14 @@ class ReportParser(HTMLParser):
             self.summary_marks += 1
         if "setup-badge" in classes:
             self.setup_badges += 1
+        if "u-flow-item" in classes:
+            self.understand_flow_items += 1
+        if "u-lesson" in classes:
+            self.understand_lessons += 1
+        if "u-caution-item" in classes:
+            self.understand_cautions += 1
+        if "u-caution-proof" in classes:
+            self.understand_caution_proofs += 1
         if attributes.get("data-requires-authorization") == "true":
             self.required_setup_badges += 1
         if attributes.get("data-requires-installation") == "true":
@@ -310,6 +322,14 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("professional summary must not use decorative mark tiles")
     if parser.setup_badges != parser.required_setup_badges:
         errors.append("dependency setup badges do not match setup requirements")
+    if parser.understand_flow_items != 3:
+        errors.append("understand summary needs exactly three independent flow items")
+    if not 1 <= parser.understand_lessons <= 3:
+        errors.append("understand mode needs one to three lesson cards")
+    if not 1 <= parser.understand_cautions <= 3:
+        errors.append("understand mode needs one to three caution cards")
+    if parser.understand_caution_proofs != parser.understand_cautions:
+        errors.append("every understand caution needs one reasoning disclosure")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -398,6 +418,9 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "evidence_groups": parser.evidence_groups,
             "evidence_items": parser.evidence_items,
             "setup_badges": parser.setup_badges,
+            "understand_flow_items": parser.understand_flow_items,
+            "understand_lessons": parser.understand_lessons,
+            "understand_cautions": parser.understand_cautions,
         },
     }
 

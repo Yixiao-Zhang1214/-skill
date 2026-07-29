@@ -184,12 +184,12 @@ def labels(language: str) -> dict[str, str]:
             "u_structure_sampled": "只检查了部分文件，结构可能不完整",
             "u_structure_partial": "当前只展示可确认的局部结构",
             "u_structure_unknown": "无法确认结构覆盖范围",
-            "u_direct": "可以直接学",
-            "u_adapt": "需要改造",
-            "u_caution": "谨慎照搬",
-            "u_when": "什么时候会遇到",
-            "u_impact": "可能影响",
-            "u_do": "可以怎么做",
+            "u_direct": "照着做就行",
+            "u_adapt": "改一改再用",
+            "u_caution": "先看清限制",
+            "u_when": "为什么这么判断",
+            "u_impact": "会带来什么",
+            "u_do": "建议怎么做",
             "u_result": "这一步得到",
             "u_request": "这次任务",
             "u_select": "选择",
@@ -477,12 +477,15 @@ def render_understand_summary(data: dict[str, Any], copy: dict[str, str]) -> str
         (copy["u_output"], understand.get("output"), "output"),
     )
     fact_html = "".join(
-        '<div class="u-flow-item">'
+        f'<div class="u-flow-item" data-flow-kind="{esc(key)}">'
+        '<div class="u-flow-head">'
+        f'<span class="u-flow-step" aria-hidden="true">{index}</span>'
         f'<span class="u-flow-label">{esc(label)}</span>'
+        "</div>"
         f'<p>{esc(value)}</p>'
         f'<span class="u-flow-arrow" aria-hidden="true">{"→" if key != "output" else "✓"}</span>'
         "</div>"
-        for label, value, key in facts
+        for index, (label, value, key) in enumerate(facts, start=1)
     )
     fit_items = text_list(summary.get("best_for"))[:3]
     not_fit_items = text_list(summary.get("not_for"))[:3]
@@ -761,15 +764,23 @@ def render_understand_cautions(data: dict[str, Any], copy: dict[str, str]) -> st
         data["limitations"], data["understand"].get("limitation_indexes"), 3
     )
     chunks = []
-    for item in items:
+    for index, item in enumerate(items, start=1):
         chunks.append(
             '<article class="u-caution-item">'
+            '<div class="u-caution-head">'
+            f'<span class="u-caution-index" aria-hidden="true">{index}</span>'
             f'<h3>{esc(item.get("title"))}</h3>'
-            '<dl>'
-            f'<div><dt>{esc(copy["u_when"])}</dt><dd>{esc(item.get("detail") or item.get("plain"))}</dd></div>'
-            f'<div><dt>{esc(copy["u_impact"])}</dt><dd>{esc(item.get("plain"))}</dd></div>'
-            f'<div><dt>{esc(copy["u_do"])}</dt><dd>{esc(item.get("mitigation"))}</dd></div>'
-            "</dl></article>"
+            "</div>"
+            '<div class="u-caution-answer">'
+            f'<span>{esc(copy["u_impact"])}</span><p>{esc(item.get("plain"))}</p>'
+            "</div>"
+            '<div class="u-caution-answer u-caution-action">'
+            f'<span>{esc(copy["u_do"])}</span><p>{esc(item.get("mitigation"))}</p>'
+            "</div>"
+            '<details class="u-caution-proof">'
+            f'<summary>{esc(copy["u_when"])}</summary>'
+            f'<p>{esc(item.get("detail") or item.get("plain"))}</p>'
+            "</details></article>"
         )
     if not chunks:
         return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'

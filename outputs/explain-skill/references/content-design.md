@@ -71,11 +71,14 @@ The default mode has six chapters.
 - Show at most three lessons.
 - Assign each lesson one transfer label: `direct`, `adapt`, or `caution`.
 - Use the professional lesson text and evidence. Do not invent a second lesson.
+- In understand mode, name the action in everyday language before naming the pattern.
+- Prefer `ask one question at a time` over `progressive input collection`, and explain technical names only in professional mode.
 
 ### Before using it
 
 - Show at most three high-priority limitations.
-- Follow this order: when it appears, impact, what the user can do.
+- Show the impact and the action first.
+- Put the supporting reason in a native disclosure labelled `Why this conclusion`.
 - Keep unverified runtime behavior explicitly unverified.
 
 ## Section contracts
