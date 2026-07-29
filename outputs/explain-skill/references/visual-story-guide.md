@@ -33,9 +33,9 @@ Default dials:
 Each chapter gets one dominant visual:
 
 - summary: one or two natural sentences plus three plain-language facts for audience, input, and output
-- first use: a readiness conclusion, a short vertical action sequence, one first request, and unknown details on demand
+- first use: a compact readiness strip, a two-column setup board, one first request, and unknown details on demand
+- triggers: a semantic comparison table with one example per row
 - problem: equal-height before and after contrast
-- triggers: adaptive one or two-column user utterances with reasons
 - workflow: numbered vertical journey with per-step details collapsed
 - composition: file groups collapsed by default
 - dependencies: required, optional, authorization, and installation states
@@ -66,7 +66,7 @@ Do not repeat the same layout family for consecutive chapters.
 
 ## Responsive rules
 
-- At 320px, keep first-use and workflow steps in readable vertical sequences.
+- At 320px, stack first-use setup cards and reflow trigger rows without page-level horizontal scrolling.
 - Never require horizontal page scrolling.
 - Allow comparison rails to scroll within their own region.
 - Keep body lines near 65 characters.

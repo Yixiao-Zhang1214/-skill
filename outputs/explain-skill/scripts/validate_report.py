@@ -79,7 +79,10 @@ class ReportParser(HTMLParser):
         self.mode_buttons = 0
         self.mode_panels = 0
         self.mode_navs = 0
-        self.first_use_steps = 0
+        self.first_use_cards = 0
+        self.first_use_prompts = 0
+        self.trigger_tables = 0
+        self.trigger_rows = 0
         self.journey_steps = 0
         self.journey_indexes: list[str] = []
         self.journey_disclosures = 0
@@ -120,11 +123,17 @@ class ReportParser(HTMLParser):
             self.mode_panels += 1
         if attributes.get("data-mode-nav"):
             self.mode_navs += 1
-        if "first-use-step" in attributes.get("class", "").split():
-            self.first_use_steps += 1
+        classes = attributes.get("class", "").split()
+        if "first-use-card" in classes:
+            self.first_use_cards += 1
+        if "first-use-prompt" in classes:
+            self.first_use_prompts += 1
+        if tag == "table" and "trigger-table" in classes:
+            self.trigger_tables += 1
+        if tag == "tr" and "trigger-row" in classes:
+            self.trigger_rows += 1
         if "journey-step" in attributes.get("class", "").split():
             self.journey_steps += 1
-        classes = attributes.get("class", "").split()
         if "journey-detail" in classes:
             self.journey_disclosures += 1
         if "file-group" in classes:
@@ -251,8 +260,16 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append(f"required sections have no static text: {', '.join(empty_sections)}")
     if parser.mode_buttons or parser.mode_panels or parser.mode_navs:
         errors.append("single report must not contain mode-switching controls or panels")
-    if not 1 <= parser.first_use_steps <= 5:
-        errors.append("first-use chapter needs one to five ordered steps")
+    if parser.first_use_cards > 5:
+        errors.append("first-use chapter may contain at most five setup cards")
+    if parser.first_use_prompts > 1:
+        errors.append("first-use chapter may contain at most one starting prompt")
+    if parser.first_use_cards + parser.first_use_prompts < 1:
+        errors.append("first-use chapter needs a setup card or starting prompt")
+    if parser.trigger_tables != 1:
+        errors.append("triggers chapter needs one semantic table")
+    if parser.trigger_rows < 1:
+        errors.append("triggers chapter needs at least one table row")
     expected_journey_indexes = [
         str(index) for index in range(1, parser.journey_steps + 1)
     ]
@@ -292,10 +309,10 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     css = "\n".join(parser.styles)
     if CSS_EXTERNAL_RE.search(css):
         errors.append("CSS contains an external @import or URL")
-    if not re.search(r"\.first-use-step\b", css):
-        errors.append("first-use chapter needs ordered step styling")
-    if "repeat(auto-fit, minmax(300px, 1fr))" not in css:
-        errors.append("professional triggers need an adaptive grid")
+    if not re.search(r"\.first-use-card\b", css):
+        errors.append("first-use chapter needs setup card styling")
+    if not re.search(r"\.trigger-table\b", css):
+        errors.append("triggers chapter needs table styling")
     if "grid-template-columns: repeat(2, minmax(0, 1fr))" not in css:
         errors.append("professional evidence needs a compact two-column index")
     if not re.search(
@@ -357,7 +374,10 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "local_anchors": len(parser.anchors),
             "runtime_resources": len(parser.resources),
             "mode_buttons": parser.mode_buttons,
-            "first_use_steps": parser.first_use_steps,
+            "first_use_cards": parser.first_use_cards,
+            "first_use_prompts": parser.first_use_prompts,
+            "trigger_tables": parser.trigger_tables,
+            "trigger_rows": parser.trigger_rows,
             "journey_steps": parser.journey_steps,
             "journey_disclosures": parser.journey_disclosures,
             "file_groups": parser.file_groups,

@@ -173,6 +173,9 @@ def labels(language: str) -> dict[str, str]:
             "first_use_optional": "可选",
             "first_prompt": "第一次可以这样说",
             "first_use_unknowns": "还需要确认",
+            "trigger_judgment": "判断",
+            "trigger_request": "用户可能会说",
+            "trigger_reason": "为什么",
             "needs_context_trigger": "需要补充信息",
             "problem": "它为什么存在",
             "triggers": "什么时候该用它",
@@ -269,6 +272,9 @@ def labels(language: str) -> dict[str, str]:
         "first_use_optional": "Optional",
         "first_prompt": "Try this first",
         "first_use_unknowns": "Still needs confirmation",
+        "trigger_judgment": "Decision",
+        "trigger_request": "What the user may say",
+        "trigger_reason": "Why",
         "needs_context_trigger": "Needs more context",
         "problem": "Why it exists",
         "triggers": "When it should step in",
@@ -410,33 +416,51 @@ def render_first_use(
         status = "unknown"
     status_label = copy.get(f"first_use_{status}", copy["first_use_unknown"])
     steps = object_list(first_use.get("steps"))[:5]
+    start_step = next(
+        (
+            item
+            for item in steps
+            if normalized_text(item.get("kind")).lower() == "start"
+        ),
+        None,
+    )
+    setup_steps = [item for item in steps if item is not start_step]
     step_html = []
-    for index, item in enumerate(steps, start=1):
+    for index, item in enumerate(setup_steps, start=1):
         required = item.get("required") is True
         requirement_label = (
             copy["first_use_required"] if required else copy["first_use_optional"]
         )
         step_html.append(
-            f'<li class="first-use-step" data-step-kind="{esc(item.get("kind"))}">'
-            '<div class="first-use-marker" aria-hidden="true">'
-            f"<span>{index}</span></div>"
-            '<div class="first-use-content">'
-            '<div class="first-use-step-head">'
+            f'<li class="first-use-card" data-step-kind="{esc(item.get("kind"))}">'
+            '<div class="first-use-card-head">'
+            f'<span class="first-use-card-number" aria-hidden="true">{index}</span>'
             f'<h3>{esc(item.get("title"))}</h3>'
             f'<span class="first-use-requirement">{esc(requirement_label)}</span>'
             "</div>"
             f'<p>{esc(item.get("action"))}</p>'
             f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
-            "</div></li>"
+            "</li>"
         )
 
     prompt = normalized_text(first_use.get("first_prompt")).strip()
+    if not prompt and start_step:
+        prompt = normalized_text(start_step.get("action")).strip()
     prompt_html = ""
     if prompt:
+        prompt_evidence = (
+            evidence_links(
+                start_step.get("evidence_ids"), evidence_index, copy["source"]
+            )
+            if start_step
+            else ""
+        )
         prompt_html = (
             '<div class="first-use-prompt">'
+            '<div class="first-use-prompt-copy">'
             f'<span>{esc(copy["first_prompt"])}</span>'
-            f'<p>“{esc(prompt)}”</p>'
+            f'<p>“{esc(prompt)}”</p></div>'
+            f'<div class="item-meta">{prompt_evidence}</div>'
             "</div>"
         )
 
@@ -453,13 +477,10 @@ def render_first_use(
 
     return (
         f'<div class="first-use-overview" data-first-use-status="{esc(status)}">'
-        '<div class="first-use-status">'
-        f'<span>{esc(copy["first_use_status"])}</span>'
-        f'<strong>{esc(status_label)}</strong>'
-        "</div>"
+        f'<strong aria-label="{esc(copy["first_use_status"])}">{esc(status_label)}</strong>'
         f'<p>{esc(first_use.get("status_text"))}</p>'
         "</div>"
-        f'<ol class="first-use-steps">{"".join(step_html)}</ol>'
+        f'<ol class="first-use-board">{"".join(step_html)}</ol>'
         + prompt_html
         + unknowns_html
     )
@@ -515,7 +536,7 @@ def render_summary(
 def render_triggers(
     items: list[dict[str, Any]], copy: dict[str, str], evidence_index: dict[str, int]
 ) -> str:
-    chunks = []
+    rows = []
     for item in items:
         kind = normalized_text(item.get("kind", "inferred"))
         kind_label = {
@@ -524,17 +545,31 @@ def render_triggers(
             "needs_context": copy["needs_context_trigger"],
             "non_trigger": copy["non_trigger"],
         }.get(kind, copy["inferred_trigger"])
-        chunks.append(
-            f'<article class="trigger-item" data-kind="{esc(kind)}">'
-            f'<span class="trigger-kind">{esc(kind_label)}</span>'
-            f'<p class="trigger-phrase">“{esc(item.get("phrase"))}”</p>'
-            f'<p>{esc(item.get("why"))}</p>'
+        rows.append(
+            f'<tr class="trigger-row" data-kind="{esc(kind)}">'
+            f'<td class="trigger-decision" data-label="{esc(copy["trigger_judgment"])}">'
+            f'<span class="trigger-kind">{esc(kind_label)}</span></td>'
+            f'<td class="trigger-request" data-label="{esc(copy["trigger_request"])}">'
+            f'<p class="trigger-phrase">“{esc(item.get("phrase"))}”</p></td>'
+            f'<td class="trigger-reason" data-label="{esc(copy["trigger_reason"])}">'
+            f'<p>{esc(item.get("why"))}</p></td>'
+            f'<td class="trigger-evidence" data-label="{esc(copy["source"])}">'
             f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
-            "</article>"
+            "</td></tr>"
         )
-    if not chunks:
+    if not rows:
         return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
-    return '<div class="trigger-list">' + "".join(chunks) + "</div>"
+    return (
+        '<div class="trigger-table-wrap"><table class="trigger-table">'
+        '<thead><tr>'
+        f'<th scope="col">{esc(copy["trigger_judgment"])}</th>'
+        f'<th scope="col">{esc(copy["trigger_request"])}</th>'
+        f'<th scope="col">{esc(copy["trigger_reason"])}</th>'
+        f'<th scope="col">{esc(copy["source"])}</th>'
+        "</tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table></div>"
+    )
 
 
 def render_workflow(
