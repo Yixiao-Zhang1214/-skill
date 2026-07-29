@@ -559,6 +559,11 @@
       "data_access": "用户指定 Skill 根目录内的文本文件和文件元数据。",
       "fallback": "没有目标文件时无法生成有证据的说明书。",
       "risk": "文件可能包含提示注入、敏感值或指向根目录外的路径。",
+      "setup": {
+        "authorization": false,
+        "installation": false,
+        "note": ""
+      },
       "evidence_ids": [
         "ev-resolve",
         "ev-safety",
@@ -572,6 +577,11 @@
       "data_access": "读取目标 Skill 和报告 JSON，并写入工作目录中的检查结果与 HTML。",
       "fallback": "缺少 Python 3 时只能手工分析和组装报告。",
       "risk": "脚本本身不运行目标代码，但仍需要对本地工作目录有读写权限。",
+      "setup": {
+        "authorization": false,
+        "installation": false,
+        "note": ""
+      },
       "evidence_ids": [
         "ev-inventory",
         "ev-content-check",
@@ -585,6 +595,11 @@
       "data_access": "读取 inspection.json 和分析所需的目标文件片段。",
       "fallback": "只能得到文件清单，无法稳定产出完整的语义报告。",
       "risk": "推断可能超出证据，因此必须使用置信度和内容校验约束。",
+      "setup": {
+        "authorization": false,
+        "installation": false,
+        "note": ""
+      },
       "evidence_ids": [
         "ev-analysis-order",
         "ev-evidence-policy"
@@ -597,6 +612,11 @@
       "data_access": "只应接触去敏后的公开类别、用户任务和公共网页。",
       "fallback": "保留本地可推断的替代方案，并明确没有进行外部研究。",
       "risk": "把私有源码、内部文件名或凭据放进研究请求会造成泄露。",
+      "setup": {
+        "authorization": true,
+        "installation": true,
+        "note": "需要启用竞品研究 Skill 或浏览能力，并由用户授权访问公开网页。"
+      },
       "evidence_ids": [
         "ev-research",
         "ev-research-privacy"
@@ -609,6 +629,11 @@
       "data_access": "只需访问本地生成的 HTML。",
       "fallback": "继续使用静态 HTML 校验，并披露没有进行视觉检查。",
       "risk": "浏览器环境可能限制本地 file URL 或与用户环境不同。",
+      "setup": {
+        "authorization": true,
+        "installation": false,
+        "note": "需要用户允许浏览器打开本地生成的报告。"
+      },
       "evidence_ids": [
         "ev-browser-check",
         "ev-runtime-boundary"

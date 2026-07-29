@@ -2,6 +2,14 @@
 
 Use this guide after inspecting the target and before writing `report.json`.
 
+## Contents
+
+- [Content order](#content-order)
+- [Understand mode contracts](#understand-mode-contracts)
+- [Professional mode contracts](#professional-mode-contracts)
+- [Plain-language limits](#plain-language-limits)
+- [Final self-check](#final-self-check)
+
 The report has two reading modes that use the same analysis.
 
 - `understand`: the default, short explanation for a reader who does not know how Skills are built.
@@ -148,7 +156,21 @@ The default mode has six chapters.
 - Include direct competitors only when public evidence supports the category.
 - Include substitutes such as manual reading or a general-purpose agent when useful.
 - Do not invent pricing, adoption, or market position.
+- Link a named direct competitor to an official HTTPS page or repository.
+- Generic substitutes and adjacent categories do not need a link.
 - If external research was not performed, leave source fields empty and label the research status.
+
+### Dependencies
+
+- Give every dependency explicit `authorization` and `installation` booleans.
+- When either is required, state what the user must do before use.
+- Render setup needs as text labels so meaning does not depend on color.
+
+### Dense professional sections
+
+- Let short trigger examples form two columns when space allows.
+- Keep workflow order visible, but collapse per-step input, output, and evidence by default.
+- Group components by top-level path and collapse every group by default.
 
 ### Evidence and coverage
 
@@ -176,10 +198,12 @@ Before rendering, confirm:
 - trigger examples include a non-trigger
 - workflow has a clear start and final artifact
 - required and optional dependencies are distinguishable
+- authorization and installation needs are explicit
 - strengths are supported by evidence
 - limitations do not overclaim execution
 - lessons are transferable
 - alternatives state the research boundary
+- named competitors have a source link
 - understand mode is shorter than the professional report
 - the structure tree matches the inspected file inventory
 - every referenced evidence ID exists

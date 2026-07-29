@@ -90,6 +90,12 @@ class ReportParser(HTMLParser):
         self.structure_fallback_items = 0
         self.journey_steps = 0
         self.journey_indexes: list[str] = []
+        self.journey_disclosures = 0
+        self.file_groups = 0
+        self.open_file_groups = 0
+        self.summary_marks = 0
+        self.setup_badges = 0
+        self.required_setup_badges = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -132,6 +138,21 @@ class ReportParser(HTMLParser):
             self.structure_fallback_items += 1
         if "journey-step" in attributes.get("class", "").split():
             self.journey_steps += 1
+        classes = attributes.get("class", "").split()
+        if "journey-detail" in classes:
+            self.journey_disclosures += 1
+        if "file-group" in classes:
+            self.file_groups += 1
+            if "open" in attributes:
+                self.open_file_groups += 1
+        if "summary-mark" in classes:
+            self.summary_marks += 1
+        if "setup-badge" in classes:
+            self.setup_badges += 1
+        if attributes.get("data-requires-authorization") == "true":
+            self.required_setup_badges += 1
+        if attributes.get("data-requires-installation") == "true":
+            self.required_setup_badges += 1
         if attributes.get("data-journey-index"):
             self.journey_indexes.append(attributes["data-journey-index"])
         if tag == "a" and attributes.get("href", "").startswith("#"):
@@ -259,6 +280,16 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("professional workflow needs at least one journey step")
     elif parser.journey_indexes != expected_journey_indexes:
         errors.append("professional workflow journey indexes must be continuous")
+    if parser.journey_disclosures != parser.journey_steps:
+        errors.append("every professional workflow step needs one detail disclosure")
+    if parser.file_groups < 1:
+        errors.append("professional components need at least one collapsible file group")
+    if parser.open_file_groups:
+        errors.append("professional component groups must be collapsed by default")
+    if parser.summary_marks:
+        errors.append("professional summary must not use decorative mark tiles")
+    if parser.setup_badges != parser.required_setup_badges:
+        errors.append("dependency setup badges do not match setup requirements")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -277,6 +308,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("CSS contains an external @import or URL")
     if not re.search(r"\.u-flow-item:hover\b", css):
         errors.append("understand summary flow needs a hover reading state")
+    if "repeat(auto-fit, minmax(300px, 1fr))" not in css:
+        errors.append("professional triggers need an adaptive grid")
     if re.search(r"\.journey-step:hover\b", css):
         errors.append("non-interactive journey steps must not define a hover state")
     script = "\n".join(parser.scripts)
@@ -321,6 +354,9 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "mode_buttons": len(parser.mode_buttons),
             "structure_choices": parser.structure_choices,
             "journey_steps": parser.journey_steps,
+            "journey_disclosures": parser.journey_disclosures,
+            "file_groups": parser.file_groups,
+            "setup_badges": parser.setup_badges,
         },
     }
 

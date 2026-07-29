@@ -221,6 +221,9 @@ def labels(language: str) -> dict[str, str]:
             "fallback": "缺少时",
             "data_access": "可接触的数据",
             "risk": "注意",
+            "setup_note": "使用前准备",
+            "authorization": "需要授权",
+            "installation": "需要安装",
             "best_for": "适合",
             "not_for": "不适合",
             "next_actions": "接下来可以做",
@@ -228,9 +231,6 @@ def labels(language: str) -> dict[str, str]:
             "after": "使用它后",
             "audience": "适合谁",
             "confidence_label": "置信度",
-            "audience_mark": "人",
-            "input_mark": "入",
-            "output_mark": "出",
             "repository": "查看源码",
             "collapse_nav": "收起目录",
             "expand_nav": "展开目录",
@@ -239,6 +239,7 @@ def labels(language: str) -> dict[str, str]:
             "all": "全部",
             "input": "输入",
             "output": "输出",
+            "workflow_details": "查看输入与输出",
             "mitigation": "建议处理",
             "copy_when": "适合借鉴",
             "watch": "注意",
@@ -320,6 +321,9 @@ def labels(language: str) -> dict[str, str]:
         "fallback": "When missing",
         "data_access": "Data access",
         "risk": "Watch",
+        "setup_note": "Before use",
+        "authorization": "Authorization required",
+        "installation": "Installation required",
         "best_for": "Best for",
         "not_for": "Not for",
         "next_actions": "Next actions",
@@ -327,9 +331,6 @@ def labels(language: str) -> dict[str, str]:
         "after": "With it",
         "audience": "For whom",
         "confidence_label": "Confidence",
-        "audience_mark": "WHO",
-        "input_mark": "IN",
-        "output_mark": "OUT",
         "repository": "View source",
         "collapse_nav": "Collapse contents",
         "expand_nav": "Expand contents",
@@ -338,6 +339,7 @@ def labels(language: str) -> dict[str, str]:
         "all": "All",
         "input": "Input",
         "output": "Output",
+        "workflow_details": "Show input and output",
         "mitigation": "Mitigation",
         "copy_when": "Copy when",
         "watch": "Watch",
@@ -751,11 +753,10 @@ def render_summary(
         for index, sentence in enumerate(sentences)
     )
 
-    def fact(mark: str, label: str, value: Any) -> str:
+    def fact(label: str, value: Any) -> str:
         return (
             '<div class="summary-fact">'
             '<div class="summary-fact-head">'
-            f'<span class="summary-mark" aria-hidden="true">{esc(mark)}</span>'
             f"<dt>{esc(label)}</dt>"
             "</div>"
             f"<dd>{esc(value or copy['unknown'])}</dd>"
@@ -766,9 +767,9 @@ def render_summary(
         '<div class="summary-lead">'
         f'<div class="one-liner">{sentence_html}</div>'
         '<dl class="summary-facts">'
-        f'{fact(copy["audience_mark"], copy["audience"], summary.get("audience"))}'
-        f'{fact(copy["input_mark"], copy["input"], first_input)}'
-        f'{fact(copy["output_mark"], copy["output"], final_output)}'
+        f'{fact(copy["audience"], summary.get("audience"))}'
+        f'{fact(copy["input"], first_input)}'
+        f'{fact(copy["output"], final_output)}'
         "</dl></div>"
     )
     problem_html = (
@@ -824,12 +825,15 @@ def render_workflow(
             '<div class="journey-content">'
             f'<h3>{esc(item.get("action"))}</h3>'
             f'<p>{esc(item.get("purpose"))}</p>'
-            '<dl class="io-pair">'
-            f'<div><dt>{esc(copy["input"])}</dt><dd>{esc(item.get("input"))}</dd></div>'
-            f'<div><dt>{esc(copy["output"])}</dt><dd>{esc(item.get("output"))}</dd></div>'
-            "</dl>"
             + (f'<p class="optional-note">{esc(copy["optional"])}</p>' if optional else "")
+            + '<details class="journey-detail">'
+            + f'<summary>{esc(copy["workflow_details"])}</summary>'
+            + '<dl class="io-pair">'
+            + f'<div><dt>{esc(copy["input"])}</dt><dd>{esc(item.get("input"))}</dd></div>'
+            + f'<div><dt>{esc(copy["output"])}</dt><dd>{esc(item.get("output"))}</dd></div>'
+            + "</dl>"
             + f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            + "</details>"
             + "</div></li>"
         )
     if not chunks:
@@ -856,8 +860,8 @@ def render_components(
                 "</li>"
             )
         chunks.append(
-            '<details class="file-group" open>'
-            f'<summary><span>{esc(group)}</span><span>{len(children)} {esc(copy["files"])}</span></summary>'
+            '<details class="file-group">'
+            f'<summary><span>{esc(group)}</span><span>{len(children)} {esc(copy["files"])}</span><span class="file-group-arrow" aria-hidden="true">›</span></summary>'
             f'<ul>{"".join(children)}</ul></details>'
         )
     if not chunks:
@@ -887,14 +891,36 @@ def render_dependencies(
     chunks = []
     for item in items:
         group = dependency_group(normalized_text(item.get("kind")))
+        setup = item.get("setup") if isinstance(item.get("setup"), dict) else {}
+        setup_badges = []
+        if setup.get("authorization") is True:
+            setup_badges.append(
+                f'<span class="setup-badge setup-authorization">{esc(copy["authorization"])}</span>'
+            )
+        if setup.get("installation") is True:
+            setup_badges.append(
+                f'<span class="setup-badge setup-installation">{esc(copy["installation"])}</span>'
+            )
+        setup_note = normalized_text(setup.get("note")).strip()
+        setup_html = ""
+        if setup_note:
+            setup_html = (
+                f'<div><dt>{esc(copy["setup_note"])}</dt><dd>{esc(setup_note)}</dd></div>'
+            )
         chunks.append(
-            f'<article class="dependency" data-dependency-group="{esc(group)}">'
+            f'<article class="dependency" data-dependency-group="{esc(group)}" '
+            f'data-requires-authorization="{str(setup.get("authorization") is True).lower()}" '
+            f'data-requires-installation="{str(setup.get("installation") is True).lower()}">'
             '<div class="dependency-head">'
             f'<h3>{esc(item.get("name"))}</h3>'
-            f'<span>{esc(copy.get(group, group))}</span>'
+            '<div class="dependency-status">'
+            f'<span class="dependency-kind">{esc(copy.get(group, group))}</span>'
+            f'{"".join(setup_badges)}'
+            "</div>"
             "</div>"
             f'<p>{esc(item.get("purpose"))}</p>'
             '<dl class="dependency-notes">'
+            f"{setup_html}"
             f'<div><dt>{esc(copy["data_access"])}</dt><dd>{esc(item.get("data_access"))}</dd></div>'
             f'<div><dt>{esc(copy["fallback"])}</dt><dd>{esc(item.get("fallback"))}</dd></div>'
             f'<div><dt>{esc(copy["risk"])}</dt><dd>{esc(item.get("risk"))}</dd></div>'
@@ -952,8 +978,23 @@ def safe_http_url(value: Any) -> str:
     return url if re.match(r"^https?://", url, flags=re.IGNORECASE) else ""
 
 
-def safe_github_url(value: Any) -> str:
+def safe_https_url(value: Any) -> str:
     url = safe_http_url(value)
+    if not url:
+        return ""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return ""
+    if parts.scheme.lower() != "https" or not parts.hostname:
+        return ""
+    if parts.username or parts.password:
+        return ""
+    return url
+
+
+def safe_github_url(value: Any) -> str:
+    url = safe_https_url(value)
     if not url:
         return ""
     try:
@@ -987,9 +1028,13 @@ def render_alternatives(items: list[dict[str, Any]], copy: dict[str, str], resea
         note = f'<p class="research-note">{esc(copy["research_not_performed"])}</p>'
     chunks = []
     for item in items:
-        url = safe_http_url(item.get("source_url"))
+        url = safe_https_url(item.get("source_url"))
         source = ""
+        name = esc(item.get("name"))
         if url:
+            name = (
+                f'<a href="{esc(url)}" target="_blank" rel="noreferrer">{name}</a>'
+            )
             source = (
                 f'<a class="source-link" href="{esc(url)}" target="_blank" rel="noreferrer">'
                 f'{esc(item.get("source_label") or url)}</a>'
@@ -999,7 +1044,7 @@ def render_alternatives(items: list[dict[str, Any]], copy: dict[str, str], resea
         chunks.append(
             '<article class="alternative">'
             f'<p class="alternative-category">{esc(item.get("category"))}</p>'
-            f'<h3>{esc(item.get("name"))}</h3>'
+            f'<h3>{name}</h3>'
             f'<p><strong>{esc(copy["best_at"])}:</strong> {esc(item.get("best_at"))}</p>'
             f'<p><strong>{esc(copy["tradeoff"])}:</strong> {esc(item.get("tradeoff"))}</p>'
             f'<div class="alternative-source">{source}</div>'

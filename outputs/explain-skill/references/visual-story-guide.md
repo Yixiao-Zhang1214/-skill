@@ -8,9 +8,9 @@ Design for a curious nontechnical reader. The page should feel calm, precise, an
 
 Default dials:
 
-- design variance: 5 of 10
-- motion intensity: 3 of 10
-- visual density: 6 of 10
+- design variance: 4 of 10
+- motion intensity: 2 of 10
+- visual density: 7 of 10
 
 ## Visual language
 
@@ -43,12 +43,12 @@ The professional mode preserves the complete report:
 
 Each chapter gets one dominant visual:
 
-- summary: one or two natural sentences plus three visual facts for audience, input, and output
-- problem: before and after contrast
-- triggers: static highlighted user utterances with reasons
-- workflow: compact two-column action grid
-- composition: expandable file tree
-- dependencies: required, optional, and missing states
+- summary: one or two natural sentences plus three plain-language facts for audience, input, and output
+- problem: equal-height before and after contrast
+- triggers: adaptive one or two-column user utterances with reasons
+- workflow: numbered vertical journey with per-step details collapsed
+- composition: file groups collapsed by default
+- dependencies: required, optional, authorization, and installation states
 - strengths: annotated design choices
 - limitations: risk and uncertainty map
 - lessons: copyable patterns
@@ -66,6 +66,7 @@ Do not repeat the same layout family for consecutive chapters.
 - Preserve visible keyboard focus.
 - Make hit targets at least 40 by 40 CSS pixels where practical.
 - Use `details` for evidence disclosure.
+- Use `details` for professional workflow details and component groups.
 - Use `IntersectionObserver`, not scroll event listeners.
 - Trigger examples may be selectable when the selection reveals the decision and reason.
 - The task story and file tree may be selectable when they reveal one focused explanation.

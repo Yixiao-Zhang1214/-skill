@@ -25,6 +25,7 @@ Skip external research when:
 4. Prefer official documentation and repositories.
 5. Record source labels, direct URLs, and retrieval dates.
 6. Compare at most five meaningful alternatives.
+7. Give every named direct competitor a safe HTTPS official page or repository link.
 
 ## Privacy boundary
 

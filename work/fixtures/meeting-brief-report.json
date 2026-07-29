@@ -276,6 +276,11 @@
       "data_access": "用户提供的会议内容，可能包含内部信息。",
       "fallback": "没有笔记时不能生成可靠简报。",
       "risk": "不应把缺失信息补成事实。",
+      "setup": {
+        "authorization": false,
+        "installation": false,
+        "note": ""
+      },
       "evidence_ids": ["ev-overview", "ev-boundary"]
     },
     {
@@ -285,6 +290,11 @@
       "data_access": "传给脚本的日期和 MEETING_TIMEZONE 环境变量。",
       "fallback": "直接保留原始日期，并提示用户核对。",
       "risk": "静态检查没有证明脚本在所有环境都能运行。",
+      "setup": {
+        "authorization": false,
+        "installation": true,
+        "note": "只有需要日期规范化时才需要可用的 Python 3 环境。"
+      },
       "evidence_ids": ["ev-script"]
     },
     {
@@ -294,6 +304,11 @@
       "data_access": "用户账号可见的日历事件。",
       "fallback": "跳过核对，并标注日期来自原始笔记。",
       "risk": "需要用户已有权限，不应静默扩大访问范围。",
+      "setup": {
+        "authorization": true,
+        "installation": false,
+        "note": "需要用户授权读取当前账号可见的日历事件。"
+      },
       "evidence_ids": ["ev-calendar"]
     }
   ],

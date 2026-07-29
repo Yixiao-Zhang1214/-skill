@@ -278,10 +278,10 @@ explain-skill/
 
 定义固定视觉组件：
 
-- 使用“人、入、出”文字图形的目标用户、输入和输出摘要。
+- 只使用自然语言标题的目标用户、输入和输出摘要。
 - 使用前后对照。
-- 触发语提示块。
-- 双列执行步骤。
+- 自适应单列或双列触发语提示块。
+- 带折叠细节的纵向执行旅程。
 - 文件树。
 - 可筛选的依赖清单。
 - 结论与证据引用。
@@ -567,7 +567,7 @@ inferred
 
 额外分支进入 `conditions` 或折叠详情，避免视觉过载。
 
-专业模式按数组顺序将节点渲染为单列纵向时间线。每个节点包含连续数字、动作、目的、输入、输出、可选状态和证据。流程节点不是控件，不提供悬停描边或阴影。
+专业模式按数组顺序将节点渲染为单列纵向时间线。每个节点直接显示连续数字、动作和目的。输入、输出、可选状态和证据放进原生 `<details>`，默认收起，打印时展开。流程节点本身不是控件，不提供悬停描边或阴影。
 
 ## 9. 报告数据模型
 
@@ -639,6 +639,32 @@ inferred
   "redacted": false
 }
 ```
+
+### 9.4 依赖准备信息
+
+每个依赖必须带结构化准备状态：
+
+```json
+{
+  "name": "Calendar access",
+  "kind": "optional_tool",
+  "purpose": "Verify meeting dates.",
+  "data_access": "Events visible to the current account.",
+  "fallback": "Keep the date from the notes.",
+  "risk": "Do not silently expand access.",
+  "setup": {
+    "authorization": true,
+    "installation": false,
+    "note": "Ask the user to authorize read-only calendar access."
+  }
+}
+```
+
+`authorization` 和 `installation` 必须是布尔值。任一值为真时，`note` 必须说明用户需要做什么。
+
+### 9.5 竞品链接
+
+具体竞品使用 `direct` 或 `competitor` 分类，并必须提供安全的 HTTPS `source_url`。`substitute` 和 `adjacent` 可以表示通用方法或类别，不强制来源链接。
 
 外部证据：
 
@@ -742,16 +768,12 @@ browser:control-in-app-browser
 ```json
 {
   "name": "",
-  "type": "direct | adjacent | manual-alternative",
-  "target_user": "",
-  "core_job": "",
-  "input": "",
-  "output": "",
-  "strength": "",
-  "limitation": "",
-  "evidence_quality": "high | medium | low",
-  "status": "confirmed | inferred | unknown",
-  "evidence_ids": []
+  "category": "direct | competitor | substitute | adjacent",
+  "best_at": "",
+  "tradeoff": "",
+  "source_url": "https://example.com/product",
+  "source_label": "Official product page",
+  "retrieved_at": "2026-07-29"
 }
 ```
 
@@ -841,6 +863,8 @@ JavaScript 只增强：
 - 看懂模式先完整显示，随后显示专业模式。
 - 触发判断和任务故事显示为静态列表。
 - 真实结构使用原生 `<details>` 逐项解释。
+- 专业流程的输入、输出和证据使用原生 `<details>`。
+- 专业组件分组使用原生 `<details>` 并默认收起。
 - 证据使用 `<details>`。
 - 导航使用锚点。
 - 筛选内容默认全部显示。
@@ -887,7 +911,7 @@ JavaScript 只增强：
 5. `task-story`
 6. `skill-structure-tree`
 7. `before-after`
-8. `workflow-grid`
+8. `workflow-journey`
 9. `dependency-list`
 10. `annotation-list`
 11. `alternative-rail`
@@ -906,7 +930,7 @@ JavaScript 只增强：
 
 - 主流程最多 8 个节点。
 - 关键文件优先。
-- 其他文件按类别折叠。
+- 所有专业组件按顶层路径分组并默认折叠。
 - 次要引用不画线，只在详情中列出。
 
 ## 13. 静态验证
@@ -929,6 +953,8 @@ JavaScript 只增强：
 - 行号合法。
 - 外部证据有 URL 和日期。
 - 证据 ID 不重复。
+- 每个依赖都有合法的授权、安装和准备说明字段。
+- 具体竞品有安全的 HTTPS 来源链接。
 
 ### 13.3 离线性
 

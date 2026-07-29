@@ -2,6 +2,20 @@
 
 `build_report.py` accepts one UTF-8 JSON object.
 
+## Contents
+
+- [Minimal shape](#minimal-shape)
+- [Understand mode](#understand-mode)
+- [Skill structure](#skill-structure)
+- [Triggers](#triggers)
+- [Workflow](#workflow)
+- [Components](#components)
+- [Dependencies](#dependencies)
+- [Strengths, limitations, and lessons](#strengths-limitations-and-lessons)
+- [Alternatives](#alternatives)
+- [Coverage](#coverage)
+- [Evidence](#evidence)
+
 ## Minimal shape
 
 ```json
@@ -196,9 +210,16 @@ Allowed confidence values: `high`, `medium`, `low`, `unknown`. Global confidence
   "data_access": "Public web pages and signed-in pages visible to the user.",
   "fallback": "Skip external research and label the gap.",
   "risk": "Private Skill text must not be sent to external pages.",
+  "setup": {
+    "authorization": true,
+    "installation": true,
+    "note": "Enable the research capability and ask the user to authorize public-web access."
+  },
   "evidence_ids": ["ev-4"]
 }
 ```
+
+Every dependency needs `setup`. `authorization` and `installation` are booleans. `note` may be empty only when both booleans are false.
 
 ## Strengths, limitations, and lessons
 
@@ -235,7 +256,9 @@ A lesson may add:
 }
 ```
 
-`category` is `direct`, `substitute`, or `adjacent`.
+`category` is `direct`, `competitor`, `substitute`, or `adjacent`.
+
+`direct` and `competitor` name a specific product or Skill and require a safe HTTPS `source_url`. Generic `substitute` and `adjacent` categories may leave source fields empty.
 
 ## Coverage
 

@@ -43,6 +43,7 @@ STRUCTURE_KINDS = {
     "other",
 }
 RESEARCH_PERFORMED = {"performed", "complete", "completed", "researched"}
+ALTERNATIVE_CATEGORIES = {"direct", "competitor", "substitute", "adjacent"}
 HTML_RE = re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
 EVIDENCE_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 VAGUE_PRAISE_RE = re.compile(
@@ -97,6 +98,22 @@ def add_missing(
     for field in fields:
         if not text(item.get(field)):
             errors.append(f"{path}.{field} must be a non-empty string")
+
+
+def is_safe_https_url(value: Any) -> bool:
+    url = text(value)
+    if not url:
+        return False
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    return bool(
+        parts.scheme.lower() == "https"
+        and parts.hostname
+        and not parts.username
+        and not parts.password
+    )
 
 
 def validate_local_evidence(
@@ -333,12 +350,29 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     if not dependencies:
         errors.append("dependencies needs at least the required input or environment")
     for index, item in enumerate(dependencies):
+        path = f"dependencies[{index}]"
         add_missing(
             errors,
             item,
             ("name", "kind", "purpose", "data_access", "fallback", "risk"),
-            f"dependencies[{index}]",
+            path,
         )
+        setup = item.get("setup")
+        if not isinstance(setup, dict):
+            errors.append(f"{path}.setup must be an object")
+            continue
+        for field in ("authorization", "installation"):
+            if not isinstance(setup.get(field), bool):
+                errors.append(f"{path}.setup.{field} must be a boolean")
+        if not isinstance(setup.get("note"), str):
+            errors.append(f"{path}.setup.note must be a string")
+        if (
+            setup.get("authorization") is True
+            or setup.get("installation") is True
+        ) and not text(setup.get("note")):
+            errors.append(
+                f"{path}.setup.note must explain required authorization or installation"
+            )
 
     for name in ("strengths", "limitations", "lessons"):
         items = collections[name]
@@ -506,6 +540,18 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     for index, item in enumerate(alternatives):
         path = f"alternatives[{index}]"
         add_missing(errors, item, ("name", "category", "best_at", "tradeoff"), path)
+        category = text(item.get("category")).lower()
+        if category not in ALTERNATIVE_CATEGORIES:
+            errors.append(
+                f"{path}.category must be one of {sorted(ALTERNATIVE_CATEGORIES)}"
+            )
+        source_url = text(item.get("source_url"))
+        if source_url and not is_safe_https_url(source_url):
+            errors.append(f"{path}.source_url must be a safe HTTPS URL")
+        if category in {"direct", "competitor"} and not is_safe_https_url(source_url):
+            errors.append(
+                f"{path} names a competitor and must provide an HTTPS source_url"
+            )
         if research_status in RESEARCH_PERFORMED:
             add_missing(
                 errors,

@@ -70,6 +70,8 @@ Explain, in this order:
 
 Keep each idea short. Prefer everyday words, concrete verbs, and examples. Preserve exact technical names only when they help the reader verify a claim.
 
+For every dependency, set explicit `setup.authorization` and `setup.installation` booleans. When either is true, add one short `setup.note` explaining what the user must authorize or install.
+
 Group the understand-mode task story into no more than five meaningful stages. Reuse the same workflow, lessons, limitations, and evidence instead of writing a second independent verdict.
 
 If the user supplied a public GitHub repository URL for the analyzed Skill, copy it into optional `meta.repository_url`. Do not infer a repository URL from unrelated links, and do not expose a private repository address without explicit user intent.
@@ -82,6 +84,7 @@ Read [competitor-research.md](references/competitor-research.md).
 - Use browser user-state capability for read-only collection from public pages when available.
 - Send only a sanitized capability brief, never private Skill source or secrets, to external research.
 - Cite public sources with a retrieval date.
+- Give every named direct competitor a safe HTTPS official page or repository link.
 - If research is unavailable or unnecessary, label the section `No external research performed` and compare only observable local patterns.
 
 Competitor research is an enhancement. It must never block the core explanation.

@@ -1045,24 +1045,8 @@
 
     .summary-fact-head {
       display: flex;
-      gap: 9px;
       align-items: center;
       margin-bottom: 9px;
-    }
-
-    .summary-mark {
-      display: inline-grid;
-      flex: 0 0 28px;
-      width: 28px;
-      min-height: 28px;
-      place-items: center;
-      color: var(--accent-ink);
-      background: var(--accent-soft);
-      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
-      border-radius: 6px;
-      font-family: var(--mono);
-      font-size: .68rem;
-      font-weight: 700;
     }
 
     .summary-facts dt {
@@ -1102,11 +1086,12 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       gap: 16px;
-      align-items: center;
+      align-items: stretch;
     }
 
     .state {
       min-height: 0;
+      height: 100%;
       padding: 18px 20px;
       background: var(--surface);
       border: 1px solid var(--line);
@@ -1133,6 +1118,7 @@
     }
 
     .state-arrow {
+      align-self: center;
       color: var(--accent);
       font-size: 1.25rem;
       font-weight: 650;
@@ -1140,7 +1126,8 @@
 
     .trigger-list {
       display: grid;
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
     }
 
     .trigger-item {
@@ -1213,7 +1200,7 @@
       grid-template-columns: 38px minmax(0, 1fr);
       gap: 18px;
       min-width: 0;
-      padding: 0 0 32px;
+      padding: 0 0 20px;
     }
 
     .journey-marker {
@@ -1227,7 +1214,7 @@
       content: "";
       position: absolute;
       top: 31px;
-      bottom: -32px;
+      bottom: -20px;
       width: 1px;
       background: var(--line-strong);
     }
@@ -1259,7 +1246,7 @@
 
     .journey-content {
       min-width: 0;
-      padding: 2px 0 24px;
+      padding: 2px 0 14px;
       border-bottom: 1px solid var(--line);
     }
 
@@ -1317,6 +1304,22 @@
       font-weight: 650;
     }
 
+    .journey-detail {
+      margin-top: 10px;
+    }
+
+    .journey-detail summary {
+      width: fit-content;
+      cursor: pointer;
+      color: var(--accent-ink);
+      font-size: .74rem;
+      font-weight: 650;
+    }
+
+    .journey-detail[open] summary {
+      margin-bottom: 2px;
+    }
+
     .file-tree {
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -1329,18 +1332,36 @@
     }
 
     .file-group summary {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 18px;
+      align-items: center;
       gap: 20px;
       padding: 14px 16px;
       cursor: pointer;
       font-weight: 650;
+      list-style: none;
     }
 
-    .file-group summary span:last-child {
+    .file-group summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .file-group summary span:nth-child(2) {
       color: var(--faint);
       font-size: .72rem;
       font-weight: 500;
+    }
+
+    .file-group-arrow {
+      color: var(--accent-ink);
+      font-size: 1.05rem;
+      line-height: 1;
+      transform-origin: center;
+      transition: transform var(--motion);
+    }
+
+    .file-group[open] .file-group-arrow {
+      transform: rotate(90deg);
     }
 
     .file-group ul {
@@ -1434,11 +1455,29 @@
       gap: 16px;
     }
 
-    .dependency-head span,
+    .dependency-status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .dependency-kind,
     .alternative-category {
       color: var(--accent-ink);
       font-size: .7rem;
       font-weight: 650;
+    }
+
+    .setup-badge {
+      padding: 2px 6px;
+      color: var(--risk);
+      background: color-mix(in srgb, var(--risk) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--risk) 32%, var(--line));
+      border-radius: 5px;
+      font-size: .66rem;
+      font-weight: 650;
+      white-space: nowrap;
     }
 
     .dependency > p {
@@ -1538,6 +1577,12 @@
     .alternative h3 {
       margin: 7px 0 14px;
       font-size: 1rem;
+    }
+
+    .alternative h3 a {
+      color: inherit;
+      text-decoration-color: color-mix(in srgb, var(--accent) 48%, transparent);
+      text-underline-offset: 3px;
     }
 
     .alternative p {
@@ -1686,6 +1731,7 @@
 
     .annotation,
     .file-group summary,
+    .journey-detail summary,
     .technical-detail summary,
     .evidence-item summary,
     .evidence-ref {
@@ -1722,6 +1768,7 @@
       }
 
       .file-group summary:hover,
+      .journey-detail summary:hover,
       .technical-detail summary:hover,
       .evidence-item summary:hover {
         color: var(--accent-ink);
@@ -1979,6 +2026,7 @@
 
       .state {
         min-height: 0;
+        height: auto;
       }
 
       .state-arrow {
@@ -1987,6 +2035,7 @@
       }
 
       .io-pair,
+      .trigger-list,
       .dependency-list,
       .annotation,
       .fit-split,
@@ -2012,7 +2061,7 @@
       .journey-step {
         grid-template-columns: 30px minmax(0, 1fr);
         gap: 12px;
-        padding-bottom: 26px;
+        padding-bottom: 18px;
       }
 
       .journey-marker span {
@@ -2022,12 +2071,12 @@
 
       .journey-marker::after {
         top: 27px;
-        bottom: -26px;
+        bottom: -18px;
       }
 
       .journey-content {
         padding-top: 0;
-        padding-bottom: 20px;
+        padding-bottom: 12px;
       }
 
       .evidence-item summary {
@@ -2122,6 +2171,11 @@
         min-height: 0;
         margin-bottom: 16px;
         break-inside: avoid;
+      }
+
+      .journey-detail:not([open]) > :not(summary),
+      .file-group:not([open]) > :not(summary) {
+        display: block;
       }
     }
   </style>
@@ -2230,7 +2284,7 @@
       <div class="report-mode" data-mode-panel="professional">
       <section class="chapter" id="summary" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>先用 30 秒看懂</h2></header>
-        <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">Meeting Brief 是一个把散乱会议笔记整理成跟进简报的工具，解决决定、负责人和截止日期容易遗漏的问题。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">人</span><dt>适合谁</dt></div><dd>需要快速确认决定、负责人和待解决问题的人</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">入</span><dt>输入</dt></div><dd>用户提供的会议笔记</dd></div><div class="summary-fact"><div class="summary-fact-head"><span class="summary-mark" aria-hidden="true">出</span><dt>输出</dt></div><dd>Markdown 简报</dd></div></dl></div>
+        <div class="summary-lead"><div class="one-liner"><p class="one-liner-sentence">Meeting Brief 是一个把散乱会议笔记整理成跟进简报的工具，解决决定、负责人和截止日期容易遗漏的问题。</p></div><dl class="summary-facts"><div class="summary-fact"><div class="summary-fact-head"><dt>适合谁</dt></div><dd>需要快速确认决定、负责人和待解决问题的人</dd></div><div class="summary-fact"><div class="summary-fact-head"><dt>输入</dt></div><dd>用户提供的会议笔记</dd></div><div class="summary-fact"><div class="summary-fact-head"><dt>输出</dt></div><dd>Markdown 简报</dd></div></dl></div>
       </section>
 
       <section class="chapter" id="problem" data-chapter data-chapter-mode="professional">
@@ -2245,17 +2299,17 @@
 
       <section class="chapter" id="workflow" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>一次任务怎么走完</h2></header>
-        <ol class="journey"><li class="journey-step"><div class="journey-marker" data-journey-index="1" aria-hidden="true"><span>1</span></div><div class="journey-content"><h3>读取会议笔记</h3><p>找到决定、问题、负责人和日期。</p><dl class="io-pair"><div><dt>输入</dt><dd>用户提供的会议笔记</dd></div><div><dt>输出</dt><dd>四类待整理信息</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-1">证据 3</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="2" aria-hidden="true"><span>2</span></div><div class="journey-content"><h3>套用简报结构</h3><p>让每次输出都按同一种方式组织。</p><dl class="io-pair"><div><dt>输入</dt><dd>已识别的信息</dd></div><div><dt>输出</dt><dd>决定、负责人、截止日期和开放问题</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-2">证据 4</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="3" aria-hidden="true"><span>3</span></div><div class="journey-content"><h3>规范日期</h3><p>只在日期表达不一致时做标准化。</p><dl class="io-pair"><div><dt>输入</dt><dd>需要规范的日期</dd></div><div><dt>输出</dt><dd>统一格式的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-3">证据 5</a> <a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="4" aria-hidden="true"><span>4</span></div><div class="journey-content"><h3>核对日历</h3><p>有日历权限时，再确认日期是否准确。</p><dl class="io-pair"><div><dt>输入</dt><dd>简报中的日期</dd></div><div><dt>输出</dt><dd>经过核对的日期</dd></div></dl><p class="optional-note">可选增强</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="5" aria-hidden="true"><span>5</span></div><div class="journey-content"><h3>交付 Markdown</h3><p>得到一份容易复制、发送和继续编辑的简报。</p><dl class="io-pair"><div><dt>输入</dt><dd>整理后的全部内容</dd></div><div><dt>输出</dt><dd>Markdown 简报</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-delivery">证据 7</a></div></div></li></ol>
+        <ol class="journey"><li class="journey-step"><div class="journey-marker" data-journey-index="1" aria-hidden="true"><span>1</span></div><div class="journey-content"><h3>读取会议笔记</h3><p>找到决定、问题、负责人和日期。</p><details class="journey-detail"><summary>查看输入与输出</summary><dl class="io-pair"><div><dt>输入</dt><dd>用户提供的会议笔记</dd></div><div><dt>输出</dt><dd>四类待整理信息</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-1">证据 3</a></div></details></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="2" aria-hidden="true"><span>2</span></div><div class="journey-content"><h3>套用简报结构</h3><p>让每次输出都按同一种方式组织。</p><details class="journey-detail"><summary>查看输入与输出</summary><dl class="io-pair"><div><dt>输入</dt><dd>已识别的信息</dd></div><div><dt>输出</dt><dd>决定、负责人、截止日期和开放问题</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-2">证据 4</a> <a class="evidence-ref" href="#evidence-ev-format">证据 9</a></div></details></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="3" aria-hidden="true"><span>3</span></div><div class="journey-content"><h3>规范日期</h3><p>只在日期表达不一致时做标准化。</p><p class="optional-note">可选增强</p><details class="journey-detail"><summary>查看输入与输出</summary><dl class="io-pair"><div><dt>输入</dt><dd>需要规范的日期</dd></div><div><dt>输出</dt><dd>统一格式的日期</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-workflow-3">证据 5</a> <a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></details></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="4" aria-hidden="true"><span>4</span></div><div class="journey-content"><h3>核对日历</h3><p>有日历权限时，再确认日期是否准确。</p><p class="optional-note">可选增强</p><details class="journey-detail"><summary>查看输入与输出</summary><dl class="io-pair"><div><dt>输入</dt><dd>简报中的日期</dd></div><div><dt>输出</dt><dd>经过核对的日期</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></details></div></li><li class="journey-step"><div class="journey-marker" data-journey-index="5" aria-hidden="true"><span>5</span></div><div class="journey-content"><h3>交付 Markdown</h3><p>得到一份容易复制、发送和继续编辑的简报。</p><details class="journey-detail"><summary>查看输入与输出</summary><dl class="io-pair"><div><dt>输入</dt><dd>整理后的全部内容</dd></div><div><dt>输出</dt><dd>Markdown 简报</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-delivery">证据 7</a></div></details></div></li></ol>
       </section>
 
       <section class="chapter" id="components" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它由什么构成</h2></header>
-        <div class="file-tree"><details class="file-group" open><summary><span>SKILL.md</span><span>1 个文件</span></summary><ul><li><code>SKILL.md</code><p>说明触发条件、工作顺序和不能猜测负责人的边界。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></li></ul></details><details class="file-group" open><summary><span>agents</span><span>1 个文件</span></summary><ul><li><code>agents/openai.yaml</code><p>提供界面名称、简短说明和默认调用提示。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-metadata">证据 12</a></div></li></ul></details><details class="file-group" open><summary><span>references</span><span>1 个文件</span></summary><ul><li><code>references/brief-format.md</code><p>定义输出需要包含的四类信息和默认长度。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-format">证据 9</a> <a class="evidence-ref" href="#evidence-ev-length">证据 10</a></div></li></ul></details><details class="file-group" open><summary><span>scripts</span><span>1 个文件</span></summary><ul><li><code>scripts/normalize_dates.py</code><p>提供日期和时区相关的基础处理。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></li></ul></details></div>
+        <div class="file-tree"><details class="file-group"><summary><span>SKILL.md</span><span>1 个文件</span><span class="file-group-arrow" aria-hidden="true">›</span></summary><ul><li><code>SKILL.md</code><p>说明触发条件、工作顺序和不能猜测负责人的边界。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-description">证据 1</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></li></ul></details><details class="file-group"><summary><span>agents</span><span>1 个文件</span><span class="file-group-arrow" aria-hidden="true">›</span></summary><ul><li><code>agents/openai.yaml</code><p>提供界面名称、简短说明和默认调用提示。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-metadata">证据 12</a></div></li></ul></details><details class="file-group"><summary><span>references</span><span>1 个文件</span><span class="file-group-arrow" aria-hidden="true">›</span></summary><ul><li><code>references/brief-format.md</code><p>定义输出需要包含的四类信息和默认长度。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-format">证据 9</a> <a class="evidence-ref" href="#evidence-ev-length">证据 10</a></div></li></ul></details><details class="file-group"><summary><span>scripts</span><span>1 个文件</span><span class="file-group-arrow" aria-hidden="true">›</span></summary><ul><li><code>scripts/normalize_dates.py</code><p>提供日期和时区相关的基础处理。</p><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></li></ul></details></div>
       </section>
 
       <section class="chapter" id="dependencies" data-chapter data-chapter-mode="professional">
         <header class="chapter-header"><h2>它依赖什么</h2></header>
-        <div class="filter-controls" aria-label="它依赖什么"><button type="button" class="filter-button is-active" data-filter="all">全部</button><button type="button" class="filter-button" data-filter="required">核心需要</button><button type="button" class="filter-button" data-filter="optional">可选增强</button></div><div class="dependency-list"><article class="dependency" data-dependency-group="required"><div class="dependency-head"><h3>会议笔记</h3><span>核心需要</span></div><p>这是所有决定和待办的事实来源。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>用户提供的会议内容，可能包含内部信息。</dd></div><div><dt>缺少时</dt><dd>没有笔记时不能生成可靠简报。</dd></div><div><dt>注意</dt><dd>不应把缺失信息补成事实。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-overview">证据 2</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></article><article class="dependency" data-dependency-group="optional"><div class="dependency-head"><h3>Python 3</h3><span>可选增强</span></div><p>在需要时运行日期规范脚本。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>传给脚本的日期和 MEETING_TIMEZONE 环境变量。</dd></div><div><dt>缺少时</dt><dd>直接保留原始日期，并提示用户核对。</dd></div><div><dt>注意</dt><dd>静态检查没有证明脚本在所有环境都能运行。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></article><article class="dependency" data-dependency-group="optional"><div class="dependency-head"><h3>日历访问</h3><span>可选增强</span></div><p>核对笔记中的会议日期。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>用户账号可见的日历事件。</dd></div><div><dt>缺少时</dt><dd>跳过核对，并标注日期来自原始笔记。</dd></div><div><dt>注意</dt><dd>需要用户已有权限，不应静默扩大访问范围。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></article></div>
+        <div class="filter-controls" aria-label="它依赖什么"><button type="button" class="filter-button is-active" data-filter="all">全部</button><button type="button" class="filter-button" data-filter="required">核心需要</button><button type="button" class="filter-button" data-filter="optional">可选增强</button></div><div class="dependency-list"><article class="dependency" data-dependency-group="required" data-requires-authorization="false" data-requires-installation="false"><div class="dependency-head"><h3>会议笔记</h3><div class="dependency-status"><span class="dependency-kind">核心需要</span></div></div><p>这是所有决定和待办的事实来源。</p><dl class="dependency-notes"><div><dt>可接触的数据</dt><dd>用户提供的会议内容，可能包含内部信息。</dd></div><div><dt>缺少时</dt><dd>没有笔记时不能生成可靠简报。</dd></div><div><dt>注意</dt><dd>不应把缺失信息补成事实。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-overview">证据 2</a> <a class="evidence-ref" href="#evidence-ev-boundary">证据 8</a></div></article><article class="dependency" data-dependency-group="optional" data-requires-authorization="false" data-requires-installation="true"><div class="dependency-head"><h3>Python 3</h3><div class="dependency-status"><span class="dependency-kind">可选增强</span><span class="setup-badge setup-installation">需要安装</span></div></div><p>在需要时运行日期规范脚本。</p><dl class="dependency-notes"><div><dt>使用前准备</dt><dd>只有需要日期规范化时才需要可用的 Python 3 环境。</dd></div><div><dt>可接触的数据</dt><dd>传给脚本的日期和 MEETING_TIMEZONE 环境变量。</dd></div><div><dt>缺少时</dt><dd>直接保留原始日期，并提示用户核对。</dd></div><div><dt>注意</dt><dd>静态检查没有证明脚本在所有环境都能运行。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-script">证据 11</a></div></article><article class="dependency" data-dependency-group="optional" data-requires-authorization="true" data-requires-installation="false"><div class="dependency-head"><h3>日历访问</h3><div class="dependency-status"><span class="dependency-kind">可选增强</span><span class="setup-badge setup-authorization">需要授权</span></div></div><p>核对笔记中的会议日期。</p><dl class="dependency-notes"><div><dt>使用前准备</dt><dd>需要用户授权读取当前账号可见的日历事件。</dd></div><div><dt>可接触的数据</dt><dd>用户账号可见的日历事件。</dd></div><div><dt>缺少时</dt><dd>跳过核对，并标注日期来自原始笔记。</dd></div><div><dt>注意</dt><dd>需要用户已有权限，不应静默扩大访问范围。</dd></div></dl><div class="item-meta"><a class="evidence-ref" href="#evidence-ev-calendar">证据 6</a></div></article></div>
       </section>
 
       <section class="chapter" id="strengths" data-chapter data-chapter-mode="professional">
