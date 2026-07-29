@@ -11,6 +11,7 @@
 - [Triggers](#triggers)
 - [Workflow](#workflow)
 - [Workflow preview](#workflow-preview)
+- [Scene explanation](#scene-explanation)
 - [Components](#components)
 - [Dependencies](#dependencies)
 - [Strengths, limitations, and lessons](#strengths-limitations-and-lessons)
@@ -76,6 +77,7 @@
     "scenario": "A representative request.",
     "steps": []
   },
+  "scene_explanation": null,
   "components": [],
   "dependencies": [],
   "strengths": [],
@@ -298,6 +300,74 @@ Every new report should add a stable `id`, such as `step-1`, so the preview can 
 - Use `executed` only when runtime validation is `passed` or `partial`.
 - Use `blocked` at a step that requires unavailable login, authorization, network, runtime, or another external capability.
 - Never invent an unverifiable calculation or external result.
+
+## Scene explanation
+
+`scene_explanation` is optional. Omit it or use `null` when no everyday scene explains the main workflow more clearly than the workflow preview.
+
+Allowed scene types:
+
+- `collaboration_chat`
+- `sequential_pipeline`
+- `review_editorial`
+- `evidence_board`
+- `guided_interview`
+- `monitoring_room`
+
+Do not create a condition-routing scene. Do not force a scene merely because the workflow has several steps.
+
+```json
+{
+  "type": "collaboration_chat",
+  "provenance": "inferred",
+  "title": "Four roles complete one market study",
+  "summary": "A coordinator delegates research, the specialists return evidence, and the coordinator combines the result.",
+  "fit_reason": "The Skill declares three specialist roles and one aggregation role.",
+  "actors": [
+    {
+      "id": "coordinator",
+      "plain_name": "Coordinator",
+      "technical_name": "orchestrator agent",
+      "responsibility": "Delegates work and combines the result.",
+      "evidence_ids": ["ev-role"]
+    }
+  ],
+  "events": [
+    {
+      "index": 1,
+      "actor_id": "coordinator",
+      "plain_action": "Splits the research into three parts.",
+      "technical_action": "task delegation",
+      "input": "The user's research question.",
+      "output": "Three bounded research tasks.",
+      "state": "planned",
+      "evidence_ids": ["ev-flow"]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "Market research report",
+      "role": "final_output",
+      "evidence_ids": ["ev-output"]
+    }
+  ]
+}
+```
+
+Rules:
+
+- `provenance` is `inferred`, `partial`, or `executed`.
+- `state` is `planned`, `completed`, `blocked`, or `needs_authorization`.
+- `actors`, `events`, and `artifacts` are arrays.
+- Actor IDs are unique and contain only letters, digits, underscore, or hyphen.
+- Event indexes start at one and remain continuous.
+- Each event references an existing actor, except scene types that intentionally use an empty `actor_id`.
+- Every actor, event, and artifact cites at least one evidence ID.
+- Use an everyday `plain_name` or `plain_action` in the visible scene.
+- Keep exact `technical_name` or `technical_action` for the on-demand tooltip. It may be empty when no technical translation helps.
+- Use `executed` only when runtime validation is `passed` or `partial`.
+- Use `partial` only when runtime validation is `partial`.
+- Never imply a generated scene is a real transcript, dashboard, interview, or execution log.
 
 ## Components
 

@@ -52,6 +52,26 @@ COMPATIBILITY_STATUSES = {"direct", "adaptation_needed", "unknown"}
 WORKFLOW_PREVIEW_MODES = {"static", "partial", "executed", "explanation_only"}
 WORKFLOW_EXAMPLE_SOURCES = {"bundled", "declared", "generated", "none"}
 WORKFLOW_EXAMPLE_STATUSES = {"simulated", "blocked", "executed", "explained"}
+SCENE_TYPES = {
+    "collaboration_chat",
+    "sequential_pipeline",
+    "review_editorial",
+    "evidence_board",
+    "guided_interview",
+    "monitoring_room",
+}
+SCENE_PROVENANCE = {"inferred", "partial", "executed"}
+SCENE_EVENT_STATES = {
+    "planned",
+    "completed",
+    "blocked",
+    "needs_authorization",
+}
+SCENE_ACTOR_REQUIRED = {
+    "collaboration_chat",
+    "review_editorial",
+    "guided_interview",
+}
 FIRST_USE_STEP_KINDS = {
     "environment",
     "install",
@@ -530,6 +550,142 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         errors.append(
             "executed workflow previews require passed or partial runtime validation"
         )
+
+    scene_value = data.get("scene_explanation")
+    scene: dict[str, Any] = {}
+    scene_actors: list[dict[str, Any]] = []
+    scene_events: list[dict[str, Any]] = []
+    scene_artifacts: list[dict[str, Any]] = []
+    scene_evidence_ids: set[str] = set()
+    if scene_value is not None:
+        if not isinstance(scene_value, dict):
+            errors.append("scene_explanation must be an object or null")
+        else:
+            scene = scene_value
+            add_missing(
+                errors,
+                scene,
+                ("type", "provenance", "title", "summary", "fit_reason"),
+                "scene_explanation",
+            )
+            scene_type = text(scene.get("type")).lower()
+            if scene_type not in SCENE_TYPES:
+                errors.append(
+                    "scene_explanation.type must be one of "
+                    f"{sorted(SCENE_TYPES)}"
+                )
+            provenance = text(scene.get("provenance")).lower()
+            if provenance not in SCENE_PROVENANCE:
+                errors.append(
+                    "scene_explanation.provenance must be one of "
+                    f"{sorted(SCENE_PROVENANCE)}"
+                )
+            runtime_status = text(runtime_validation.get("status")).lower()
+            if provenance == "executed" and runtime_status not in {"passed", "partial"}:
+                errors.append(
+                    "executed scene explanations require passed or partial runtime validation"
+                )
+            if provenance == "partial" and runtime_status != "partial":
+                errors.append(
+                    "partial scene explanations require partial runtime validation"
+                )
+
+            if not isinstance(scene.get("actors"), list):
+                errors.append("scene_explanation.actors must be an array")
+            scene_actors = objects(scene.get("actors"))
+            if scene_type in SCENE_ACTOR_REQUIRED and not scene_actors:
+                errors.append(
+                    f"scene_explanation.actors cannot be empty for {scene_type}"
+                )
+            actor_ids: set[str] = set()
+            for index, actor in enumerate(scene_actors):
+                path = f"scene_explanation.actors[{index}]"
+                add_missing(
+                    errors,
+                    actor,
+                    ("id", "plain_name", "responsibility"),
+                    path,
+                )
+                actor_id = text(actor.get("id"))
+                if actor_id and not EVIDENCE_ID_RE.fullmatch(actor_id):
+                    errors.append(f"{path}.id contains unsupported characters")
+                elif actor_id in actor_ids:
+                    errors.append(f"{path}.id duplicates {actor_id}")
+                actor_ids.add(actor_id)
+                if not isinstance(actor.get("technical_name"), str):
+                    errors.append(f"{path}.technical_name must be a string")
+                actor_evidence = strings(actor.get("evidence_ids"))
+                if not isinstance(actor.get("evidence_ids"), list):
+                    errors.append(f"{path}.evidence_ids must be an array")
+                elif not actor_evidence:
+                    errors.append(f"{path}.evidence_ids must cite at least one source")
+                scene_evidence_ids.update(actor_evidence)
+
+            if not isinstance(scene.get("events"), list):
+                errors.append("scene_explanation.events must be an array")
+            scene_events = objects(scene.get("events"))
+            if not 1 <= len(scene_events) <= 12:
+                errors.append("scene_explanation.events must contain one to twelve events")
+            event_indexes: list[int] = []
+            for index, event in enumerate(scene_events):
+                path = f"scene_explanation.events[{index}]"
+                add_missing(
+                    errors,
+                    event,
+                    ("plain_action", "input", "output", "state"),
+                    path,
+                )
+                event_index = event.get("index")
+                if (
+                    not isinstance(event_index, int)
+                    or isinstance(event_index, bool)
+                    or event_index < 1
+                ):
+                    errors.append(f"{path}.index must be a positive integer")
+                else:
+                    event_indexes.append(event_index)
+                actor_id = text(event.get("actor_id"))
+                if actor_id and actor_id not in actor_ids:
+                    errors.append(f"{path}.actor_id references unknown actor {actor_id}")
+                if scene_type in SCENE_ACTOR_REQUIRED and not actor_id:
+                    errors.append(f"{path}.actor_id is required for {scene_type}")
+                if not isinstance(event.get("technical_action"), str):
+                    errors.append(f"{path}.technical_action must be a string")
+                state = text(event.get("state")).lower()
+                if state not in SCENE_EVENT_STATES:
+                    errors.append(
+                        f"{path}.state must be one of {sorted(SCENE_EVENT_STATES)}"
+                    )
+                event_evidence = strings(event.get("evidence_ids"))
+                if not isinstance(event.get("evidence_ids"), list):
+                    errors.append(f"{path}.evidence_ids must be an array")
+                elif not event_evidence:
+                    errors.append(f"{path}.evidence_ids must cite at least one source")
+                scene_evidence_ids.update(event_evidence)
+            if event_indexes and event_indexes != list(
+                range(1, len(scene_events) + 1)
+            ):
+                errors.append(
+                    "scene_explanation.events indexes must be continuous from one"
+                )
+
+            if not isinstance(scene.get("artifacts"), list):
+                errors.append("scene_explanation.artifacts must be an array")
+            scene_artifacts = objects(scene.get("artifacts"))
+            for index, artifact in enumerate(scene_artifacts):
+                path = f"scene_explanation.artifacts[{index}]"
+                add_missing(errors, artifact, ("name", "role"), path)
+                artifact_evidence = strings(artifact.get("evidence_ids"))
+                if not isinstance(artifact.get("evidence_ids"), list):
+                    errors.append(f"{path}.evidence_ids must be an array")
+                elif not artifact_evidence:
+                    errors.append(f"{path}.evidence_ids must cite at least one source")
+                scene_evidence_ids.update(artifact_evidence)
+            if len(scene_evidence_ids) < 2:
+                errors.append(
+                    "scene_explanation needs at least two distinct evidence references"
+                )
+
     components = collections["components"]
     if not components:
         errors.append("components needs at least one meaningful file or group")
@@ -873,6 +1029,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         if text(node.get("node_type")).lower() == "file" and not ids:
             warnings.append(f"structure.nodes[{index}] has no evidence_ids")
         referenced.update(ids)
+    referenced.update(scene_evidence_ids)
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         errors.append(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")
@@ -892,6 +1049,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
 
     counts = {name: len(collections[name]) for name in collection_names}
     counts["next_actions"] = len(next_actions)
+    counts["scene_explanation"] = 1 if scene else 0
     return {
         "ok": not errors,
         "errors": errors,

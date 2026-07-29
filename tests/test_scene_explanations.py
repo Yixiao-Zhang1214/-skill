@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Regression tests for scene explanations and technical-term tooltips."""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import ModuleType
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL_ROOT = ROOT / "outputs" / "explain-skill"
+FIXTURE = ROOT / "work" / "fixtures" / "explain-skill-report.json"
+TEMPLATE = SKILL_ROOT / "assets" / "report-template.html"
+SCENE_TYPES = (
+    "collaboration_chat",
+    "sequential_pipeline",
+    "review_editorial",
+    "evidence_board",
+    "guided_interview",
+    "monitoring_room",
+)
+
+
+def load_module(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot import {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+BUILD_REPORT = load_module(
+    "scene_build_report",
+    SKILL_ROOT / "scripts" / "build_report.py",
+)
+VALIDATE_DATA = load_module(
+    "scene_validate_report_data",
+    SKILL_ROOT / "scripts" / "validate_report_data.py",
+)
+VALIDATE_HTML = load_module(
+    "scene_validate_report",
+    SKILL_ROOT / "scripts" / "validate_report.py",
+)
+
+
+class SceneExplanationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.base = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        cls.template = TEMPLATE.read_text(encoding="utf-8")
+
+    def make_scene(self, scene_type: str) -> dict[str, object]:
+        return {
+            "type": scene_type,
+            "provenance": "inferred",
+            "title": f"{scene_type} example",
+            "summary": "A plain scene that explains the main working relationship.",
+            "fit_reason": "Two separate Skill passages support this working pattern.",
+            "actors": [
+                {
+                    "id": "guide",
+                    "plain_name": "协调员",
+                    "technical_name": "orchestrator agent",
+                    "responsibility": "组织工作并交付结果。",
+                    "evidence_ids": ["ev-resolve"],
+                }
+            ],
+            "events": [
+                {
+                    "index": 1,
+                    "actor_id": "guide",
+                    "plain_action": "确认任务范围",
+                    "technical_action": "scope resolution",
+                    "input": "用户的请求",
+                    "output": "明确的任务边界",
+                    "state": "planned",
+                    "evidence_ids": ["ev-resolve"],
+                },
+                {
+                    "index": 2,
+                    "actor_id": "guide",
+                    "plain_action": "检查输入是否安全",
+                    "technical_action": "constrained extraction",
+                    "input": "上传内容",
+                    "output": "可安全读取的文件",
+                    "state": "completed",
+                    "evidence_ids": ["ev-safe-zip"],
+                },
+            ],
+            "artifacts": [
+                {
+                    "name": "分析结果",
+                    "role": "final_output",
+                    "evidence_ids": ["ev-safe-zip"],
+                }
+            ],
+        }
+
+    def report_with_scene(self, scene_type: str) -> dict[str, object]:
+        report = copy.deepcopy(self.base)
+        report["scene_explanation"] = self.make_scene(scene_type)
+        return report
+
+    def test_all_six_scene_types_validate_and_render(self) -> None:
+        for scene_type in SCENE_TYPES:
+            with self.subTest(scene_type=scene_type):
+                report = self.report_with_scene(scene_type)
+                data_result = VALIDATE_DATA.validate(report, None)
+                self.assertTrue(data_result["ok"], data_result["errors"])
+
+                rendered = BUILD_REPORT.render(
+                    BUILD_REPORT.validate_report(report),
+                    self.template,
+                )
+                self.assertIn(f'data-scene-type="{scene_type}"', rendered)
+                self.assertIn("data-technical-term", rendered)
+                self.assertIn('role="tooltip"', rendered)
+                self.assertIn("workflow-full", rendered)
+
+                with tempfile.TemporaryDirectory() as raw:
+                    html_path = Path(raw) / "report.html"
+                    html_path.write_text(rendered, encoding="utf-8")
+                    html_result = VALIDATE_HTML.validate(html_path, 3_000_000)
+                self.assertTrue(html_result["ok"], html_result["errors"])
+
+    def test_old_report_without_scene_remains_valid(self) -> None:
+        report = copy.deepcopy(self.base)
+        report.pop("scene_explanation", None)
+        result = VALIDATE_DATA.validate(report, None)
+        self.assertTrue(result["ok"], result["errors"])
+        rendered = BUILD_REPORT.render(
+            BUILD_REPORT.validate_report(report),
+            self.template,
+        )
+        self.assertNotIn("data-scene-explanation", rendered)
+        self.assertNotIn('class="workflow-full"', rendered)
+
+    def test_condition_routing_scene_is_rejected(self) -> None:
+        report = self.report_with_scene("condition_routing")
+        result = VALIDATE_DATA.validate(report, None)
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any("scene_explanation.type" in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_unknown_actor_and_non_continuous_events_are_rejected(self) -> None:
+        report = self.report_with_scene("collaboration_chat")
+        scene = report["scene_explanation"]
+        assert isinstance(scene, dict)
+        events = scene["events"]
+        assert isinstance(events, list)
+        events[0]["actor_id"] = "missing"
+        events[1]["index"] = 4
+
+        result = VALIDATE_DATA.validate(report, None)
+
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any("unknown actor" in error for error in result["errors"]),
+            result["errors"],
+        )
+        self.assertTrue(
+            any("continuous from one" in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_executed_scene_requires_runtime_validation(self) -> None:
+        report = self.report_with_scene("sequential_pipeline")
+        scene = report["scene_explanation"]
+        assert isinstance(scene, dict)
+        scene["provenance"] = "executed"
+
+        result = VALIDATE_DATA.validate(report, None)
+
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any("executed scene explanations require" in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_scene_text_is_html_escaped(self) -> None:
+        report = self.report_with_scene("sequential_pipeline")
+        scene = report["scene_explanation"]
+        assert isinstance(scene, dict)
+        events = scene["events"]
+        assert isinstance(events, list)
+        events[0]["plain_action"] = "<script>alert(1)</script>"
+
+        rendered = BUILD_REPORT.render(
+            BUILD_REPORT.validate_report(report),
+            self.template,
+        )
+
+        self.assertNotIn("<script>alert(1)</script>", rendered)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", rendered)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -36,7 +36,7 @@ Each chapter gets one dominant visual:
 - first use: a current-environment compatibility conclusion, a compact setup board, one first request, and author installation details on demand
 - triggers: a semantic comparison table with one example per row
 - problem: equal-height before and after contrast
-- workflow: numbered rows with the explanation on the left, one concrete example on the right, and per-step evidence collapsed
+- workflow: one evidence-backed everyday scene when a standard scene fits naturally; otherwise numbered rows with the explanation on the left and one concrete example on the right
 - composition: file groups collapsed by default
 - dependencies: required, optional, authorization, and installation states
 - design review: one three-category workbench for strengths, risks, and reusable patterns
@@ -44,6 +44,34 @@ Each chapter gets one dominant visual:
 - conclusion: best fit, poor fit, next action
 
 Do not repeat the same layout family for consecutive chapters.
+
+## Scene explanations
+
+Use at most one scene per report. A scene is a translation of the main working relationship, not an illustration added for decoration.
+
+Allowed scenes:
+
+- collaboration: a group chat
+- sequential processing: a production line
+- review cycles: an editorial desk
+- retrieval with citations: an evidence wall
+- progressive input collection: an interview
+- monitoring with triggers: a control room
+
+Do not render a condition-routing scene. If no allowed scene fits naturally, keep the existing workflow preview.
+
+Every scene:
+
+- starts with a provenance label
+- uses real roles, actions, artifacts, sources, and boundaries from the evidence
+- shows one main relationship instead of every workflow detail
+- keeps the full workflow in a native disclosure below the scene
+- uses plain role and action names in the visible reading path
+- exposes exact technical names through an accessible tooltip
+- uses one muted accent color at most
+- remains readable without JavaScript
+
+Never shrink text, invent participants, or turn ordinary files and functions into people.
 
 ## Interaction rules
 
@@ -59,6 +87,8 @@ Do not repeat the same layout family for consecutive chapters.
 - Map legacy `u-*` hashes to the corresponding current chapter.
 - Use low-shadow, one-pixel hover lift only on bounded content surfaces.
 - Never add a new outer border or inset accent line on hover.
+- A technical-term tooltip must open on hover, keyboard focus, and touch.
+- `Esc` and clicking outside close an open technical-term tooltip.
 - Motion must communicate focus or state change.
 - Respect `prefers-reduced-motion`.
 
@@ -85,6 +115,7 @@ Do not repeat the same layout family for consecutive chapters.
 - One neutral black-gray accent across the page.
 - No external runtime resources.
 - No hidden essential content.
+- A scene is absent rather than forced when the evidence does not support one.
 - No duplicate IDs or broken anchors.
 - One chapter list matches one visible report.
 - No em dash or en dash in visible copy.

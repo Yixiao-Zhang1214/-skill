@@ -71,6 +71,11 @@ The JSON is the single source for one complete report:
 - Build `workflow_preview` from bundled examples first, declared examples second, and a clearly labeled generated example third.
 - Keep preview steps aligned with the real workflow. Stop at unavailable tools, authorization, network, or runtime dependencies.
 - Use `executed` preview status only when runtime validation proves that execution happened.
+- Add optional `scene_explanation` only when one allowed everyday scene makes the main working relationship easier to understand than the workflow preview.
+- Choose at most one of: collaboration chat, sequential production line, editorial review, evidence wall, guided interview, or monitoring control room.
+- Do not create a condition-routing scene. Do not force any scene when evidence is weak, modes are tied, or the scene covers only a minor step.
+- Give every scene actor, event, and artifact evidence. Label the scene as inferred, partially validated, or executed.
+- Use everyday role and action names in the visible scene. Preserve helpful technical names in the on-demand term fields.
 
 Explain, in this order:
 
@@ -144,6 +149,7 @@ Fix every error. Also open the HTML in a browser when possible and inspect:
 - the fixed light color scheme
 - the first-use steps and the full chapter sequence
 - environment compatibility, trigger, workflow preview, design review, and structure interactions
+- any scene explanation, its provenance label, term tooltips, and the no-scene fallback
 - keyboard focus and disclosure controls
 - readable copy with JavaScript disabled
 - no external resource requests

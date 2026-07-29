@@ -35,6 +35,14 @@ REQUIRED_TOP_LEVEL = {
     "evidence",
 }
 CONFIDENCE_VALUES = {"high", "medium", "low", "unknown"}
+SCENE_TYPES = {
+    "collaboration_chat",
+    "sequential_pipeline",
+    "review_editorial",
+    "evidence_board",
+    "guided_interview",
+    "monitoring_room",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -125,6 +133,12 @@ def validate_report(data: Any) -> dict[str, Any]:
     repository_url = normalized_text(data["meta"].get("repository_url")).strip()
     if repository_url and not safe_github_url(repository_url):
         fail("meta.repository_url must be an https://github.com/ URL")
+    scene = data.get("scene_explanation")
+    if scene is not None:
+        if not isinstance(scene, dict):
+            fail("scene_explanation must be an object or null")
+        if normalized_text(scene.get("type")).lower() not in SCENE_TYPES:
+            fail(f"scene_explanation.type must be one of {sorted(SCENE_TYPES)}")
 
     evidence = object_list(data["evidence"])
     evidence_ids = {normalized_text(item.get("id")) for item in evidence}
@@ -170,6 +184,10 @@ def validate_report(data: Any) -> dict[str, Any]:
         referenced.update(text_list(item.get("evidence_ids")))
     for item in object_list(data["workflow_preview"].get("steps")):
         referenced.update(text_list(item.get("evidence_ids")))
+    if isinstance(scene, dict):
+        for field in ("actors", "events", "artifacts"):
+            for item in object_list(scene.get(field)):
+                referenced.update(text_list(item.get("evidence_ids")))
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         fail(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")
@@ -220,6 +238,21 @@ def labels(language: str) -> dict[str, str]:
             "example_action": "它会",
             "example_result": "得到",
             "preview_blocked": "这里需要外部能力",
+            "scene_provenance_inferred": "根据 Skill 规则还原",
+            "scene_provenance_partial": "部分运行验证",
+            "scene_provenance_executed": "真实运行记录",
+            "scene_fit": "为什么用这个场景",
+            "scene_full_workflow": "查看逐步说明",
+            "scene_actor_fallback": "Skill",
+            "scene_artifacts": "产生的内容",
+            "scene_state_planned": "按规则会执行",
+            "scene_state_completed": "已完成",
+            "scene_state_blocked": "在这里停止",
+            "scene_state_needs_authorization": "需要用户授权",
+            "scene_from": "来自",
+            "scene_to": "交给下一步",
+            "scene_collected": "已经收集",
+            "scene_activity": "动作记录",
             "components": "它由什么构成",
             "dependencies": "它依赖什么",
             "design_review": "Skill 设计体检",
@@ -351,6 +384,21 @@ def labels(language: str) -> dict[str, str]:
         "example_action": "It does",
         "example_result": "Result",
         "preview_blocked": "External capability required here",
+        "scene_provenance_inferred": "Reconstructed from Skill rules",
+        "scene_provenance_partial": "Partially runtime-verified",
+        "scene_provenance_executed": "Runtime record",
+        "scene_fit": "Why this scene fits",
+        "scene_full_workflow": "Show the step-by-step explanation",
+        "scene_actor_fallback": "Skill",
+        "scene_artifacts": "Produced artifacts",
+        "scene_state_planned": "Planned by the rules",
+        "scene_state_completed": "Completed",
+        "scene_state_blocked": "Stops here",
+        "scene_state_needs_authorization": "User authorization required",
+        "scene_from": "From",
+        "scene_to": "Passed onward",
+        "scene_collected": "Collected",
+        "scene_activity": "Activity",
         "components": "What it is made of",
         "dependencies": "What it depends on",
         "design_review": "Skill design check",
@@ -755,9 +803,326 @@ def render_triggers(
     )
 
 
+def render_plain_term(plain: Any, technical: Any, term_id: str) -> str:
+    plain_text = normalized_text(plain).strip()
+    technical_text = normalized_text(technical).strip()
+    if not technical_text or technical_text.casefold() == plain_text.casefold():
+        return esc(plain_text)
+    safe_term_id = safe_id(term_id, "technical-term")
+    return (
+        '<span class="technical-term-wrap">'
+        f'<button class="technical-term" type="button" aria-expanded="false" '
+        f'aria-describedby="{safe_term_id}" data-technical-term>{esc(plain_text)}</button>'
+        f'<span class="technical-tooltip" id="{safe_term_id}" role="tooltip">'
+        f"{esc(technical_text)}</span></span>"
+    )
+
+
+def scene_state_label(state: Any, copy: dict[str, str]) -> str:
+    normalized = normalized_text(state or "planned").lower()
+    return copy.get(f"scene_state_{normalized}", copy["scene_state_planned"])
+
+
+def scene_actor_map(scene: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {
+        normalized_text(item.get("id")): item
+        for item in object_list(scene.get("actors"))
+        if normalized_text(item.get("id")).strip()
+    }
+
+
+def scene_actor_name(
+    actor: dict[str, Any] | None,
+    copy: dict[str, str],
+    term_id: str,
+) -> str:
+    if actor is None:
+        return esc(copy["scene_actor_fallback"])
+    return render_plain_term(
+        actor.get("plain_name"),
+        actor.get("technical_name"),
+        term_id,
+    )
+
+
+def render_collaboration_chat(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    actors = object_list(scene.get("actors"))
+    actors_by_id = scene_actor_map(scene)
+    lead_id = normalized_text(actors[0].get("id")) if actors else ""
+    messages = []
+    for index, event in enumerate(object_list(scene.get("events")), start=1):
+        actor_id = normalized_text(event.get("actor_id"))
+        actor = actors_by_id.get(actor_id)
+        plain_name = normalized_text(
+            actor.get("plain_name") if actor else copy["scene_actor_fallback"]
+        )
+        initial = plain_name[:1] or "S"
+        message_class = " scene-chat-message--lead" if actor_id == lead_id else ""
+        state = normalized_text(event.get("state") or "planned").lower()
+        messages.append(
+            f'<li class="scene-chat-message{message_class}" data-scene-state="{esc(state)}">'
+            f'<span class="scene-avatar" aria-hidden="true">{esc(initial)}</span>'
+            '<div class="scene-chat-bubble">'
+            '<div class="scene-chat-speaker">'
+            f'{scene_actor_name(actor, copy, f"chat-actor-{index}")}'
+            f'<span>{esc(scene_state_label(state, copy))}</span>'
+            "</div>"
+            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"chat-action-{index}")}</p>'
+            '<dl class="scene-io-compact">'
+            f'<div><dt>{esc(copy["scene_from"])}</dt><dd>{esc(event.get("input"))}</dd></div>'
+            f'<div><dt>{esc(copy["scene_to"])}</dt><dd>{esc(event.get("output"))}</dd></div>'
+            "</dl>"
+            f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</div></li>"
+        )
+    return '<ol class="scene-chat">' + "".join(messages) + "</ol>"
+
+
+def render_sequential_pipeline(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    stations = []
+    for index, event in enumerate(object_list(scene.get("events")), start=1):
+        state = normalized_text(event.get("state") or "planned").lower()
+        stations.append(
+            f'<li class="scene-station" data-scene-state="{esc(state)}">'
+            f'<span class="scene-station-number">{index}</span>'
+            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"pipeline-action-{index}")}</h4>'
+            f'<p>{esc(event.get("output"))}</p>'
+            '<dl class="scene-station-material">'
+            f'<div><dt>{esc(copy["input"])}</dt><dd>{esc(event.get("input"))}</dd></div>'
+            f'<div><dt>{esc(copy["output"])}</dt><dd>{esc(event.get("output"))}</dd></div>'
+            "</dl>"
+            f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</li>"
+        )
+    artifacts = [
+        (
+            '<li>'
+            f'<strong>{esc(item.get("name"))}</strong>'
+            f'<span>{esc(item.get("role"))}</span>'
+            f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</li>"
+        )
+        for item in object_list(scene.get("artifacts"))
+    ]
+    artifacts_html = (
+        '<div class="scene-artifact-strip">'
+        f'<span>{esc(copy["scene_artifacts"])}</span><ul>{"".join(artifacts)}</ul></div>'
+        if artifacts
+        else ""
+    )
+    return '<ol class="scene-pipeline">' + "".join(stations) + "</ol>" + artifacts_html
+
+
+def render_review_editorial(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    actors = object_list(scene.get("actors"))
+    actor_cards = []
+    for index, actor in enumerate(actors[:3], start=1):
+        actor_cards.append(
+            '<article class="scene-review-actor">'
+            f'<strong>{scene_actor_name(actor, copy, f"review-actor-{index}")}</strong>'
+            f'<p>{esc(actor.get("responsibility"))}</p>'
+            f'<div class="item-meta">{evidence_links(actor.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</article>"
+        )
+    artifacts = object_list(scene.get("artifacts"))
+    document_title = (
+        normalized_text(artifacts[0].get("name"))
+        if artifacts
+        else normalized_text(scene.get("title"))
+    )
+    comments = []
+    for index, event in enumerate(object_list(scene.get("events")), start=1):
+        comments.append(
+            '<li>'
+            f'<span>{index}</span><div><strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"review-action-{index}")}</strong>'
+            f'<p>{esc(event.get("output"))}</p>'
+            f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</div></li>"
+        )
+    return (
+        '<div class="scene-editorial">'
+        f'<div class="scene-review-people">{"".join(actor_cards)}</div>'
+        '<article class="scene-document">'
+        f'<span>{esc(document_title)}</span>'
+        '<div class="scene-document-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
+        f'<ol class="scene-review-comments">{"".join(comments)}</ol>'
+        "</article></div>"
+    )
+
+
+def render_evidence_board(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    notes = []
+    for index, event in enumerate(object_list(scene.get("events")), start=1):
+        notes.append(
+            '<article class="scene-evidence-note">'
+            f'<span>{index}</span>'
+            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"evidence-action-{index}")}</h4>'
+            f'<p>{esc(event.get("output"))}</p>'
+            f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</article>"
+        )
+    artifacts = object_list(scene.get("artifacts"))
+    conclusions = []
+    for artifact in artifacts:
+        conclusions.append(
+            '<li>'
+            f'<strong>{esc(artifact.get("name"))}</strong>'
+            f'<span>{esc(artifact.get("role"))}</span>'
+            f'<div class="item-meta">{evidence_links(artifact.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</li>"
+        )
+    if not conclusions:
+        conclusions.append(
+            f'<li><strong>{esc(scene.get("summary"))}</strong></li>'
+        )
+    return (
+        '<div class="scene-evidence-board">'
+        f'<div class="scene-evidence-notes">{"".join(notes)}</div>'
+        '<div class="scene-evidence-conclusion">'
+        f'<span>{esc(copy["scene_artifacts"])}</span>'
+        f'<ul>{"".join(conclusions)}</ul></div></div>'
+    )
+
+
+def render_guided_interview(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    actors_by_id = scene_actor_map(scene)
+    exchanges = []
+    collected = []
+    for index, event in enumerate(object_list(scene.get("events")), start=1):
+        actor = actors_by_id.get(normalized_text(event.get("actor_id")))
+        state = normalized_text(event.get("state") or "planned").lower()
+        exchanges.append(
+            '<li class="scene-interview-exchange">'
+            f'<div class="scene-interview-question"><span>{scene_actor_name(actor, copy, f"interview-actor-{index}")}</span>'
+            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"interview-action-{index}")}</p></div>'
+            f'<div class="scene-interview-answer"><span>{esc(copy["output"])}</span><p>{esc(event.get("output"))}</p></div>'
+            "</li>"
+        )
+        collected.append(
+            f'<li data-scene-state="{esc(state)}"><span>{index}</span><div>'
+            f'<strong>{esc(event.get("input"))}</strong><p>{esc(event.get("output"))}</p>'
+            f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</div></li>"
+        )
+    return (
+        '<div class="scene-interview">'
+        f'<ol class="scene-interview-chat">{"".join(exchanges)}</ol>'
+        '<aside class="scene-collected">'
+        f'<span>{esc(copy["scene_collected"])}</span>'
+        f'<ol>{"".join(collected)}</ol></aside></div>'
+    )
+
+
+def render_monitoring_room(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    artifacts = object_list(scene.get("artifacts"))
+    if artifacts:
+        monitors = [
+            (
+                '<article class="scene-monitor">'
+                f'<span>{esc(item.get("role"))}</span><strong>{esc(item.get("name"))}</strong>'
+                f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+                "</article>"
+            )
+            for item in artifacts[:4]
+        ]
+    else:
+        monitors = [
+            (
+                '<article class="scene-monitor">'
+                f'<span>{esc(copy["input"])}</span><strong>{esc(event.get("input"))}</strong>'
+                "</article>"
+            )
+            for event in object_list(scene.get("events"))[:4]
+        ]
+    activity = []
+    for index, event in enumerate(object_list(scene.get("events")), start=1):
+        state = normalized_text(event.get("state") or "planned").lower()
+        activity.append(
+            f'<li data-scene-state="{esc(state)}"><i aria-hidden="true"></i><div>'
+            f'<span>{esc(scene_state_label(state, copy))}</span>'
+            f'<strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"monitor-action-{index}")}</strong>'
+            f'<p>{esc(event.get("output"))}</p>'
+            f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</div></li>"
+        )
+    return (
+        '<div class="scene-control-room">'
+        f'<div class="scene-monitor-grid">{"".join(monitors)}</div>'
+        '<aside class="scene-activity">'
+        f'<span>{esc(copy["scene_activity"])}</span>'
+        f'<ol>{"".join(activity)}</ol></aside></div>'
+    )
+
+
+def render_scene_explanation(
+    scene: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    scene_type = normalized_text(scene.get("type")).lower()
+    renderers = {
+        "collaboration_chat": render_collaboration_chat,
+        "sequential_pipeline": render_sequential_pipeline,
+        "review_editorial": render_review_editorial,
+        "evidence_board": render_evidence_board,
+        "guided_interview": render_guided_interview,
+        "monitoring_room": render_monitoring_room,
+    }
+    renderer = renderers.get(scene_type)
+    if renderer is None:
+        return ""
+    provenance = normalized_text(scene.get("provenance") or "inferred").lower()
+    provenance_label = copy.get(
+        f"scene_provenance_{provenance}",
+        copy["scene_provenance_inferred"],
+    )
+    return (
+        f'<section class="scene-explanation scene-{esc(scene_type)}" '
+        f'data-scene-explanation data-scene-type="{esc(scene_type)}">'
+        '<header class="scene-explanation-head">'
+        '<div>'
+        f'<span class="scene-provenance" data-scene-provenance="{esc(provenance)}">{esc(provenance_label)}</span>'
+        f'<h3>{esc(scene.get("title"))}</h3>'
+        f'<p>{esc(scene.get("summary"))}</p>'
+        "</div>"
+        '<details class="scene-fit">'
+        f'<summary>{esc(copy["scene_fit"])}</summary>'
+        f'<p>{esc(scene.get("fit_reason"))}</p>'
+        "</details></header>"
+        '<div class="scene-stage">'
+        f"{renderer(scene, copy, evidence_index)}"
+        "</div></section>"
+    )
+
+
 def render_workflow(
     items: list[dict[str, Any]],
     preview: dict[str, Any],
+    scene: dict[str, Any] | None,
     copy: dict[str, str],
     evidence_index: dict[str, int],
 ) -> str:
@@ -845,7 +1210,19 @@ def render_workflow(
         )
     if not chunks:
         return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
-    return preview_header + '<ol class="journey">' + "".join(chunks) + "</ol>"
+    workflow_html = preview_header + '<ol class="journey">' + "".join(chunks) + "</ol>"
+    if not isinstance(scene, dict):
+        return workflow_html
+    scene_html = render_scene_explanation(scene, copy, evidence_index)
+    if not scene_html:
+        return workflow_html
+    return (
+        scene_html
+        + '<details class="workflow-full">'
+        + f'<summary>{esc(copy["scene_full_workflow"])}</summary>'
+        + f'<div class="workflow-full-content">{workflow_html}</div>'
+        + "</details>"
+    )
 
 
 def render_components(
@@ -1404,6 +1781,7 @@ def render(data: dict[str, Any], template: str) -> str:
         "__WORKFLOW_HTML__": render_workflow(
             object_list(data["workflow"]),
             data["workflow_preview"],
+            data.get("scene_explanation"),
             copy,
             evidence_index,
         ),

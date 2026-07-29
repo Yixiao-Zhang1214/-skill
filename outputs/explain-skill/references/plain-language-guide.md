@@ -39,6 +39,26 @@ Do not use the opening to repeat the input, process, and output already shown di
 | platform-specific tool | a feature that belongs to one application and may need replacing elsewhere |
 | dry run | a safe practice run that avoids real delivery or irreversible changes |
 
+## Technical names on demand
+
+When a technical name helps verification but slows the main reading path:
+
+1. Put the everyday role or action in the sentence.
+2. Put the exact technical name in the term tooltip.
+3. Keep both meanings equivalent.
+
+Examples:
+
+| Visible term | Technical name on demand |
+| --- | --- |
+| coordinator | orchestrator agent |
+| assigns the work | task delegation |
+| checks public sources | web retrieval |
+| combines the result | result aggregation |
+| quality check | evaluation pass |
+
+Do not add a tooltip to common words such as `file`, `input`, `output`, or `step`. Do not replace an exact filename, command, API, or tool name when the exact name is necessary to act or verify.
+
 ## Avoid
 
 - unexplained acronyms

@@ -94,6 +94,13 @@ class ReportParser(HTMLParser):
         self.required_setup_badges = 0
         self.review_tabs = 0
         self.review_details = 0
+        self.scene_roots = 0
+        self.scene_types: list[str] = []
+        self.scene_provenance = 0
+        self.workflow_full = 0
+        self.technical_terms = 0
+        self.technical_term_descriptions: list[str] = []
+        self.technical_tooltips = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -154,6 +161,20 @@ class ReportParser(HTMLParser):
             self.review_tabs += 1
         if attributes.get("data-review-detail"):
             self.review_details += 1
+        if "data-scene-explanation" in attributes:
+            self.scene_roots += 1
+            self.scene_types.append(attributes.get("data-scene-type", ""))
+        if "scene-provenance" in classes:
+            self.scene_provenance += 1
+        if "workflow-full" in classes:
+            self.workflow_full += 1
+        if "data-technical-term" in attributes:
+            self.technical_terms += 1
+            self.technical_term_descriptions.append(
+                attributes.get("aria-describedby", "")
+            )
+        if attributes.get("role") == "tooltip" and "technical-tooltip" in classes:
+            self.technical_tooltips += 1
         if attributes.get("data-requires-authorization") == "true":
             self.required_setup_badges += 1
         if attributes.get("data-requires-installation") == "true":
@@ -301,6 +322,36 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("design review needs exactly three category tabs")
     if parser.review_details < 3:
         errors.append("design review needs at least one item per category")
+    if parser.scene_roots > 1:
+        errors.append("workflow may contain at most one scene explanation")
+    if parser.scene_roots == 1:
+        allowed_scene_types = {
+            "collaboration_chat",
+            "sequential_pipeline",
+            "review_editorial",
+            "evidence_board",
+            "guided_interview",
+            "monitoring_room",
+        }
+        if parser.scene_types[0] not in allowed_scene_types:
+            errors.append("scene explanation has an unsupported scene type")
+        if parser.scene_provenance != 1:
+            errors.append("scene explanation needs exactly one provenance label")
+        if parser.workflow_full != 1:
+            errors.append("scene explanation needs one full-workflow disclosure")
+    elif parser.workflow_full:
+        errors.append("full-workflow disclosure must accompany a scene explanation")
+    if parser.technical_terms != parser.technical_tooltips:
+        errors.append("every technical term needs exactly one tooltip")
+    missing_term_descriptions = sorted(
+        {
+            description
+            for description in parser.technical_term_descriptions
+            if not description or description not in set(parser.ids)
+        }
+    )
+    if missing_term_descriptions:
+        errors.append("technical terms have missing aria-describedby targets")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -321,6 +372,10 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("first-use chapter needs setup card styling")
     if not re.search(r"\.trigger-table\b", css):
         errors.append("triggers chapter needs table styling")
+    if not re.search(r"\.scene-explanation\b", css):
+        errors.append("report template needs scene explanation styling")
+    if not re.search(r"\.technical-tooltip\b", css):
+        errors.append("report template needs technical tooltip styling")
     if "grid-template-columns: repeat(2, minmax(0, 1fr))" not in css:
         errors.append("professional evidence needs a compact two-column index")
     if not re.search(
@@ -394,6 +449,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "setup_badges": parser.setup_badges,
             "review_tabs": parser.review_tabs,
             "review_details": parser.review_details,
+            "scene_roots": parser.scene_roots,
+            "technical_terms": parser.technical_terms,
         },
     }
 
