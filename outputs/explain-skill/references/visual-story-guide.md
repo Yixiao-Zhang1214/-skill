@@ -33,15 +33,13 @@ Default dials:
 Each chapter gets one dominant visual:
 
 - summary: one or two natural sentences plus three plain-language facts for audience, input, and output
-- first use: a compact readiness strip, a two-column setup board, one first request, and unknown details on demand
+- first use: a current-environment compatibility conclusion, a compact setup board, one first request, and author installation details on demand
 - triggers: a semantic comparison table with one example per row
 - problem: equal-height before and after contrast
-- workflow: numbered vertical journey with per-step details collapsed
+- workflow: numbered rows with the explanation on the left, one concrete example on the right, and per-step evidence collapsed
 - composition: file groups collapsed by default
 - dependencies: required, optional, authorization, and installation states
-- strengths: annotated design choices
-- limitations: risk and uncertainty map
-- lessons: copyable patterns
+- design review: one three-category workbench for strengths, risks, and reusable patterns
 - alternatives: horizontal comparison rail or compact table
 - conclusion: best fit, poor fit, next action
 

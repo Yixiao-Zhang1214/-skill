@@ -23,9 +23,36 @@
       "需要复杂项目管理同步的场景"
     ]
   },
+  "usage_environment": {
+    "current_host": {
+      "id": "codex",
+      "label": "Codex",
+      "source": "runtime_context"
+    },
+    "declared_platforms": [
+      {
+        "id": "codex",
+        "label": "Codex",
+        "evidence_ids": ["ev-metadata"]
+      }
+    ],
+    "compatibility": {
+      "status": "direct",
+      "summary": "这个 Skill 提供了 Codex 元数据，也没有发现只属于其他应用的必需工具。",
+      "evidence_ids": ["ev-metadata"],
+      "reasons": [
+        {
+          "plain": "仓库包含 Codex 使用的 agents/openai.yaml。",
+          "technical": "The metadata defines the display name and default prompt.",
+          "evidence_ids": ["ev-metadata"]
+        }
+      ]
+    }
+  },
   "first_use": {
     "status": "ready",
     "status_text": "只要准备好一份会议笔记就能开始；Python 和日历权限只在需要日期处理时使用。",
+    "install_documented": false,
     "steps": [
       {
         "title": "准备会议笔记",
@@ -49,6 +76,7 @@
         "evidence_ids": ["ev-description"]
       }
     ],
+    "author_installation": [],
     "first_prompt": "帮我总结这次会议",
     "unknowns": []
   },
@@ -192,6 +220,7 @@
   ],
   "workflow": [
     {
+      "id": "step-1",
       "action": "读取会议笔记",
       "purpose": "找到决定、问题、负责人和日期。",
       "input": "用户提供的会议笔记",
@@ -200,6 +229,7 @@
       "evidence_ids": ["ev-workflow-1"]
     },
     {
+      "id": "step-2",
       "action": "套用简报结构",
       "purpose": "让每次输出都按同一种方式组织。",
       "input": "已识别的信息",
@@ -208,6 +238,7 @@
       "evidence_ids": ["ev-workflow-2", "ev-format"]
     },
     {
+      "id": "step-3",
       "action": "规范日期",
       "purpose": "只在日期表达不一致时做标准化。",
       "input": "需要规范的日期",
@@ -216,6 +247,7 @@
       "evidence_ids": ["ev-workflow-3", "ev-script"]
     },
     {
+      "id": "step-4",
       "action": "核对日历",
       "purpose": "有日历权限时，再确认日期是否准确。",
       "input": "简报中的日期",
@@ -224,6 +256,7 @@
       "evidence_ids": ["ev-calendar"]
     },
     {
+      "id": "step-5",
       "action": "交付 Markdown",
       "purpose": "得到一份容易复制、发送和继续编辑的简报。",
       "input": "整理后的全部内容",
@@ -232,6 +265,69 @@
       "evidence_ids": ["ev-delivery"]
     }
   ],
+  "workflow_preview": {
+    "mode": "partial",
+    "label": "根据 Skill 文件预演，没有执行日期脚本或连接日历。",
+    "example_source": "generated",
+    "scenario": "用户把一段会后笔记交给 Skill，希望得到跟进简报。",
+    "steps": [
+      {
+        "workflow_step_id": "step-1",
+        "explanation": "先从原始笔记中找出四类重要信息。",
+        "example": {
+          "user_input": "决定周五发布，负责人是小王；预算还没确认。",
+          "skill_action": "识别决定、负责人、日期和开放问题。",
+          "result": "四类待整理信息。",
+          "status": "simulated"
+        },
+        "evidence_ids": ["ev-workflow-1"]
+      },
+      {
+        "workflow_step_id": "step-2",
+        "explanation": "再按固定简报结构排列信息。",
+        "example": {
+          "user_input": "",
+          "skill_action": "把内容放进决定、负责人、截止日期和开放问题四个部分。",
+          "result": "一份结构一致的简报草稿。",
+          "status": "simulated"
+        },
+        "evidence_ids": ["ev-workflow-2", "ev-format"]
+      },
+      {
+        "workflow_step_id": "step-3",
+        "explanation": "只有日期格式混乱时才调用脚本。",
+        "example": {
+          "user_input": "笔记同时出现周五和 7 月 31 日。",
+          "skill_action": "需要 Python 3 才能运行日期处理脚本。",
+          "result": "当前只是预演，没有执行脚本。",
+          "status": "blocked"
+        },
+        "evidence_ids": ["ev-workflow-3", "ev-script"]
+      },
+      {
+        "workflow_step_id": "step-4",
+        "explanation": "有日历权限时再核对日期。",
+        "example": {
+          "user_input": "",
+          "skill_action": "尝试读取用户可见的日历事件。",
+          "result": "没有授权时跳过，不阻塞核心简报。",
+          "status": "blocked"
+        },
+        "evidence_ids": ["ev-calendar"]
+      },
+      {
+        "workflow_step_id": "step-5",
+        "explanation": "最后交付一份可继续编辑的 Markdown 简报。",
+        "example": {
+          "user_input": "",
+          "skill_action": "检查字段后输出 Markdown。",
+          "result": "一份包含决定、负责人、日期和问题的简报。",
+          "status": "simulated"
+        },
+        "evidence_ids": ["ev-delivery"]
+      }
+    ]
+  },
   "components": [
     {
       "path": "SKILL.md",

@@ -18,10 +18,12 @@ from urllib.parse import urlsplit
 REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
+    "usage_environment",
     "first_use",
     "structure",
     "triggers",
     "workflow",
+    "workflow_preview",
     "components",
     "dependencies",
     "strengths",
@@ -87,10 +89,15 @@ def validate_report(data: Any) -> dict[str, Any]:
     if (
         not isinstance(data["meta"], dict)
         or not isinstance(data["summary"], dict)
+        or not isinstance(data["usage_environment"], dict)
         or not isinstance(data["first_use"], dict)
+        or not isinstance(data["workflow_preview"], dict)
         or not isinstance(data["structure"], dict)
     ):
-        fail("meta, summary, first_use, and structure must be objects")
+        fail(
+            "meta, summary, usage_environment, first_use, workflow_preview, "
+            "and structure must be objects"
+        )
     for collection in (
         "triggers",
         "workflow",
@@ -152,6 +159,17 @@ def validate_report(data: Any) -> dict[str, Any]:
         referenced.update(text_list(item.get("evidence_ids")))
     for item in object_list(data["first_use"].get("steps")):
         referenced.update(text_list(item.get("evidence_ids")))
+    for item in object_list(data["first_use"].get("author_installation")):
+        referenced.update(text_list(item.get("evidence_ids")))
+    compatibility = data["usage_environment"].get("compatibility")
+    if isinstance(compatibility, dict):
+        referenced.update(text_list(compatibility.get("evidence_ids")))
+        for item in object_list(compatibility.get("reasons")):
+            referenced.update(text_list(item.get("evidence_ids")))
+    for item in object_list(data["usage_environment"].get("declared_platforms")):
+        referenced.update(text_list(item.get("evidence_ids")))
+    for item in object_list(data["workflow_preview"].get("steps")):
+        referenced.update(text_list(item.get("evidence_ids")))
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         fail(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")
@@ -173,6 +191,14 @@ def labels(language: str) -> dict[str, str]:
             "first_use_optional": "可选",
             "first_prompt": "第一次可以这样说",
             "first_use_unknowns": "还需要确认",
+            "current_environment": "你正在使用",
+            "declared_platforms": "作者明确支持",
+            "compatibility_direct": "可以直接用",
+            "compatibility_adaptation_needed": "可能需要改造",
+            "compatibility_unknown": "暂时无法判断",
+            "compatibility_reasons": "为什么这样判断",
+            "author_installation": "查看作者安装说明",
+            "author_command": "作者提供的命令",
             "trigger_judgment": "判断",
             "trigger_request": "用户可能会说",
             "trigger_reason": "为什么",
@@ -180,11 +206,35 @@ def labels(language: str) -> dict[str, str]:
             "problem": "它为什么存在",
             "triggers": "什么时候该用它",
             "workflow": "一次任务怎么走完",
+            "workflow_preview_static": "流程预演，未实际运行",
+            "workflow_preview_partial": "部分预演，遇到外部能力会停下",
+            "workflow_preview_executed": "实际演示",
+            "workflow_preview_explanation_only": "只解释流程，不模拟结果",
+            "example_source_bundled": "作者示例",
+            "example_source_declared": "Skill 内置示例",
+            "example_source_generated": "报告生成的示例",
+            "example_source_none": "没有示例",
+            "workflow_explanation": "流程讲解",
+            "workflow_example": "具体例子",
+            "example_user": "用户",
+            "example_action": "它会",
+            "example_result": "得到",
+            "preview_blocked": "这里需要外部能力",
             "components": "它由什么构成",
             "dependencies": "它依赖什么",
-            "strengths": "值得肯定的设计",
-            "limitations": "边界与风险",
-            "lessons": "可以学走什么",
+            "design_review": "Skill 设计体检",
+            "strengths": "做得好",
+            "limitations": "要小心",
+            "lessons": "可以学",
+            "review_how": "它怎么做",
+            "review_benefit": "带来什么",
+            "review_evidence": "证据在哪里",
+            "review_when": "什么时候会出问题",
+            "review_impact": "会造成什么影响",
+            "review_fix": "可以怎么改",
+            "review_pattern": "值得学什么",
+            "review_why": "为什么有效",
+            "review_reuse": "什么时候适合用",
             "alternatives": "还有哪些选择",
             "conclusion": "最后怎么判断",
             "evidence": "证据与覆盖范围",
@@ -272,6 +322,14 @@ def labels(language: str) -> dict[str, str]:
         "first_use_optional": "Optional",
         "first_prompt": "Try this first",
         "first_use_unknowns": "Still needs confirmation",
+        "current_environment": "You are using",
+        "declared_platforms": "Declared support",
+        "compatibility_direct": "Ready to use",
+        "compatibility_adaptation_needed": "May need adaptation",
+        "compatibility_unknown": "Cannot confirm yet",
+        "compatibility_reasons": "Why this conclusion",
+        "author_installation": "Show the author's installation guide",
+        "author_command": "Author command",
         "trigger_judgment": "Decision",
         "trigger_request": "What the user may say",
         "trigger_reason": "Why",
@@ -279,11 +337,35 @@ def labels(language: str) -> dict[str, str]:
         "problem": "Why it exists",
         "triggers": "When it should step in",
         "workflow": "How one task unfolds",
+        "workflow_preview_static": "Workflow preview, not executed",
+        "workflow_preview_partial": "Partial preview, stops at external capabilities",
+        "workflow_preview_executed": "Executed demonstration",
+        "workflow_preview_explanation_only": "Flow explanation only",
+        "example_source_bundled": "Bundled example",
+        "example_source_declared": "Skill example",
+        "example_source_generated": "Report-generated example",
+        "example_source_none": "No example",
+        "workflow_explanation": "Flow explanation",
+        "workflow_example": "Concrete example",
+        "example_user": "User",
+        "example_action": "It does",
+        "example_result": "Result",
+        "preview_blocked": "External capability required here",
         "components": "What it is made of",
         "dependencies": "What it depends on",
-        "strengths": "What is well designed",
-        "limitations": "Limits and risks",
-        "lessons": "What to learn from it",
+        "design_review": "Skill design check",
+        "strengths": "Works well",
+        "limitations": "Watch out",
+        "lessons": "Worth reusing",
+        "review_how": "How it works",
+        "review_benefit": "What it improves",
+        "review_evidence": "Where the evidence is",
+        "review_when": "When it can fail",
+        "review_impact": "What can happen",
+        "review_fix": "How to improve it",
+        "review_pattern": "What to learn",
+        "review_why": "Why it works",
+        "review_reuse": "When to reuse it",
         "alternatives": "Other ways to solve the job",
         "conclusion": "How to judge it",
         "evidence": "Evidence and coverage",
@@ -408,6 +490,7 @@ def summary_sentences(value: Any) -> list[str]:
 
 def render_first_use(
     first_use: dict[str, Any],
+    usage_environment: dict[str, Any],
     copy: dict[str, str],
     evidence_index: dict[str, int],
 ) -> str:
@@ -415,6 +498,74 @@ def render_first_use(
     if status not in {"ready", "needs_setup", "incomplete", "unknown"}:
         status = "unknown"
     status_label = copy.get(f"first_use_{status}", copy["first_use_unknown"])
+    current_host = (
+        usage_environment.get("current_host")
+        if isinstance(usage_environment.get("current_host"), dict)
+        else {}
+    )
+    compatibility = (
+        usage_environment.get("compatibility")
+        if isinstance(usage_environment.get("compatibility"), dict)
+        else {}
+    )
+    compatibility_status = normalized_text(
+        compatibility.get("status") or "unknown"
+    ).lower()
+    if compatibility_status not in {"direct", "adaptation_needed", "unknown"}:
+        compatibility_status = "unknown"
+    compatibility_label = copy[f"compatibility_{compatibility_status}"]
+    compatibility_reasons = object_list(compatibility.get("reasons"))
+    declared_platforms = object_list(usage_environment.get("declared_platforms"))
+
+    reason_items = []
+    for item in compatibility_reasons:
+        technical = normalized_text(item.get("technical")).strip()
+        technical_html = (
+            f'<p class="compatibility-technical">{esc(technical)}</p>'
+            if technical
+            else ""
+        )
+        reason_items.append(
+            "<li>"
+            f'<p>{esc(item.get("plain"))}</p>{technical_html}'
+            f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</li>"
+        )
+    declared_labels = [
+        normalized_text(item.get("label")).strip()
+        for item in declared_platforms
+        if normalized_text(item.get("label")).strip()
+    ]
+    compatibility_detail = ""
+    if reason_items or declared_labels:
+        declared_html = ""
+        if declared_labels:
+            declared_html = (
+                '<p class="declared-platforms">'
+                f'<strong>{esc(copy["declared_platforms"])}:</strong> '
+                f'{esc(", ".join(declared_labels))}</p>'
+            )
+        compatibility_detail = (
+            '<details class="compatibility-detail">'
+            f'<summary>{esc(copy["compatibility_reasons"])}</summary>'
+            f"{declared_html}"
+            + (f'<ul>{"".join(reason_items)}</ul>' if reason_items else "")
+            + "</details>"
+        )
+
+    environment_html = (
+        f'<div class="compatibility-summary" data-compatibility-status="{esc(compatibility_status)}">'
+        '<div class="compatibility-host">'
+        f'<span>{esc(copy["current_environment"])}</span>'
+        f'<strong>{esc(current_host.get("label") or copy["unknown"])}</strong>'
+        "</div>"
+        '<div class="compatibility-conclusion">'
+        f'<span>{esc(compatibility_label)}</span>'
+        f'<p>{esc(compatibility.get("summary"))}</p>'
+        "</div>"
+        f"{compatibility_detail}</div>"
+    )
+
     steps = object_list(first_use.get("steps"))[:5]
     start_step = next(
         (
@@ -475,13 +626,45 @@ def render_first_use(
             + "</ul></details>"
         )
 
+    installation_items = object_list(first_use.get("author_installation"))
+    installation_html = ""
+    if installation_items:
+        installation_rows = []
+        for item in installation_items:
+            command = normalized_text(item.get("command")).strip()
+            command_html = (
+                '<div class="author-install-command">'
+                f'<span>{esc(copy["author_command"])}</span>'
+                f"<code>{esc(command)}</code></div>"
+                if command
+                else ""
+            )
+            installation_rows.append(
+                "<li>"
+                '<div class="author-install-head">'
+                f'<strong>{esc(item.get("title"))}</strong>'
+                f'<span>{esc(item.get("platform"))}</span>'
+                "</div>"
+                f'<p>{esc(item.get("action"))}</p>'
+                f"{command_html}"
+                f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+                "</li>"
+            )
+        installation_html = (
+            '<details class="author-installation">'
+            f'<summary>{esc(copy["author_installation"])}</summary>'
+            f'<ol>{"".join(installation_rows)}</ol></details>'
+        )
+
     return (
-        f'<div class="first-use-overview" data-first-use-status="{esc(status)}">'
+        environment_html
+        + f'<div class="first-use-overview" data-first-use-status="{esc(status)}">'
         f'<strong aria-label="{esc(copy["first_use_status"])}">{esc(status_label)}</strong>'
         f'<p>{esc(first_use.get("status_text"))}</p>'
         "</div>"
         f'<ol class="first-use-board">{"".join(step_html)}</ol>'
         + prompt_html
+        + installation_html
         + unknowns_html
     )
 
@@ -573,32 +756,96 @@ def render_triggers(
 
 
 def render_workflow(
-    items: list[dict[str, Any]], copy: dict[str, str], evidence_index: dict[str, int]
+    items: list[dict[str, Any]],
+    preview: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
 ) -> str:
+    preview_mode = normalized_text(preview.get("mode") or "static").lower()
+    if preview_mode not in {"static", "partial", "executed", "explanation_only"}:
+        preview_mode = "static"
+    example_source = normalized_text(preview.get("example_source") or "none").lower()
+    if example_source not in {"bundled", "declared", "generated", "none"}:
+        example_source = "none"
+    preview_steps = object_list(preview.get("steps"))
+    preview_by_id = {
+        normalized_text(item.get("workflow_step_id")): item
+        for item in preview_steps
+        if normalized_text(item.get("workflow_step_id")).strip()
+    }
+    preview_header = (
+        '<div class="workflow-preview-head">'
+        '<div>'
+        f'<span>{esc(copy[f"workflow_preview_{preview_mode}"])}</span>'
+        f'<p>{esc(preview.get("scenario"))}</p>'
+        "</div>"
+        f'<strong>{esc(copy[f"example_source_{example_source}"])}</strong>'
+        "</div>"
+    )
+
     chunks = []
     for index, item in enumerate(items, start=1):
         optional = bool(item.get("optional"))
+        step_id = normalized_text(item.get("id") or f"step-{index}")
+        preview_item = preview_by_id.get(step_id)
+        if preview_item is None and index <= len(preview_steps):
+            preview_item = preview_steps[index - 1]
+        if preview_item is None:
+            preview_item = {}
+        example = (
+            preview_item.get("example")
+            if isinstance(preview_item.get("example"), dict)
+            else {}
+        )
+        example_status = normalized_text(example.get("status") or "simulated").lower()
+        example_lines = []
+        for label_key, field in (
+            ("example_user", "user_input"),
+            ("example_action", "skill_action"),
+            ("example_result", "result"),
+        ):
+            value = normalized_text(example.get(field)).strip()
+            if value:
+                example_lines.append(
+                    '<div class="workflow-example-line">'
+                    f'<dt>{esc(copy[label_key])}</dt><dd>{esc(value)}</dd></div>'
+                )
+        if example_status == "blocked":
+            example_lines.append(
+                '<p class="workflow-blocked">'
+                f'{esc(copy["preview_blocked"])}</p>'
+            )
+        explanation = normalized_text(
+            preview_item.get("explanation") or item.get("purpose")
+        ).strip()
         chunks.append(
-            '<li class="journey-step">'
+            '<li class="journey-step workflow-pair">'
             f'<div class="journey-marker" data-journey-index="{index}" '
             f'aria-hidden="true"><span>{index}</span></div>'
-            '<div class="journey-content">'
+            '<div class="journey-content workflow-explanation">'
+            f'<span class="workflow-column-label">{esc(copy["workflow_explanation"])}</span>'
             f'<h3>{esc(item.get("action"))}</h3>'
-            f'<p>{esc(item.get("purpose"))}</p>'
+            f'<p>{esc(explanation)}</p>'
             + (f'<p class="optional-note">{esc(copy["optional"])}</p>' if optional else "")
+            + "</div>"
+            + '<div class="workflow-example">'
+            + f'<span class="workflow-column-label">{esc(copy["workflow_example"])}</span>'
+            + (f'<dl>{"".join(example_lines)}</dl>' if example_lines else f'<p>{esc(copy["no_findings"])}</p>')
+            + "</div>"
             + '<details class="journey-detail">'
             + f'<summary>{esc(copy["workflow_details"])}</summary>'
             + '<dl class="io-pair">'
             + f'<div><dt>{esc(copy["input"])}</dt><dd>{esc(item.get("input"))}</dd></div>'
             + f'<div><dt>{esc(copy["output"])}</dt><dd>{esc(item.get("output"))}</dd></div>'
             + "</dl>"
-            + f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            + f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])} '
+            + f'{evidence_links(preview_item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             + "</details>"
-            + "</div></li>"
+            + "</li>"
         )
     if not chunks:
         return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
-    return '<ol class="journey">' + "".join(chunks) + "</ol>"
+    return preview_header + '<ol class="journey">' + "".join(chunks) + "</ol>"
 
 
 def render_components(
@@ -731,6 +978,154 @@ def render_annotation_list(
     if not chunks:
         return f'<p class="empty-note">{esc(copy["no_findings"])}</p>'
     return '<div class="annotation-list">' + "".join(chunks) + "</div>"
+
+
+def review_columns(
+    item: dict[str, Any], group: str, copy: dict[str, str]
+) -> list[tuple[str, str]]:
+    if group == "strengths":
+        return [
+            (
+                copy["review_how"],
+                normalized_text(item.get("mechanism") or item.get("detail") or item.get("plain")),
+            ),
+            (
+                copy["review_benefit"],
+                normalized_text(item.get("benefit") or item.get("plain")),
+            ),
+            (copy["review_evidence"], ""),
+        ]
+    if group == "limitations":
+        return [
+            (
+                copy["review_when"],
+                normalized_text(item.get("when") or item.get("plain")),
+            ),
+            (
+                copy["review_impact"],
+                normalized_text(item.get("impact") or item.get("detail") or item.get("plain")),
+            ),
+            (
+                copy["review_fix"],
+                normalized_text(item.get("mitigation")),
+            ),
+        ]
+    return [
+        (
+            copy["review_pattern"],
+            normalized_text(item.get("pattern") or item.get("title")),
+        ),
+        (
+            copy["review_why"],
+            normalized_text(item.get("why_it_works") or item.get("plain")),
+        ),
+        (
+            copy["review_reuse"],
+            normalized_text(item.get("reuse_when") or item.get("copy_when")),
+        ),
+    ]
+
+
+def render_review_body(
+    item: dict[str, Any],
+    group: str,
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    columns = []
+    for label, value in review_columns(item, group, copy):
+        if label == copy["review_evidence"]:
+            value_html = evidence_links(
+                item.get("evidence_ids"), evidence_index, copy["source"]
+            )
+            if not value_html:
+                value_html = esc(copy["no_findings"])
+        else:
+            value_html = esc(value or copy["no_findings"])
+        columns.append(
+            '<div class="review-column">'
+            f'<span>{esc(label)}</span><p>{value_html}</p></div>'
+        )
+    technical = detail_block(item, copy["open_detail"])
+    caution = ""
+    if group == "lessons" and normalized_text(item.get("caution")).strip():
+        caution = (
+            '<p class="review-caution">'
+            f'<strong>{esc(copy["watch"])}:</strong> {esc(item.get("caution"))}</p>'
+        )
+    return (
+        '<div class="review-cause-chain">'
+        + "".join(columns)
+        + "</div>"
+        + caution
+        + technical
+    )
+
+
+def render_design_review(
+    strengths: list[dict[str, Any]],
+    limitations: list[dict[str, Any]],
+    lessons: list[dict[str, Any]],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    groups = [
+        ("strengths", copy["strengths"], strengths),
+        ("limitations", copy["limitations"], limitations),
+        ("lessons", copy["lessons"], lessons),
+    ]
+    tab_buttons = []
+    js_panels = []
+    fallback_groups = []
+    for group_index, (group, label, items) in enumerate(groups):
+        selected_group = group_index == 0
+        tab_buttons.append(
+            f'<button type="button" class="review-tab{" is-active" if selected_group else ""}" '
+            f'role="tab" aria-selected="{str(selected_group).lower()}" '
+            f'data-review-tab="{esc(group)}">{esc(label)}'
+            f'<span>{len(items)}</span></button>'
+        )
+        item_buttons = []
+        item_details = []
+        fallback_items = []
+        for item_index, item in enumerate(items):
+            item_id = f"review-{group}-{item_index + 1}"
+            selected_item = item_index == 0
+            title = normalized_text(item.get("title") or item.get("pattern"))
+            item_buttons.append(
+                f'<button type="button" class="review-item-button{" is-active" if selected_item else ""}" '
+                f'data-review-item="{esc(item_id)}" aria-pressed="{str(selected_item).lower()}">'
+                f"{esc(title)}</button>"
+            )
+            body = render_review_body(item, group, copy, evidence_index)
+            item_details.append(
+                f'<article class="review-detail{" is-active" if selected_item else ""}" '
+                f'id="{esc(item_id)}" data-review-detail="{esc(item_id)}" '
+                f'{"hidden" if not selected_item else ""}>'
+                f'<h3>{esc(title)}</h3>{body}</article>'
+            )
+            fallback_items.append(
+                f'<details class="review-fallback-item"{" open" if selected_item else ""}>'
+                f'<summary>{esc(title)}</summary>{body}</details>'
+            )
+        js_panels.append(
+            f'<div class="review-panel{" is-active" if selected_group else ""}" '
+            f'data-review-panel="{esc(group)}">'
+            f'<div class="review-item-list">{"".join(item_buttons)}</div>'
+            f'<div class="review-detail-stage">{"".join(item_details)}</div>'
+            "</div>"
+        )
+        fallback_groups.append(
+            '<section class="review-fallback-group">'
+            f'<h3>{esc(label)}</h3>{"".join(fallback_items)}</section>'
+        )
+    return (
+        '<div class="review-workbench">'
+        f'<div class="review-tabs" role="tablist">{"".join(tab_buttons)}</div>'
+        f'<div class="review-js-panels">{"".join(js_panels)}</div>'
+        f'<div class="review-fallback">{"".join(fallback_groups)}</div>'
+        "</div>"
+    )
 
 
 def safe_http_url(value: Any) -> str:
@@ -991,6 +1386,7 @@ def render(data: dict[str, Any], template: str) -> str:
         "__WORKFLOW_LABEL__": esc(copy["workflow"]),
         "__COMPONENTS_LABEL__": esc(copy["components"]),
         "__DEPENDENCIES_LABEL__": esc(copy["dependencies"]),
+        "__DESIGN_REVIEW_LABEL__": esc(copy["design_review"]),
         "__STRENGTHS_LABEL__": esc(copy["strengths"]),
         "__LIMITATIONS_LABEL__": esc(copy["limitations"]),
         "__LESSONS_LABEL__": esc(copy["lessons"]),
@@ -999,20 +1395,30 @@ def render(data: dict[str, Any], template: str) -> str:
         "__EVIDENCE_LABEL__": esc(copy["evidence"]),
         "__SUMMARY_HTML__": summary_html,
         "__FIRST_USE_HTML__": render_first_use(
-            data["first_use"], copy, evidence_index
+            data["first_use"], data["usage_environment"], copy, evidence_index
         ),
         "__PROBLEM_HTML__": problem_html,
         "__TRIGGERS_HTML__": render_triggers(
             object_list(data["triggers"]), copy, evidence_index
         ),
         "__WORKFLOW_HTML__": render_workflow(
-            object_list(data["workflow"]), copy, evidence_index
+            object_list(data["workflow"]),
+            data["workflow_preview"],
+            copy,
+            evidence_index,
         ),
         "__COMPONENTS_HTML__": render_components(
             object_list(data["components"]), copy, evidence_index
         ),
         "__DEPENDENCIES_HTML__": render_dependencies(
             object_list(data["dependencies"]), copy, evidence_index
+        ),
+        "__DESIGN_REVIEW_HTML__": render_design_review(
+            object_list(data["strengths"]),
+            object_list(data["limitations"]),
+            object_list(data["lessons"]),
+            copy,
+            evidence_index,
         ),
         "__STRENGTHS_HTML__": render_annotation_list(
             object_list(data["strengths"]), copy, evidence_index

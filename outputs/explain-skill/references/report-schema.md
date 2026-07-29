@@ -5,10 +5,12 @@
 ## Contents
 
 - [Minimal shape](#minimal-shape)
+- [Usage environment](#usage-environment)
 - [First use](#first-use)
 - [Skill structure](#skill-structure)
 - [Triggers](#triggers)
 - [Workflow](#workflow)
+- [Workflow preview](#workflow-preview)
 - [Components](#components)
 - [Dependencies](#dependencies)
 - [Strengths, limitations, and lessons](#strengths-limitations-and-lessons)
@@ -37,10 +39,25 @@
     "best_for": ["Use case"],
     "not_for": ["Boundary"]
   },
+  "usage_environment": {
+    "current_host": {
+      "id": "codex",
+      "label": "Codex",
+      "source": "runtime_context"
+    },
+    "declared_platforms": [],
+    "compatibility": {
+      "status": "unknown",
+      "summary": "The available files do not confirm direct support.",
+      "reasons": []
+    }
+  },
   "first_use": {
     "status": "ready",
     "status_text": "Prepare one Skill directory and start.",
+    "install_documented": false,
     "steps": [],
+    "author_installation": [],
     "first_prompt": "Help me understand this Skill.",
     "unknowns": []
   },
@@ -52,6 +69,13 @@
   },
   "triggers": [],
   "workflow": [],
+  "workflow_preview": {
+    "mode": "static",
+    "label": "Previewed from Skill files; not executed.",
+    "example_source": "generated",
+    "scenario": "A representative request.",
+    "steps": []
+  },
   "components": [],
   "dependencies": [],
   "strengths": [],
@@ -66,6 +90,45 @@
 
 `meta.repository_url` is optional. When present, it must use HTTPS and point to `github.com`. The report shows it as a compact source link in the header.
 
+## Usage environment
+
+`usage_environment` answers whether the analyzed Skill can run in the application the user is currently using.
+
+```json
+{
+  "current_host": {
+    "id": "codex",
+    "label": "Codex",
+    "source": "runtime_context"
+  },
+  "declared_platforms": [
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "evidence_ids": ["ev-platform"]
+    }
+  ],
+  "compatibility": {
+    "status": "adaptation_needed",
+    "summary": "Codex can read the files, but the Skill uses a platform-specific question tool.",
+    "evidence_ids": [],
+    "reasons": [
+      {
+        "plain": "One interaction tool belongs to another application.",
+        "technical": "AskUserQuestion is named in the workflow.",
+        "evidence_ids": ["ev-question-tool"]
+      }
+    ]
+  }
+}
+```
+
+- `current_host.source` is `runtime_context`, `explicit_parameter`, `user_choice`, or another short factual source label.
+- `compatibility.status` is `direct`, `adaptation_needed`, or `unknown`.
+- Use `direct` only when evidence explicitly supports the current host and no blocking conflict was found.
+- A readable `SKILL.md` is not enough to claim direct compatibility.
+- Keep platform-specific paths, tools, commands, plugins, and APIs in `reasons`.
+
 ## First use
 
 `first_use` tells the reader how to start using the analyzed Skill. It is an action-oriented projection of dependency, trigger, and installation evidence, not a second verdict.
@@ -74,6 +137,7 @@
 {
   "status": "needs_setup",
   "status_text": "Install the required runtime before starting.",
+  "install_documented": true,
   "steps": [
     {
       "title": "Install the runtime",
@@ -81,6 +145,15 @@
       "kind": "install",
       "required": true,
       "evidence_ids": ["ev-1"]
+    }
+  ],
+  "author_installation": [
+    {
+      "platform": "Claude Code",
+      "title": "Install for all projects",
+      "action": "Clone the repository into the global skills directory.",
+      "command": "git clone https://github.com/owner/repo ~/.claude/skills/example",
+      "evidence_ids": ["ev-install"]
     }
   ],
   "first_prompt": "Help me with this task.",
@@ -91,12 +164,15 @@
 ```
 
 - `status` is `ready`, `needs_setup`, `incomplete`, or `unknown`.
+- `install_documented` records whether the target author provided installation instructions.
 - Keep `steps` between one and five items in real execution order.
 - `kind` is `environment`, `install`, `prepare`, `authorize`, or `start`.
 - `required` is a boolean.
 - Every step needs at least one evidence ID.
 - `first_prompt` is an empty string only when no supported example exists.
 - Use `unknowns` for missing commands, versions, paths, permissions, or data-handling details.
+- Keep every author-provided installation method in `author_installation`. `command` may be empty when the author gave only prose.
+- When `install_documented` is true, `author_installation` cannot be empty.
 - Never invent an installation command.
 
 ## Skill structure
@@ -186,6 +262,42 @@ Allowed confidence values: `high`, `medium`, `low`, `unknown`. Global confidence
   "evidence_ids": ["ev-2"]
 }
 ```
+
+Every new report should add a stable `id`, such as `step-1`, so the preview can refer to the same step.
+
+## Workflow preview
+
+`workflow_preview` gives the reader a concrete, clearly labeled walkthrough without implying that the target Skill ran.
+
+```json
+{
+  "mode": "static",
+  "label": "Previewed from Skill files; not executed.",
+  "example_source": "generated",
+  "scenario": "A user asks for a concise meeting brief.",
+  "steps": [
+    {
+      "workflow_step_id": "step-1",
+      "explanation": "The Skill first finds decisions, owners, dates, and open questions.",
+      "example": {
+        "user_input": "Here are my meeting notes.",
+        "skill_action": "Reads the notes and groups four kinds of information.",
+        "result": "A checked list ready for formatting.",
+        "status": "simulated"
+      },
+      "evidence_ids": ["ev-workflow"]
+    }
+  ]
+}
+```
+
+- `mode` is `static`, `partial`, `executed`, or `explanation_only`.
+- `example_source` is `bundled`, `declared`, `generated`, or `none`.
+- Preview steps align one-to-one with workflow steps.
+- `example.status` is `simulated`, `blocked`, `executed`, or `explained`.
+- Use `executed` only when runtime validation is `passed` or `partial`.
+- Use `blocked` at a step that requires unavailable login, authorization, network, runtime, or another external capability.
+- Never invent an unverifiable calculation or external result.
 
 ## Components
 
@@ -326,7 +438,11 @@ For researched evidence, add:
 
 - All top-level keys in the minimal shape are required.
 - `meta.title`, `meta.skill_name`, and `summary.one_liner` must be non-empty.
-- `first_use` and `structure` must be objects.
+- `usage_environment`, `first_use`, `workflow_preview`, and `structure` must be objects.
+- Direct compatibility must cite explicit current-host support.
+- Author installation instructions must be present whenever `install_documented` is true.
+- Workflow preview steps must align one-to-one with workflow steps.
+- A non-executed preview must not claim a step was executed.
 - Every referenced evidence ID must exist.
 - Structure node IDs, parent relationships, paths, and direct child counts must be valid.
 - Strings are plain text. Do not place raw HTML in JSON fields.

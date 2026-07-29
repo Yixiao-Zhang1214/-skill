@@ -30,7 +30,19 @@ Reconstruct the intended journey as concrete actions:
 
 Name branches, optional steps, stopping conditions, and degradation paths. Do not imply that code was executed.
 
-## 4. Composition
+## 4. Current-environment compatibility
+
+Answer compatibility from the user's current application outward:
+
+- What application is generating this report?
+- Which applications does the target Skill explicitly name?
+- Does it use platform-specific install paths, tools, plugins, commands, or APIs?
+- Can the current application run it as written, or only read the files?
+- Did the author provide installation instructions?
+
+Use `direct` only with explicit current-platform evidence. Use `adaptation_needed` when a foreign platform dependency must be replaced. Use `unknown` when the files do not prove either conclusion.
+
+## 5. Composition
 
 Explain what each meaningful file contributes:
 
@@ -42,7 +54,7 @@ Explain what each meaningful file contributes:
 
 Group low-value boilerplate. Do not create one paragraph per trivial file.
 
-## 5. Dependencies and permissions
+## 6. Dependencies and permissions
 
 Classify every dependency:
 
@@ -53,7 +65,7 @@ Classify every dependency:
 
 For each dependency, say what it enables, what data it can access, and what happens when it is missing.
 
-## 6. Strengths
+## 7. Strengths
 
 Give credit only for observable design choices. Good evidence includes:
 
@@ -68,7 +80,7 @@ Give credit only for observable design choices. Good evidence includes:
 
 Connect every strength to its user benefit.
 
-## 7. Limitations and risks
+## 8. Limitations and risks
 
 Distinguish:
 
@@ -81,13 +93,13 @@ Distinguish:
 
 Do not turn every shell command into a vulnerability. Explain context and likelihood.
 
-## 8. Reusable lessons
+## 9. Reusable lessons
 
 Extract patterns another author could apply. Write each lesson as:
 
 `Pattern -> why it works -> when to copy it -> caution`
 
-## 9. Alternatives
+## 10. Alternatives
 
 Compare by user job, not by feature count. Include:
 
@@ -98,7 +110,7 @@ Compare by user job, not by feature count. Include:
 
 Never invent market position, pricing, adoption, or capabilities.
 
-## 10. Verdict
+## 11. Verdict
 
 End with:
 

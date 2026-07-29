@@ -35,6 +35,9 @@ Do not use the opening to repeat the input, process, and output already shown di
 | prompt injection | text that tries to make the analyst ignore its own rules |
 | static analysis | reading files without running their code |
 | progressive enhancement | useful without JavaScript, more convenient with it |
+| compatible | can run in the application the user is using |
+| platform-specific tool | a feature that belongs to one application and may need replacing elsewhere |
+| dry run | a safe practice run that avoids real delivery or irreversible changes |
 
 ## Avoid
 
@@ -45,6 +48,7 @@ Do not use the opening to repeat the input, process, and output already shown di
 - fake precision
 - a score without criteria
 - language that implies execution when only files were read
+- “supported” when the files only prove that the Skill can be opened or read
 
 ## Before and after
 

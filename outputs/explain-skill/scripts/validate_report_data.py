@@ -15,10 +15,12 @@ from urllib.parse import urlsplit
 REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
+    "usage_environment",
     "first_use",
     "structure",
     "triggers",
     "workflow",
+    "workflow_preview",
     "components",
     "dependencies",
     "strengths",
@@ -46,6 +48,10 @@ RESEARCH_PERFORMED = {"performed", "complete", "completed", "researched"}
 ALTERNATIVE_CATEGORIES = {"direct", "competitor", "substitute", "adjacent"}
 VALIDATION_STATUSES = {"passed", "partial", "failed", "not_performed"}
 FIRST_USE_STATUSES = {"ready", "needs_setup", "incomplete", "unknown"}
+COMPATIBILITY_STATUSES = {"direct", "adaptation_needed", "unknown"}
+WORKFLOW_PREVIEW_MODES = {"static", "partial", "executed", "explanation_only"}
+WORKFLOW_EXAMPLE_SOURCES = {"bundled", "declared", "generated", "none"}
+WORKFLOW_EXAMPLE_STATUSES = {"simulated", "blocked", "executed", "explained"}
 FIRST_USE_STEP_KINDS = {
     "environment",
     "install",
@@ -192,10 +198,18 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         errors.append("summary must be an object")
         summary = {}
     first_use = data.get("first_use")
+    usage_environment = data.get("usage_environment")
+    workflow_preview = data.get("workflow_preview")
     structure = data.get("structure")
+    if not isinstance(usage_environment, dict):
+        errors.append("usage_environment must be an object")
+        usage_environment = {}
     if not isinstance(first_use, dict):
         errors.append("first_use must be an object")
         first_use = {}
+    if not isinstance(workflow_preview, dict):
+        errors.append("workflow_preview must be an object")
+        workflow_preview = {}
     if not isinstance(structure, dict):
         errors.append("structure must be an object")
         structure = {}
@@ -218,6 +232,69 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             errors.append(f"summary.{field} needs at least one item")
         elif len(values) > 4:
             warnings.append(f"summary.{field} is long; prefer two or three items")
+
+    current_host = usage_environment.get("current_host")
+    if not isinstance(current_host, dict):
+        errors.append("usage_environment.current_host must be an object")
+        current_host = {}
+    add_missing(
+        errors,
+        current_host,
+        ("id", "label", "source"),
+        "usage_environment.current_host",
+    )
+    declared_platforms = objects(usage_environment.get("declared_platforms"))
+    if not isinstance(usage_environment.get("declared_platforms"), list):
+        errors.append("usage_environment.declared_platforms must be an array")
+    for index, item in enumerate(declared_platforms):
+        add_missing(
+            errors,
+            item,
+            ("id", "label"),
+            f"usage_environment.declared_platforms[{index}]",
+        )
+        if not isinstance(item.get("evidence_ids"), list):
+            errors.append(
+                f"usage_environment.declared_platforms[{index}].evidence_ids must be an array"
+            )
+
+    compatibility = usage_environment.get("compatibility")
+    if not isinstance(compatibility, dict):
+        errors.append("usage_environment.compatibility must be an object")
+        compatibility = {}
+    add_missing(
+        errors,
+        compatibility,
+        ("status", "summary"),
+        "usage_environment.compatibility",
+    )
+    compatibility_status = text(compatibility.get("status")).lower()
+    if compatibility_status not in COMPATIBILITY_STATUSES:
+        errors.append(
+            "usage_environment.compatibility.status must be one of "
+            f"{sorted(COMPATIBILITY_STATUSES)}"
+        )
+    compatibility_reasons = objects(compatibility.get("reasons"))
+    if not isinstance(compatibility.get("reasons"), list):
+        errors.append("usage_environment.compatibility.reasons must be an array")
+    elif not compatibility_reasons:
+        errors.append("usage_environment.compatibility.reasons needs at least one item")
+    for index, item in enumerate(compatibility_reasons):
+        path = f"usage_environment.compatibility.reasons[{index}]"
+        add_missing(errors, item, ("plain",), path)
+        if not isinstance(item.get("technical"), str):
+            errors.append(f"{path}.technical must be a string")
+        if not isinstance(item.get("evidence_ids"), list):
+            errors.append(f"{path}.evidence_ids must be an array")
+    if compatibility_status == "direct":
+        support_evidence = set(strings(compatibility.get("evidence_ids")))
+        for item in declared_platforms:
+            if text(item.get("id")).casefold() == text(current_host.get("id")).casefold():
+                support_evidence.update(strings(item.get("evidence_ids")))
+        if not support_evidence:
+            errors.append(
+                "direct compatibility needs evidence that the current host is supported"
+            )
 
     add_missing(errors, first_use, ("status", "status_text"), "first_use")
     first_use_status = text(first_use.get("status")).lower()
@@ -248,6 +325,28 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         errors.append("first_use.first_prompt must be a string")
     if not isinstance(first_use.get("unknowns"), list):
         errors.append("first_use.unknowns must be an array")
+    if not isinstance(first_use.get("install_documented"), bool):
+        errors.append("first_use.install_documented must be a boolean")
+    author_installation = objects(first_use.get("author_installation"))
+    if not isinstance(first_use.get("author_installation"), list):
+        errors.append("first_use.author_installation must be an array")
+    for index, item in enumerate(author_installation):
+        path = f"first_use.author_installation[{index}]"
+        add_missing(errors, item, ("platform", "title", "action"), path)
+        if not isinstance(item.get("command"), str):
+            errors.append(f"{path}.command must be a string")
+        if not isinstance(item.get("evidence_ids"), list):
+            errors.append(f"{path}.evidence_ids must be an array")
+        elif not strings(item.get("evidence_ids")):
+            errors.append(f"{path}.evidence_ids must cite at least one source")
+    if first_use.get("install_documented") is True and not author_installation:
+        errors.append(
+            "first_use.author_installation cannot be empty when installation is documented"
+        )
+    if first_use.get("install_documented") is False and author_installation:
+        errors.append(
+            "first_use.install_documented must be true when author installation items exist"
+        )
 
     confidence = text(meta.get("confidence") or "unknown").lower()
     if confidence not in CONFIDENCE_VALUES:
@@ -354,8 +453,83 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     for index, item in enumerate(workflow):
         path = f"workflow[{index}]"
         add_missing(errors, item, ("action", "purpose", "input", "output"), path)
+        if "id" in item and not text(item.get("id")):
+            errors.append(f"{path}.id must be a non-empty string when present")
         if "optional" not in item or not isinstance(item.get("optional"), bool):
             errors.append(f"{path}.optional must be a boolean")
+
+    add_missing(
+        errors,
+        workflow_preview,
+        ("mode", "label", "example_source", "scenario"),
+        "workflow_preview",
+    )
+    preview_mode = text(workflow_preview.get("mode")).lower()
+    if preview_mode not in WORKFLOW_PREVIEW_MODES:
+        errors.append(
+            f"workflow_preview.mode must be one of {sorted(WORKFLOW_PREVIEW_MODES)}"
+        )
+    preview_source = text(workflow_preview.get("example_source")).lower()
+    if preview_source not in WORKFLOW_EXAMPLE_SOURCES:
+        errors.append(
+            "workflow_preview.example_source must be one of "
+            f"{sorted(WORKFLOW_EXAMPLE_SOURCES)}"
+        )
+    preview_steps = objects(workflow_preview.get("steps"))
+    if not isinstance(workflow_preview.get("steps"), list):
+        errors.append("workflow_preview.steps must be an array")
+    elif len(preview_steps) != len(workflow):
+        errors.append("workflow_preview.steps must align one-to-one with workflow")
+    workflow_ids = {
+        text(item.get("id") or f"step-{index + 1}")
+        for index, item in enumerate(workflow)
+    }
+    preview_ids: set[str] = set()
+    for index, item in enumerate(preview_steps):
+        path = f"workflow_preview.steps[{index}]"
+        add_missing(errors, item, ("workflow_step_id", "explanation"), path)
+        step_id = text(item.get("workflow_step_id"))
+        if step_id in preview_ids:
+            errors.append(f"{path}.workflow_step_id duplicates {step_id}")
+        preview_ids.add(step_id)
+        if step_id and step_id not in workflow_ids:
+            errors.append(f"{path}.workflow_step_id does not match workflow")
+        example = item.get("example")
+        if not isinstance(example, dict):
+            errors.append(f"{path}.example must be an object")
+            continue
+        if not isinstance(example.get("user_input"), str):
+            errors.append(f"{path}.example.user_input must be a string")
+        if not isinstance(example.get("skill_action"), str):
+            errors.append(f"{path}.example.skill_action must be a string")
+        if not isinstance(example.get("result"), str):
+            errors.append(f"{path}.example.result must be a string")
+        example_status = text(example.get("status")).lower()
+        if example_status not in WORKFLOW_EXAMPLE_STATUSES:
+            errors.append(
+                f"{path}.example.status must be one of "
+                f"{sorted(WORKFLOW_EXAMPLE_STATUSES)}"
+            )
+        if preview_mode == "executed" and example_status != "executed":
+            errors.append(
+                f"{path}.example.status must be executed for an executed preview"
+            )
+        if preview_mode != "executed" and example_status == "executed":
+            errors.append(
+                f"{path}.example.status cannot claim execution in {preview_mode} mode"
+            )
+    if preview_ids and preview_ids != workflow_ids:
+        errors.append("workflow_preview.steps must cover every workflow step exactly once")
+    runtime_validation = (
+        validation.get("runtime") if isinstance(validation.get("runtime"), dict) else {}
+    )
+    if preview_mode == "executed" and text(runtime_validation.get("status")).lower() not in {
+        "passed",
+        "partial",
+    }:
+        errors.append(
+            "executed workflow previews require passed or partial runtime validation"
+        )
     components = collections["components"]
     if not components:
         errors.append("components needs at least one meaningful file or group")
@@ -679,6 +853,19 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                 warnings.append(f"{name}[{index}] has no evidence_ids")
             referenced.update(ids)
     for index, item in enumerate(first_use_steps):
+        ids = strings(item.get("evidence_ids"))
+        referenced.update(ids)
+    for index, item in enumerate(author_installation):
+        ids = strings(item.get("evidence_ids"))
+        referenced.update(ids)
+    for index, item in enumerate(declared_platforms):
+        ids = strings(item.get("evidence_ids"))
+        referenced.update(ids)
+    referenced.update(strings(compatibility.get("evidence_ids")))
+    for index, item in enumerate(compatibility_reasons):
+        ids = strings(item.get("evidence_ids"))
+        referenced.update(ids)
+    for index, item in enumerate(preview_steps):
         ids = strings(item.get("evidence_ids"))
         referenced.update(ids)
     for index, node in enumerate(nodes):

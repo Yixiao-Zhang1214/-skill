@@ -522,6 +522,151 @@
       font-size: .8rem;
     }
 
+    .compatibility-summary {
+      display: grid;
+      grid-template-columns: minmax(130px, .34fr) minmax(0, .66fr);
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 16px;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .compatibility-host,
+    .compatibility-conclusion {
+      min-width: 0;
+    }
+
+    .compatibility-host {
+      display: grid;
+      gap: 3px;
+      padding-right: 18px;
+      border-right: 1px solid var(--line);
+    }
+
+    .compatibility-host span,
+    .compatibility-conclusion > span {
+      color: var(--faint);
+      font-size: .68rem;
+      font-weight: 650;
+    }
+
+    .compatibility-host strong {
+      font-size: 1.05rem;
+    }
+
+    .compatibility-conclusion > span {
+      display: inline-flex;
+      margin-bottom: 3px;
+      padding: 3px 7px;
+      color: var(--accent-ink);
+      background: var(--surface-muted);
+      border-radius: 5px;
+    }
+
+    .compatibility-summary[data-compatibility-status="adaptation_needed"] .compatibility-conclusion > span,
+    .compatibility-summary[data-compatibility-status="unknown"] .compatibility-conclusion > span {
+      color: var(--risk);
+      background: color-mix(in srgb, var(--risk) 9%, var(--surface));
+    }
+
+    .compatibility-conclusion p {
+      max-width: 62ch;
+      margin: 0;
+      font-size: .86rem;
+    }
+
+    .compatibility-detail {
+      grid-column: 1 / -1;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .compatibility-detail summary,
+    .author-installation summary {
+      width: fit-content;
+      cursor: pointer;
+      color: var(--accent-ink);
+      font-size: .76rem;
+      font-weight: 650;
+    }
+
+    .compatibility-detail ul,
+    .author-installation ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    .compatibility-detail li + li,
+    .author-installation li + li {
+      margin-top: 12px;
+    }
+
+    .compatibility-detail li > p,
+    .declared-platforms {
+      margin: 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .compatibility-technical {
+      margin-top: 4px !important;
+      font-family: var(--mono);
+      font-size: .7rem !important;
+    }
+
+    .author-installation {
+      margin-top: 10px;
+      padding: 13px 15px;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .author-installation ol {
+      list-style-position: outside;
+    }
+
+    .author-install-head {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .author-install-head span {
+      color: var(--faint);
+      font-size: .68rem;
+    }
+
+    .author-installation li > p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .author-install-command {
+      display: grid;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--surface-muted);
+      border-radius: 8px;
+    }
+
+    .author-install-command span {
+      color: var(--faint);
+      font-size: .66rem;
+      font-weight: 650;
+    }
+
+    .author-install-command code {
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
     .one-liner {
       display: grid;
       gap: 6px;
@@ -760,15 +905,16 @@
     .journey-step {
       position: relative;
       display: grid;
-      grid-template-columns: 38px minmax(0, 1fr);
+      grid-template-columns: 38px minmax(0, .82fr) minmax(0, 1.18fr);
       gap: 18px;
       min-width: 0;
-      padding: 0 0 20px;
+      padding: 0;
     }
 
     .journey-marker {
       position: relative;
       display: grid;
+      grid-row: 1 / 3;
       justify-items: center;
       align-self: stretch;
     }
@@ -777,13 +923,9 @@
       content: "";
       position: absolute;
       top: 31px;
-      bottom: -20px;
+      bottom: 0;
       width: 1px;
       background: var(--line-strong);
-    }
-
-    .journey-step:last-child {
-      padding-bottom: 0;
     }
 
     .journey-step:last-child .journey-marker::after {
@@ -809,13 +951,7 @@
 
     .journey-content {
       min-width: 0;
-      padding: 2px 0 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .journey-step:last-child .journey-content {
-      padding-bottom: 0;
-      border-bottom: 0;
+      padding: 2px 0 12px;
     }
 
     .journey-content h3 {
@@ -828,6 +964,82 @@
       margin: 0;
       color: var(--muted);
       font-size: .86rem;
+    }
+
+    .workflow-column-label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--faint);
+      font-size: .66rem;
+      font-weight: 650;
+    }
+
+    .workflow-example {
+      min-width: 0;
+      padding: 2px 0 12px 18px;
+      border-left: 1px solid var(--line);
+    }
+
+    .workflow-example dl {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+    }
+
+    .workflow-example-line {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .workflow-example-line dt {
+      color: var(--faint);
+      font-size: .68rem;
+      font-weight: 650;
+    }
+
+    .workflow-example-line dd {
+      margin: 0;
+      font-size: .82rem;
+    }
+
+    .workflow-blocked {
+      margin: 2px 0 0;
+      color: var(--risk);
+      font-size: .74rem;
+      font-weight: 650;
+    }
+
+    .workflow-preview-head {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .workflow-preview-head span {
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .workflow-preview-head p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+
+    .workflow-preview-head strong {
+      flex: 0 0 auto;
+      padding: 4px 7px;
+      color: var(--accent-ink);
+      background: var(--surface-muted);
+      border-radius: 5px;
+      font-size: .66rem;
     }
 
     .io-pair {
@@ -868,7 +1080,15 @@
     }
 
     .journey-detail {
-      margin-top: 10px;
+      grid-column: 2 / -1;
+      margin: 0;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .journey-step:last-child .journey-detail {
+      padding-bottom: 0;
+      border-bottom: 0;
     }
 
     .journey-detail summary {
@@ -1105,6 +1325,175 @@
 
     .mitigation {
       margin-top: 12px !important;
+    }
+
+    .review-tabs {
+      display: none;
+      gap: 4px;
+      margin-bottom: 14px;
+      padding: 4px;
+      background: var(--surface-muted);
+      border-radius: 9px;
+    }
+
+    .js .review-tabs {
+      display: inline-flex;
+    }
+
+    .review-js-panels {
+      display: none;
+    }
+
+    .js .review-js-panels {
+      display: block;
+    }
+
+    .review-tab {
+      min-height: 36px;
+      padding: 6px 11px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .review-tab span {
+      margin-left: 5px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: .66rem;
+    }
+
+    .review-tab.is-active {
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 2px 8px rgba(66, 61, 54, .07);
+    }
+
+    .review-panel {
+      display: none;
+      grid-template-columns: minmax(180px, .37fr) minmax(0, .63fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .review-panel.is-active {
+      display: grid;
+    }
+
+    .review-item-list {
+      display: grid;
+      gap: 5px;
+      align-content: start;
+    }
+
+    .review-item-button {
+      min-height: 42px;
+      padding: 9px 11px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .review-item-button.is-active {
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      font-weight: 650;
+    }
+
+    .review-detail-stage {
+      min-width: 0;
+      padding: 16px 18px;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .review-detail[hidden] {
+      display: none;
+    }
+
+    .review-detail h3 {
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .review-cause-chain {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .review-column {
+      min-width: 0;
+      padding: 0 14px;
+    }
+
+    .review-column:first-child {
+      padding-left: 0;
+    }
+
+    .review-column:last-child {
+      padding-right: 0;
+    }
+
+    .review-column + .review-column {
+      border-left: 1px solid var(--line);
+    }
+
+    .review-column > span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--faint);
+      font-size: .66rem;
+      font-weight: 650;
+    }
+
+    .review-column p,
+    .review-caution {
+      margin: 0;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .review-caution {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .review-fallback {
+      display: grid;
+      gap: 28px;
+    }
+
+    .js .review-fallback {
+      display: none;
+    }
+
+    .review-fallback-group > h3 {
+      margin-bottom: 10px;
+    }
+
+    .review-fallback-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .review-fallback-item summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .review-fallback-item .review-cause-chain {
+      margin-top: 14px;
     }
 
     .research-note {
@@ -1449,6 +1838,8 @@
     }
 
     .annotation,
+    .review-tab,
+    .review-item-button,
     .file-group summary,
     .journey-detail summary,
     .technical-detail summary,
@@ -1479,6 +1870,12 @@
       .annotation:hover {
         background: var(--surface);
         box-shadow: var(--shadow);
+      }
+
+      .review-tab:hover,
+      .review-item-button:hover {
+        color: var(--ink);
+        background: var(--surface);
       }
 
       .file-group summary:hover,
@@ -1639,6 +2036,16 @@
         gap: 8px;
       }
 
+      .compatibility-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .compatibility-host {
+        padding: 0 0 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
       .first-use-board {
         grid-template-columns: 1fr;
       }
@@ -1762,7 +2169,6 @@
       .journey-step {
         grid-template-columns: 30px minmax(0, 1fr);
         gap: 12px;
-        padding-bottom: 18px;
       }
 
       .journey-marker span {
@@ -1772,12 +2178,60 @@
 
       .journey-marker::after {
         top: 27px;
-        bottom: -18px;
+        bottom: 0;
       }
 
       .journey-content {
+        grid-column: 2;
         padding-top: 0;
-        padding-bottom: 12px;
+        padding-bottom: 8px;
+      }
+
+      .workflow-example {
+        grid-column: 2;
+        padding: 10px 0 10px;
+        border-top: 1px solid var(--line);
+        border-left: 0;
+      }
+
+      .journey-detail {
+        grid-column: 2;
+      }
+
+      .workflow-preview-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .js .review-tabs {
+        display: flex;
+        width: 100%;
+      }
+
+      .review-tab {
+        flex: 1 1 0;
+      }
+
+      .review-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .review-cause-chain {
+        grid-template-columns: 1fr;
+      }
+
+      .review-column {
+        padding: 10px 0;
+      }
+
+      .review-column:first-child {
+        padding-top: 0;
+      }
+
+      .review-column + .review-column {
+        border-top: 1px solid var(--line);
+        border-left: 0;
       }
 
       .evidence-grid {
@@ -1907,9 +2361,7 @@
         <li><a href="#workflow">__WORKFLOW_LABEL__</a></li>
         <li><a href="#components">__COMPONENTS_LABEL__</a></li>
         <li><a href="#dependencies">__DEPENDENCIES_LABEL__</a></li>
-        <li><a href="#strengths">__STRENGTHS_LABEL__</a></li>
-        <li><a href="#limitations">__LIMITATIONS_LABEL__</a></li>
-        <li><a href="#lessons">__LESSONS_LABEL__</a></li>
+        <li><a href="#design-review">__DESIGN_REVIEW_LABEL__</a></li>
         <li><a href="#alternatives">__ALTERNATIVES_LABEL__</a></li>
         <li><a href="#conclusion">__CONCLUSION_LABEL__</a></li>
         <li><a href="#evidence">__EVIDENCE_LABEL__</a></li>
@@ -1952,19 +2404,9 @@
         __DEPENDENCIES_HTML__
       </section>
 
-      <section class="chapter" id="strengths" data-chapter>
-        <header class="chapter-header"><h2>__STRENGTHS_LABEL__</h2></header>
-        __STRENGTHS_HTML__
-      </section>
-
-      <section class="chapter" id="limitations" data-chapter>
-        <header class="chapter-header"><h2>__LIMITATIONS_LABEL__</h2></header>
-        __LIMITATIONS_HTML__
-      </section>
-
-      <section class="chapter" id="lessons" data-chapter>
-        <header class="chapter-header"><h2>__LESSONS_LABEL__</h2></header>
-        __LESSONS_HTML__
+      <section class="chapter" id="design-review" data-chapter>
+        <header class="chapter-header"><h2>__DESIGN_REVIEW_LABEL__</h2></header>
+        __DESIGN_REVIEW_HTML__
       </section>
 
       <section class="chapter" id="alternatives" data-chapter>
@@ -2003,8 +2445,11 @@
         ["u-triggers", "triggers"],
         ["u-story", "workflow"],
         ["u-structure", "components"],
-        ["u-lessons", "lessons"],
-        ["u-cautions", "limitations"],
+        ["u-lessons", "design-review"],
+        ["u-cautions", "design-review"],
+        ["strengths", "design-review"],
+        ["limitations", "design-review"],
+        ["lessons", "design-review"],
       ]);
 
       const setNavCollapsed = (collapsed, persist = false) => {
@@ -2067,6 +2512,41 @@
           button.classList.add("is-active");
           dependencies.forEach((item) => {
             item.hidden = filter !== "all" && item.dataset.dependencyGroup !== filter;
+          });
+        });
+      });
+
+      const reviewTabs = [...document.querySelectorAll("[data-review-tab]")];
+      const reviewPanels = [...document.querySelectorAll("[data-review-panel]")];
+      const activateReviewGroup = (group) => {
+        reviewTabs.forEach((tab) => {
+          const active = tab.dataset.reviewTab === group;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        reviewPanels.forEach((panel) => {
+          panel.classList.toggle("is-active", panel.dataset.reviewPanel === group);
+        });
+      };
+      reviewTabs.forEach((tab) => {
+        tab.addEventListener("click", () => activateReviewGroup(tab.dataset.reviewTab));
+      });
+
+      const reviewItemButtons = [...document.querySelectorAll("[data-review-item]")];
+      reviewItemButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const panel = button.closest("[data-review-panel]");
+          if (!(panel instanceof HTMLElement)) return;
+          const itemId = button.dataset.reviewItem;
+          panel.querySelectorAll("[data-review-item]").forEach((item) => {
+            const active = item === button;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          panel.querySelectorAll("[data-review-detail]").forEach((detail) => {
+            const active = detail.dataset.reviewDetail === itemId;
+            detail.classList.toggle("is-active", active);
+            detail.hidden = !active;
           });
         });
       });

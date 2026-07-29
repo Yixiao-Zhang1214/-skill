@@ -20,9 +20,7 @@ REQUIRED_IDS = {
     "workflow",
     "components",
     "dependencies",
-    "strengths",
-    "limitations",
-    "lessons",
+    "design-review",
     "alternatives",
     "conclusion",
     "evidence",
@@ -94,6 +92,8 @@ class ReportParser(HTMLParser):
         self.summary_marks = 0
         self.setup_badges = 0
         self.required_setup_badges = 0
+        self.review_tabs = 0
+        self.review_details = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -150,6 +150,10 @@ class ReportParser(HTMLParser):
             self.summary_marks += 1
         if "setup-badge" in classes:
             self.setup_badges += 1
+        if attributes.get("data-review-tab"):
+            self.review_tabs += 1
+        if attributes.get("data-review-detail"):
+            self.review_details += 1
         if attributes.get("data-requires-authorization") == "true":
             self.required_setup_badges += 1
         if attributes.get("data-requires-installation") == "true":
@@ -293,6 +297,10 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("summary must not use decorative mark tiles")
     if parser.setup_badges != parser.required_setup_badges:
         errors.append("dependency setup badges do not match setup requirements")
+    if parser.review_tabs != 3:
+        errors.append("design review needs exactly three category tabs")
+    if parser.review_details < 3:
+        errors.append("design review needs at least one item per category")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -384,6 +392,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "evidence_groups": parser.evidence_groups,
             "evidence_items": parser.evidence_items,
             "setup_badges": parser.setup_badges,
+            "review_tabs": parser.review_tabs,
+            "review_details": parser.review_details,
         },
     }
 

@@ -16,7 +16,7 @@ The report should help a reader answer four questions:
 
 1. What does this Skill help me finish?
 2. How do I start using it, and what setup is still missing?
-3. What actually happens when it runs?
+3. What would happen in a representative task, even if I do not install it?
 4. Should I use it, learn from it, or choose something else?
 
 ## Content order
@@ -35,6 +35,9 @@ Write conclusions before implementation detail:
 
 ## First-use contract
 
+- Lead with the user's current application and one compatibility conclusion.
+- Separate “files can be read” from “the Skill can run as written”.
+- Prefer explicit platform support evidence over structural inference.
 - State whether the Skill is ready, needs setup, is incomplete, or cannot be confirmed.
 - Turn installation, input, authorization, and trigger evidence into one to five ordered actions.
 - Show only actions the reader really needs.
@@ -43,6 +46,8 @@ Write conclusions before implementation detail:
 - Provide one natural first request when evidence supports it.
 - Put missing commands, versions, paths, permissions, and data-handling rules in `unknowns`.
 - Never invent an installation command.
+- Preserve every useful installation method the author actually provides.
+- If installation instructions target another application, say so next to the instruction.
 - Keep the complete dependency explanation in the dependencies chapter.
 
 ## Section contracts
@@ -73,6 +78,11 @@ Write conclusions before implementation detail:
 - Mark optional actions explicitly.
 - Include verification and delivery when the Skill defines them.
 - Keep branches in the purpose or detail instead of creating a large graph.
+- Pair every abstract action with one concrete example step.
+- Prefer bundled or declared examples. Label report-generated scenarios.
+- Mark static previews as not executed.
+- Stop the example at unavailable authorization, network, runtime, or external tools.
+- Do not produce an unverifiable calculation or external result to make the example look complete.
 
 ### Components
 
@@ -102,6 +112,7 @@ Write conclusions before implementation detail:
 
 - Include two to four observable design choices.
 - Connect each design choice to a user benefit.
+- Write each item as “how it works, what it improves, evidence”.
 - Avoid generic praise such as `powerful`, `robust`, or `well designed`.
 
 ### Limitations
@@ -109,6 +120,7 @@ Write conclusions before implementation detail:
 - Include two to four meaningful limitations.
 - Separate missing evidence from an actual defect.
 - Give a realistic mitigation.
+- Write each item as “when it fails, what happens, how to improve it”.
 - Never imply that static inspection proved runtime failure.
 
 ### Lessons
@@ -116,6 +128,7 @@ Write conclusions before implementation detail:
 - Include two to four transferable patterns.
 - Explain when another Skill author should copy the pattern.
 - Include one caution so the lesson is not universalized.
+- Write each item as “pattern, why it works, when to reuse it”.
 
 ### Alternatives
 
@@ -136,8 +149,10 @@ Write conclusions before implementation detail:
 ### Dense sections
 
 - Let short trigger examples form two columns when space allows.
-- Keep workflow order visible, but collapse per-step input, output, and evidence by default.
+- Keep workflow order visible and align each explanation with its concrete example.
+- Collapse per-step input, output, and evidence by default.
 - Group components by top-level path and collapse every group by default.
+- Combine strengths, limitations, and lessons into one design review with three categories.
 
 ### Evidence and coverage
 

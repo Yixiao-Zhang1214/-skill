@@ -56,12 +56,21 @@ Create one JSON document that follows [report-schema.md](references/report-schem
 
 The JSON is the single source for one complete report:
 
+- Record the user's current application in `usage_environment.current_host` from the host context or an explicit user choice.
+- Compare the current application with platforms explicitly named by the target Skill.
+- Use `direct` compatibility only when evidence confirms current-platform support and no blocking conflict was found.
+- Use `adaptation_needed` when the Skill relies on another platform's paths, tools, plugins, commands, or APIs.
 - Build `first_use` from installation, dependency, authorization, input, and trigger evidence.
+- When the target author provides installation instructions, set `first_use.install_documented` to true and preserve the useful instructions in `first_use.author_installation`.
+- A simple “send this link to your current app” suggestion may supplement, but never replace, the author's documented method.
 - State whether the analyzed Skill is ready, needs setup, is incomplete, or cannot be confirmed.
 - Never invent an installation command, path, version, or permission.
 - Build `structure` from the actual inspected file inventory.
 - Do not invent conventional folders that are absent.
 - Default the structure selection to `SKILL.md` when it exists.
+- Build `workflow_preview` from bundled examples first, declared examples second, and a clearly labeled generated example third.
+- Keep preview steps aligned with the real workflow. Stop at unavailable tools, authorization, network, or runtime dependencies.
+- Use `executed` preview status only when runtime validation proves that execution happened.
 
 Explain, in this order:
 
@@ -72,9 +81,9 @@ Explain, in this order:
 5. The end-to-end execution journey.
 6. The files and components that make it work.
 7. Required and optional dependencies, tools, permissions, and data movement.
-8. Strengths and design highlights.
-9. Limitations, risks, and uncertain claims.
-10. Reusable lessons for Skill authors.
+8. Observable design strengths, in the form “how it works, what it improves, evidence”.
+9. Limitations in the form “when it fails, what happens, how to improve it”.
+10. Reusable lessons in the form “pattern, why it works, when to reuse it”.
 11. Competitors, substitutes, or adjacent approaches.
 12. A short verdict and sensible next actions.
 
@@ -83,6 +92,8 @@ Keep each idea short. Prefer everyday words, concrete verbs, and examples. Prese
 For every dependency, set explicit `setup.authorization` and `setup.installation` booleans. When either is true, add one short `setup.note` explaining what the user must authorize or install.
 
 Keep `first_use.steps` between one and five real actions. Give each step at least one evidence reference. If the target does not document a setup detail, put that gap in `first_use.unknowns`.
+
+Use short, beginner-friendly review titles. Keep technical explanations and confidence available on demand rather than in the default reading path.
 
 If the user supplied a public GitHub repository URL for the analyzed Skill, copy it into optional `meta.repository_url`. Do not infer a repository URL from unrelated links, and do not expose a private repository address without explicit user intent.
 
@@ -132,7 +143,7 @@ Fix every error. Also open the HTML in a browser when possible and inspect:
 - 768px, 1024px, and 1440px widths
 - the fixed light color scheme
 - the first-use steps and the full chapter sequence
-- trigger, workflow, and structure interactions
+- environment compatibility, trigger, workflow preview, design review, and structure interactions
 - keyboard focus and disclosure controls
 - readable copy with JavaScript disabled
 - no external resource requests
