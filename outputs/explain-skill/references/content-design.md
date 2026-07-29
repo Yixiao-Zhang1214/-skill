@@ -5,88 +5,52 @@ Use this guide after inspecting the target and before writing `report.json`.
 ## Contents
 
 - [Content order](#content-order)
-- [Understand mode contracts](#understand-mode-contracts)
-- [Professional mode contracts](#professional-mode-contracts)
+- [First-use contract](#first-use-contract)
+- [Section contracts](#section-contracts)
 - [Plain-language limits](#plain-language-limits)
 - [Final self-check](#final-self-check)
 
-The report has two reading modes that use the same analysis.
+The report has one complete reading path. Lead with plain conclusions, then keep exact dependencies, uncertainty, alternatives, coverage, and evidence available in the same document.
 
-- `understand`: the default, short explanation for a reader who does not know how Skills are built.
-- `professional`: the complete analysis, including dependencies, uncertainty, alternatives, coverage, and evidence.
-
-The report should help a reader answer three questions:
+The report should help a reader answer four questions:
 
 1. What does this Skill help me finish?
-2. What actually happens when it runs?
-3. Should I use it, learn from it, or choose something else?
+2. How do I start using it, and what setup is still missing?
+3. What actually happens when it runs?
+4. Should I use it, learn from it, or choose something else?
 
 ## Content order
 
 Write conclusions before implementation detail:
 
 1. outcome and audience
-2. problem and boundary
-3. trigger examples
-4. execution journey
-5. files and dependencies
-6. strengths, limitations, and lessons
-7. alternatives and verdict
-8. evidence and coverage
+2. first-use readiness and actions
+3. problem and boundary
+4. trigger examples
+5. execution journey
+6. files and dependencies
+7. strengths, limitations, and lessons
+8. alternatives and verdict
+9. evidence and coverage
 
-## Understand mode contracts
+## First-use contract
 
-The default mode has six chapters.
-
-### Meet it
-
-- Open with one sentence that names the tool type and the problem it solves.
-- Answer input, action, and output in one glance.
-- Use ordinary words before file or tool names.
-- Do not show global confidence in the opening.
-
-### When it steps in
-
-- Reuse the professional trigger examples.
-- Include one clear match, one non-trigger, and one request that needs more context.
-- Explain the decision and the signal that led to it.
-
-### One concrete task
-
-- Use one representative user request.
-- Merge the professional workflow into two to five meaningful stages.
-- Name stages by the work itself, not by generic numbers.
-- Each stage needs a plain explanation and a visible result.
-
-### What it contains
-
-- Show the actual inspected file tree.
-- Explain every visible node with a plain name and role.
-- Select `SKILL.md` by default when it exists.
-- Only show folders and files that exist.
-- Label incomplete inspection next to the tree.
-
-### What is worth learning
-
-- Show at most three lessons.
-- Assign each lesson one transfer label: `direct`, `adapt`, or `caution`.
-- Use the professional lesson text and evidence. Do not invent a second lesson.
-- In understand mode, name the action in everyday language before naming the pattern.
-- Prefer `ask one question at a time` over `progressive input collection`, and explain technical names only in professional mode.
-
-### Before using it
-
-- Show at most three high-priority limitations.
-- Show the impact and the action first.
-- Put the supporting reason in a native disclosure labelled `Why this conclusion`.
-- Keep unverified runtime behavior explicitly unverified.
+- State whether the Skill is ready, needs setup, is incomplete, or cannot be confirmed.
+- Turn installation, input, authorization, and trigger evidence into one to five ordered actions.
+- Show only actions the reader really needs.
+- Mark every action required or optional.
+- Cite every factual action.
+- Provide one natural first request when evidence supports it.
+- Put missing commands, versions, paths, permissions, and data-handling rules in `unknowns`.
+- Never invent an installation command.
+- Keep the complete dependency explanation in the dependencies chapter.
 
 ## Section contracts
 
 ### Summary
 
 - Write one natural sentence that names the tool type and the recurring problem it solves.
-- Leave input, transformation, and output to the three-part flow directly below it.
+- Keep the audience, first input, and final output visible directly below it.
 - Name a concrete audience, not `everyone`.
 - Describe the repeated problem without marketing language.
 - Write a balanced verdict in one or two sentences.
@@ -169,7 +133,7 @@ The default mode has six chapters.
 - When either is required, state what the user must do before use.
 - Render setup needs as text labels so meaning does not depend on color.
 
-### Dense professional sections
+### Dense sections
 
 - Let short trigger examples form two columns when space allows.
 - Keep workflow order visible, but collapse per-step input, output, and evidence by default.
@@ -213,6 +177,7 @@ Before rendering, confirm:
 - lessons are transferable
 - alternatives state the research boundary
 - named competitors have a source link
-- understand mode is shorter than the professional report
+- first-use status agrees with dependency setup requirements
+- first-use actions are evidence-backed and ordered
 - the structure tree matches the inspected file inventory
 - every referenced evidence ID exists

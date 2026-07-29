@@ -54,10 +54,11 @@ Use the inventory as a map, then read only the files needed to explain the Skill
 
 Create one JSON document that follows [report-schema.md](references/report-schema.md).
 
-The JSON is the single source for two reading modes:
+The JSON is the single source for one complete report:
 
-- Build `understand` as a concise projection for ordinary readers.
-- Keep the full analysis in the existing professional collections.
+- Build `first_use` from installation, dependency, authorization, input, and trigger evidence.
+- State whether the analyzed Skill is ready, needs setup, is incomplete, or cannot be confirmed.
+- Never invent an installation command, path, version, or permission.
 - Build `structure` from the actual inspected file inventory.
 - Do not invent conventional folders that are absent.
 - Default the structure selection to `SKILL.md` when it exists.
@@ -65,22 +66,23 @@ The JSON is the single source for two reading modes:
 Explain, in this order:
 
 1. One natural sentence naming the tool type and the recurring problem it solves.
-2. Who benefits and what decision becomes easier.
-3. The situations that should trigger it.
-4. The end-to-end execution journey.
-5. The files and components that make it work.
-6. Required and optional dependencies, tools, permissions, and data movement.
-7. Strengths and design highlights.
-8. Limitations, risks, and uncertain claims.
-9. Reusable lessons for Skill authors.
-10. Competitors, substitutes, or adjacent approaches.
-11. A short verdict and sensible next actions.
+2. How a new user starts, what must be installed or authorized, and what remains unknown.
+3. Who benefits and what decision becomes easier.
+4. The situations that should trigger it.
+5. The end-to-end execution journey.
+6. The files and components that make it work.
+7. Required and optional dependencies, tools, permissions, and data movement.
+8. Strengths and design highlights.
+9. Limitations, risks, and uncertain claims.
+10. Reusable lessons for Skill authors.
+11. Competitors, substitutes, or adjacent approaches.
+12. A short verdict and sensible next actions.
 
 Keep each idea short. Prefer everyday words, concrete verbs, and examples. Preserve exact technical names only when they help the reader verify a claim.
 
 For every dependency, set explicit `setup.authorization` and `setup.installation` booleans. When either is true, add one short `setup.note` explaining what the user must authorize or install.
 
-Group the understand-mode task story into no more than five meaningful stages. Reuse the same workflow, lessons, limitations, and evidence instead of writing a second independent verdict.
+Keep `first_use.steps` between one and five real actions. Give each step at least one evidence reference. If the target does not document a setup detail, put that gap in `first_use.unknowns`.
 
 If the user supplied a public GitHub repository URL for the analyzed Skill, copy it into optional `meta.repository_url`. Do not infer a repository URL from unrelated links, and do not expose a private repository address without explicit user intent.
 
@@ -129,8 +131,8 @@ Fix every error. Also open the HTML in a browser when possible and inspect:
 - 320px and desktop widths
 - 768px, 1024px, and 1440px widths
 - the fixed light color scheme
-- understand and professional modes
-- trigger, task-story, and structure interactions
+- the first-use steps and the full chapter sequence
+- trigger, workflow, and structure interactions
 - keyboard focus and disclosure controls
 - readable copy with JavaScript disabled
 - no external resource requests

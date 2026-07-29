@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "看懂 Meeting Brief",
+    "title": "Meeting Brief 解读报告",
     "skill_name": "meeting-brief",
     "generated_at": "2026-07-28T16:30:00+08:00",
     "language": "zh-CN",
@@ -23,40 +23,34 @@
       "需要复杂项目管理同步的场景"
     ]
   },
-  "understand": {
-    "input": "一份已经存在的会议笔记",
-    "action": "找出决定、负责人、日期和未解决问题，并套用固定格式",
-    "output": "一份可直接复制和跟进的 Markdown 简报",
-    "story_title": "把一次项目会议交给它整理",
-    "story_request": "请把这份会议笔记整理成跟进简报。",
-    "story": [
+  "first_use": {
+    "status": "ready",
+    "status_text": "只要准备好一份会议笔记就能开始；Python 和日历权限只在需要日期处理时使用。",
+    "steps": [
       {
-        "title": "找出关键信息",
-        "plain": "它从笔记中寻找决定、问题、负责人和日期。",
-        "result": "得到四类待整理信息。",
-        "workflow_indexes": [0]
+        "title": "准备会议笔记",
+        "action": "提供已经存在的会议笔记，尽量保留决定、负责人、日期和未解决问题。",
+        "kind": "prepare",
+        "required": true,
+        "evidence_ids": ["ev-overview", "ev-boundary"]
       },
       {
-        "title": "套用简报结构",
-        "plain": "它按照参考文件组织内容，避免每次输出格式不同。",
-        "result": "得到结构统一的简报草稿。",
-        "workflow_indexes": [1]
+        "title": "按需准备日期工具",
+        "action": "只有需要规范日期时才准备 Python 3；需要核对日历时再授权读取可见事件。",
+        "kind": "authorize",
+        "required": false,
+        "evidence_ids": ["ev-script", "ev-calendar"]
       },
       {
-        "title": "按需核对日期",
-        "plain": "只有需要时才规范日期；有日历权限时再做核对。",
-        "result": "日期来源和可信度更清楚。",
-        "workflow_indexes": [2, 3]
-      },
-      {
-        "title": "交付可编辑简报",
-        "plain": "它输出 Markdown，方便继续修改、发送或放进项目记录。",
-        "result": "得到可直接跟进的短简报。",
-        "workflow_indexes": [4]
+        "title": "发送第一次请求",
+        "action": "发送“帮我总结这次会议”，并附上会议笔记。",
+        "kind": "start",
+        "required": true,
+        "evidence_ids": ["ev-description"]
       }
     ],
-    "lesson_indexes": [0, 1, 2],
-    "limitation_indexes": [0, 1, 2]
+    "first_prompt": "帮我总结这次会议",
+    "unknowns": []
   },
   "structure": {
     "root_label": "meeting-brief/",

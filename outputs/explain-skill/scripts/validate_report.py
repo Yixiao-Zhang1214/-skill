@@ -13,13 +13,8 @@ from typing import Any
 
 
 REQUIRED_IDS = {
-    "u-summary",
-    "u-triggers",
-    "u-story",
-    "u-structure",
-    "u-lessons",
-    "u-cautions",
     "summary",
+    "first-use",
     "problem",
     "triggers",
     "workflow",
@@ -81,14 +76,10 @@ class ReportParser(HTMLParser):
         self.h1_count = 0
         self.section_stack: list[str] = []
         self.section_text: dict[str, list[str]] = {}
-        self.mode_buttons: set[str] = set()
-        self.mode_panels: set[str] = set()
-        self.mode_navs: set[str] = set()
-        self.mode_panels_hidden_in_source: list[str] = []
-        self.trigger_choices = 0
-        self.story_choices = 0
-        self.structure_choices = 0
-        self.structure_fallback_items = 0
+        self.mode_buttons = 0
+        self.mode_panels = 0
+        self.mode_navs = 0
+        self.first_use_steps = 0
         self.journey_steps = 0
         self.journey_indexes: list[str] = []
         self.journey_disclosures = 0
@@ -100,10 +91,6 @@ class ReportParser(HTMLParser):
         self.summary_marks = 0
         self.setup_badges = 0
         self.required_setup_badges = 0
-        self.understand_flow_items = 0
-        self.understand_lessons = 0
-        self.understand_cautions = 0
-        self.understand_caution_proofs = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -128,22 +115,13 @@ class ReportParser(HTMLParser):
         if attributes.get("id"):
             self.ids.append(attributes["id"])
         if attributes.get("data-mode-button"):
-            self.mode_buttons.add(attributes["data-mode-button"])
+            self.mode_buttons += 1
         if attributes.get("data-mode-panel"):
-            mode = attributes["data-mode-panel"]
-            self.mode_panels.add(mode)
-            if "hidden" in attributes:
-                self.mode_panels_hidden_in_source.append(mode)
+            self.mode_panels += 1
         if attributes.get("data-mode-nav"):
-            self.mode_navs.add(attributes["data-mode-nav"])
-        if "data-trigger-choice" in attributes:
-            self.trigger_choices += 1
-        if "data-story-choice" in attributes:
-            self.story_choices += 1
-        if "data-structure-choice" in attributes:
-            self.structure_choices += 1
-        if "u-structure-fallback-item" in attributes.get("class", "").split():
-            self.structure_fallback_items += 1
+            self.mode_navs += 1
+        if "first-use-step" in attributes.get("class", "").split():
+            self.first_use_steps += 1
         if "journey-step" in attributes.get("class", "").split():
             self.journey_steps += 1
         classes = attributes.get("class", "").split()
@@ -163,14 +141,6 @@ class ReportParser(HTMLParser):
             self.summary_marks += 1
         if "setup-badge" in classes:
             self.setup_badges += 1
-        if "u-flow-item" in classes:
-            self.understand_flow_items += 1
-        if "u-lesson" in classes:
-            self.understand_lessons += 1
-        if "u-caution-item" in classes:
-            self.understand_cautions += 1
-        if "u-caution-proof" in classes:
-            self.understand_caution_proofs += 1
         if attributes.get("data-requires-authorization") == "true":
             self.required_setup_badges += 1
         if attributes.get("data-requires-installation") == "true":
@@ -279,57 +249,33 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     )
     if empty_sections:
         errors.append(f"required sections have no static text: {', '.join(empty_sections)}")
-    expected_modes = {"understand", "professional"}
-    if parser.mode_buttons != expected_modes:
-        errors.append("mode switch must provide understand and professional buttons")
-    if parser.mode_panels != expected_modes:
-        errors.append("report must provide understand and professional panels")
-    if parser.mode_navs != expected_modes:
-        errors.append("chapter navigation must provide both mode-specific lists")
-    if parser.mode_panels_hidden_in_source:
-        errors.append(
-            "mode panels must not be hidden before JavaScript runs: "
-            + ", ".join(parser.mode_panels_hidden_in_source)
-        )
-    if parser.trigger_choices < 3:
-        errors.append("understand mode needs at least three trigger choices")
-    if not 2 <= parser.story_choices <= 5:
-        errors.append("understand mode needs two to five task-story choices")
-    if parser.structure_choices < 1:
-        errors.append("understand mode needs a selectable structure tree")
-    if parser.structure_fallback_items < 1:
-        errors.append("understand mode needs no-JavaScript structure disclosures")
+    if parser.mode_buttons or parser.mode_panels or parser.mode_navs:
+        errors.append("single report must not contain mode-switching controls or panels")
+    if not 1 <= parser.first_use_steps <= 5:
+        errors.append("first-use chapter needs one to five ordered steps")
     expected_journey_indexes = [
         str(index) for index in range(1, parser.journey_steps + 1)
     ]
     if parser.journey_steps < 1:
-        errors.append("professional workflow needs at least one journey step")
+        errors.append("workflow needs at least one journey step")
     elif parser.journey_indexes != expected_journey_indexes:
-        errors.append("professional workflow journey indexes must be continuous")
+        errors.append("workflow journey indexes must be continuous")
     if parser.journey_disclosures != parser.journey_steps:
-        errors.append("every professional workflow step needs one detail disclosure")
+        errors.append("every workflow step needs one detail disclosure")
     if parser.file_groups < 1:
-        errors.append("professional components need at least one collapsible file group")
+        errors.append("components need at least one collapsible file group")
     if parser.open_file_groups:
         errors.append("professional component groups must be collapsed by default")
     if parser.evidence_groups < 1:
-        errors.append("professional evidence needs at least one source group")
+        errors.append("evidence needs at least one source group")
     if parser.evidence_items < 1:
-        errors.append("professional evidence needs at least one evidence item")
+        errors.append("evidence needs at least one evidence item")
     if parser.open_evidence_groups:
         errors.append("professional evidence source groups must be collapsed by default")
     if parser.summary_marks:
-        errors.append("professional summary must not use decorative mark tiles")
+        errors.append("summary must not use decorative mark tiles")
     if parser.setup_badges != parser.required_setup_badges:
         errors.append("dependency setup badges do not match setup requirements")
-    if parser.understand_flow_items != 3:
-        errors.append("understand summary needs exactly three independent flow items")
-    if not 1 <= parser.understand_lessons <= 3:
-        errors.append("understand mode needs one to three lesson cards")
-    if not 1 <= parser.understand_cautions <= 3:
-        errors.append("understand mode needs one to three caution cards")
-    if parser.understand_caution_proofs != parser.understand_cautions:
-        errors.append("every understand caution needs one reasoning disclosure")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -346,8 +292,8 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     css = "\n".join(parser.styles)
     if CSS_EXTERNAL_RE.search(css):
         errors.append("CSS contains an external @import or URL")
-    if not re.search(r"\.u-flow-item:hover\b", css):
-        errors.append("understand summary flow needs a hover reading state")
+    if not re.search(r"\.first-use-step\b", css):
+        errors.append("first-use chapter needs ordered step styling")
     if "repeat(auto-fit, minmax(300px, 1fr))" not in css:
         errors.append("professional triggers need an adaptive grid")
     if "grid-template-columns: repeat(2, minmax(0, 1fr))" not in css:
@@ -410,17 +356,14 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "ids": len(parser.ids),
             "local_anchors": len(parser.anchors),
             "runtime_resources": len(parser.resources),
-            "mode_buttons": len(parser.mode_buttons),
-            "structure_choices": parser.structure_choices,
+            "mode_buttons": parser.mode_buttons,
+            "first_use_steps": parser.first_use_steps,
             "journey_steps": parser.journey_steps,
             "journey_disclosures": parser.journey_disclosures,
             "file_groups": parser.file_groups,
             "evidence_groups": parser.evidence_groups,
             "evidence_items": parser.evidence_items,
             "setup_badges": parser.setup_badges,
-            "understand_flow_items": parser.understand_flow_items,
-            "understand_lessons": parser.understand_lessons,
-            "understand_cautions": parser.understand_cautions,
         },
     }
 

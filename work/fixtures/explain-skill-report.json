@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "看懂 Explain Skill",
+    "title": "Explain Skill 解读报告",
     "skill_name": "explain-skill",
     "generated_at": "2026-07-29T15:00:00+08:00",
     "language": "zh-CN",
@@ -24,40 +24,34 @@
       "替代深入的安全审计和受控测试"
     ]
   },
-  "understand": {
-    "input": "一个 Skill 目录、SKILL.md 或 ZIP 压缩包",
-    "action": "只读检查文件，解释用途、流程、结构、依赖和风险",
-    "output": "一份可离线打开、能追溯证据的 HTML 说明书",
-    "story_title": "把 Explain Skill 交给它解读",
-    "story_request": "帮我看懂这个 Skill 是做什么的，它怎么工作，有什么需要注意。",
-    "story": [
+  "first_use": {
+    "status": "ready",
+    "status_text": "准备好一个 Skill 目录、SKILL.md 或安全解压后的文件后即可开始；竞品研究和浏览器检查属于可选增强。",
+    "steps": [
       {
-        "title": "先安全解析输入",
-        "plain": "它安全处理 ZIP，并找到唯一的 Skill 根目录，避免越界文件混进报告。",
-        "result": "得到一个明确、受限的分析对象。",
-        "workflow_indexes": [0]
+        "title": "准备要分析的 Skill",
+        "action": "提供一个明确的 Skill 根目录、SKILL.md，或已经安全解压的 Skill 文件。",
+        "kind": "prepare",
+        "required": true,
+        "evidence_ids": ["ev-resolve", "ev-safety"]
       },
       {
-        "title": "只读建立文件清单",
-        "plain": "它列出真实存在的文件，记录哪些内容读过、跳过或被截断。",
-        "result": "得到文件地图和检查覆盖范围。",
-        "workflow_indexes": [1, 2]
+        "title": "按需启用竞品研究",
+        "action": "如果需要比较外部方案，启用竞品研究 Skill 或浏览能力，并授权访问公开网页。",
+        "kind": "authorize",
+        "required": false,
+        "evidence_ids": ["ev-research", "ev-research-privacy"]
       },
       {
-        "title": "把文件翻译成白话",
-        "plain": "它从说明、脚本和参考资料中提炼用途、工作顺序、依赖和边界。",
-        "result": "得到一份带证据引用的结构化分析。",
-        "workflow_indexes": [3, 4]
-      },
-      {
-        "title": "生成并检查说明书",
-        "plain": "固定脚本把分析渲染为 HTML，再检查章节、锚点和离线性。",
-        "result": "交付一份浏览器可直接打开的报告。",
-        "workflow_indexes": [5, 6]
+        "title": "发送第一次请求",
+        "action": "发送“帮我看懂这个 Skill 是做什么的”，并把目标 Skill 交给它分析。",
+        "kind": "start",
+        "required": true,
+        "evidence_ids": ["ev-purpose"]
       }
     ],
-    "lesson_indexes": [0, 1, 2],
-    "limitation_indexes": [0, 1, 2]
+    "first_prompt": "帮我看懂这个 Skill 是做什么的",
+    "unknowns": []
   },
   "structure": {
     "root_label": "explain-skill/",

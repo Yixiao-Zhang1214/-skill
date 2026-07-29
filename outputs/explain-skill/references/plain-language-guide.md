@@ -74,14 +74,14 @@ Open each chapter with:
 
 Do not begin every chapter with a label, number, or definition.
 
-## Two reading levels
+## One reading path
 
-Write each fact once, then choose how much of it to expose.
+Write each fact once, then use progressive disclosure inside the same report.
 
-- In understand mode, lead with what the reader gives, what happens, and what comes back.
-- In professional mode, keep exact paths, dependencies, confidence, evidence, and inspection limits.
+- Lead with what the reader needs to decide or do.
+- Keep exact paths, dependencies, confidence, evidence, and inspection limits nearby or inside native disclosures.
 - Do not simplify by removing a boundary that would change the reader's decision.
-- Do not repeat the complete professional paragraph in the short mode.
+- Put advanced detail on demand instead of repeating the conclusion in another mode.
 
 ## Explaining a file tree
 

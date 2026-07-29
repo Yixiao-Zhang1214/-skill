@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
-    "understand",
+    "first_use",
     "structure",
     "triggers",
     "workflow",
@@ -45,6 +45,14 @@ STRUCTURE_KINDS = {
 RESEARCH_PERFORMED = {"performed", "complete", "completed", "researched"}
 ALTERNATIVE_CATEGORIES = {"direct", "competitor", "substitute", "adjacent"}
 VALIDATION_STATUSES = {"passed", "partial", "failed", "not_performed"}
+FIRST_USE_STATUSES = {"ready", "needs_setup", "incomplete", "unknown"}
+FIRST_USE_STEP_KINDS = {
+    "environment",
+    "install",
+    "prepare",
+    "authorize",
+    "start",
+}
 HTML_RE = re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
 EVIDENCE_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 VAGUE_PRAISE_RE = re.compile(
@@ -183,11 +191,11 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     if not isinstance(summary, dict):
         errors.append("summary must be an object")
         summary = {}
-    understand = data.get("understand")
+    first_use = data.get("first_use")
     structure = data.get("structure")
-    if not isinstance(understand, dict):
-        errors.append("understand must be an object")
-        understand = {}
+    if not isinstance(first_use, dict):
+        errors.append("first_use must be an object")
+        first_use = {}
     if not isinstance(structure, dict):
         errors.append("structure must be an object")
         structure = {}
@@ -211,30 +219,35 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         elif len(values) > 4:
             warnings.append(f"summary.{field} is long; prefer two or three items")
 
-    add_missing(
-        errors,
-        understand,
-        ("input", "action", "output", "story_title", "story_request"),
-        "understand",
-    )
-    story = objects(understand.get("story"))
-    if not isinstance(understand.get("story"), list):
-        errors.append("understand.story must be an array")
-    elif not 2 <= len(story) <= 5:
-        errors.append("understand.story must contain two to five grouped stages")
-    for index, item in enumerate(story):
-        path = f"understand.story[{index}]"
-        add_missing(errors, item, ("title", "plain", "result"), path)
-        workflow_indexes = item.get("workflow_indexes")
-        if not isinstance(workflow_indexes, list) or not workflow_indexes:
-            errors.append(f"{path}.workflow_indexes must be a non-empty array")
-        elif any(
-            not isinstance(value, int) or isinstance(value, bool) or value < 0
-            for value in workflow_indexes
-        ):
-            errors.append(f"{path}.workflow_indexes must contain non-negative integers")
-        elif len(set(workflow_indexes)) != len(workflow_indexes):
-            errors.append(f"{path}.workflow_indexes must be unique")
+    add_missing(errors, first_use, ("status", "status_text"), "first_use")
+    first_use_status = text(first_use.get("status")).lower()
+    if first_use_status not in FIRST_USE_STATUSES:
+        errors.append(
+            f"first_use.status must be one of {sorted(FIRST_USE_STATUSES)}"
+        )
+    first_use_steps = objects(first_use.get("steps"))
+    if not isinstance(first_use.get("steps"), list):
+        errors.append("first_use.steps must be an array")
+    elif not 1 <= len(first_use_steps) <= 5:
+        errors.append("first_use.steps must contain one to five ordered steps")
+    for index, item in enumerate(first_use_steps):
+        path = f"first_use.steps[{index}]"
+        add_missing(errors, item, ("title", "action", "kind"), path)
+        kind = text(item.get("kind")).lower()
+        if kind not in FIRST_USE_STEP_KINDS:
+            errors.append(
+                f"{path}.kind must be one of {sorted(FIRST_USE_STEP_KINDS)}"
+            )
+        if not isinstance(item.get("required"), bool):
+            errors.append(f"{path}.required must be a boolean")
+        if not isinstance(item.get("evidence_ids"), list):
+            errors.append(f"{path}.evidence_ids must be an array")
+        elif not strings(item.get("evidence_ids")):
+            errors.append(f"{path}.evidence_ids must cite at least one source")
+    if not isinstance(first_use.get("first_prompt"), str):
+        errors.append("first_use.first_prompt must be a string")
+    if not isinstance(first_use.get("unknowns"), list):
+        errors.append("first_use.unknowns must be an array")
 
     confidence = text(meta.get("confidence") or "unknown").lower()
     if confidence not in CONFIDENCE_VALUES:
@@ -343,14 +356,6 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         add_missing(errors, item, ("action", "purpose", "input", "output"), path)
         if "optional" not in item or not isinstance(item.get("optional"), bool):
             errors.append(f"{path}.optional must be a boolean")
-    for index, item in enumerate(story):
-        for workflow_index in item.get("workflow_indexes", []):
-            if isinstance(workflow_index, int) and workflow_index >= len(workflow):
-                errors.append(
-                    f"understand.story[{index}].workflow_indexes contains "
-                    f"out-of-range index {workflow_index}"
-                )
-
     components = collections["components"]
     if not components:
         errors.append("components needs at least one meaningful file or group")
@@ -392,6 +397,66 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                 f"{path}.setup.note must explain required authorization or installation"
             )
 
+    def is_required_dependency(item: dict[str, Any]) -> bool:
+        kind = text(item.get("kind")).lower()
+        return (
+            kind == "required"
+            or kind.startswith("required_")
+            or kind.startswith("missing_required")
+            or kind in {"runtime", "core", "required_tool"}
+        )
+
+    required_dependencies = [
+        item for item in dependencies if is_required_dependency(item)
+    ]
+    requires_installation = any(
+        isinstance(item.get("setup"), dict)
+        and item["setup"].get("installation") is True
+        for item in required_dependencies
+    )
+    requires_authorization = any(
+        isinstance(item.get("setup"), dict)
+        and item["setup"].get("authorization") is True
+        for item in required_dependencies
+    )
+    has_missing_required_capability = any(
+        text(item.get("kind")).lower().startswith("missing_required")
+        for item in dependencies
+    )
+    has_required_install_step = any(
+        text(item.get("kind")).lower() == "install"
+        and item.get("required") is True
+        for item in first_use_steps
+    )
+    has_required_authorize_step = any(
+        text(item.get("kind")).lower() == "authorize"
+        and item.get("required") is True
+        for item in first_use_steps
+    )
+    if requires_installation and not has_required_install_step:
+        errors.append(
+            "first_use.steps needs a required install step for required dependencies"
+        )
+    if requires_authorization and not has_required_authorize_step:
+        errors.append(
+            "first_use.steps needs a required authorize step for required dependencies"
+        )
+    if has_missing_required_capability and first_use_status != "incomplete":
+        errors.append(
+            "first_use.status must be incomplete when a required capability is missing"
+        )
+    if (
+        first_use_status == "ready"
+        and (requires_installation or requires_authorization)
+    ):
+        errors.append(
+            "first_use.status cannot be ready while required setup is outstanding"
+        )
+    if first_use_steps and not any(
+        text(item.get("kind")).lower() == "start" for item in first_use_steps
+    ):
+        warnings.append("first_use.steps should end with a start action")
+
     for name in ("strengths", "limitations", "lessons"):
         items = collections[name]
         if not items:
@@ -414,29 +479,6 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                     item,
                     ("pattern", "copy_when", "caution"),
                     f"{name}[{index}]",
-                )
-
-    for field, collection_name in (
-        ("lesson_indexes", "lessons"),
-        ("limitation_indexes", "limitations"),
-    ):
-        indexes = understand.get(field)
-        if not isinstance(indexes, list):
-            errors.append(f"understand.{field} must be an array")
-            continue
-        if len(indexes) > 3:
-            errors.append(f"understand.{field} may contain at most three indexes")
-        if len(set(value for value in indexes if isinstance(value, int))) != len(indexes):
-            errors.append(f"understand.{field} must contain unique indexes")
-        for value in indexes:
-            if (
-                not isinstance(value, int)
-                or isinstance(value, bool)
-                or value < 0
-                or value >= len(collections[collection_name])
-            ):
-                errors.append(
-                    f"understand.{field} contains out-of-range index {value!r}"
                 )
 
     add_missing(errors, structure, ("root_label", "completeness", "default_node_id"), "structure")
@@ -636,6 +678,9 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             if not ids:
                 warnings.append(f"{name}[{index}] has no evidence_ids")
             referenced.update(ids)
+    for index, item in enumerate(first_use_steps):
+        ids = strings(item.get("evidence_ids"))
+        referenced.update(ids)
     for index, node in enumerate(nodes):
         ids = strings(node.get("evidence_ids"))
         if text(node.get("node_type")).lower() == "file" and not ids:

@@ -116,48 +116,6 @@
       justify-content: space-between;
     }
 
-    .mode-switch {
-      display: none;
-      flex: 0 0 auto;
-      padding: 3px;
-      background: var(--surface-muted);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
-    .js .mode-switch {
-      display: inline-flex;
-    }
-
-    .mode-switch button {
-      min-width: 68px;
-      min-height: 36px;
-      padding: 6px 12px;
-      color: var(--muted);
-      background: transparent;
-      border: 0;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: .76rem;
-      font-weight: 650;
-      white-space: nowrap;
-      transition:
-        color var(--motion),
-        background-color var(--motion),
-        box-shadow var(--motion),
-        transform var(--motion);
-    }
-
-    .mode-switch button[aria-pressed="true"] {
-      color: var(--accent-ink);
-      background: var(--surface);
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 12%, transparent);
-    }
-
-    .mode-switch button:active {
-      transform: scale(.98);
-    }
-
     .skill-kicker {
       margin: 0 0 3px;
       color: var(--accent-ink);
@@ -300,17 +258,6 @@
       list-style: none;
     }
 
-    .chapter-nav .nav-mode-label {
-      margin: 12px 9px 5px;
-      color: var(--faint);
-      font-size: .66rem;
-      font-weight: 650;
-    }
-
-    .js .chapter-nav .nav-mode-label {
-      display: none;
-    }
-
     .chapter-nav a {
       display: block;
       margin: 2px 0;
@@ -364,27 +311,6 @@
       min-width: 0;
     }
 
-    .mode-fallback-title {
-      margin: 34px 0 0;
-      padding-bottom: 12px;
-      color: var(--accent-ink);
-      border-bottom: 1px solid var(--line-strong);
-      font-size: .82rem;
-    }
-
-    .js .mode-fallback-title {
-      display: none;
-    }
-
-    .report-mode {
-      min-width: 0;
-    }
-
-    .js [data-mode-panel][hidden],
-    .js [data-mode-nav][hidden] {
-      display: none !important;
-    }
-
     .chapter {
       padding: 50px 0 56px;
       border-bottom: 1px solid var(--line);
@@ -418,676 +344,192 @@
       line-height: 1.35;
     }
 
-    .u-lead {
-      max-width: 34em;
-      margin: 0 0 24px;
-      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
-      font-weight: 620;
-      letter-spacing: -.025em;
-      line-height: 1.42;
-    }
-
-    .u-flow {
+    .summary-lead {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin: 0;
+      gap: 24px;
     }
 
-    .u-flow-item {
-      position: relative;
-      min-width: 0;
-      min-height: 132px;
-      padding: 18px 40px 18px 18px;
-      background: var(--surface);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      transition:
-        transform var(--motion),
-        box-shadow var(--motion);
-    }
-
-    .u-flow-head {
-      display: flex;
-      gap: 9px;
-      align-items: center;
-    }
-
-    .u-flow-step {
+    .first-use-overview {
       display: grid;
-      width: 23px;
-      height: 23px;
-      flex: 0 0 23px;
-      place-items: center;
-      color: var(--ink);
-      background: var(--surface-muted);
-      border-radius: 50%;
-      font-size: .68rem;
-      font-weight: 700;
-    }
-
-    .u-flow-label,
-    .u-section-hint,
-    .u-request > span {
-      color: var(--faint);
-      font-size: .7rem;
-      font-weight: 650;
-    }
-
-    .u-flow-label {
-      color: var(--muted);
-    }
-
-    .u-flow-item p {
-      margin: 7px 0 0;
-      color: var(--ink);
-      font-size: .86rem;
-      line-height: 1.5;
-    }
-
-    .u-flow-arrow {
-      position: absolute;
-      top: 50%;
-      right: -22px;
-      z-index: 2;
-      display: grid;
-      width: 30px;
-      height: 30px;
-      place-items: center;
-      color: var(--accent);
-      background: var(--canvas);
-      border-radius: 50%;
-      font-size: .9rem;
-      font-weight: 700;
-      transform: translateY(-50%);
-      transition:
-        color var(--motion),
-        transform var(--motion);
-    }
-
-    .u-flow-item:last-child .u-flow-arrow {
-      right: 14px;
-      color: var(--accent-ink);
-      background: var(--surface-muted);
-    }
-
-    .u-fit-line {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin-top: 18px;
-    }
-
-    .u-fit-line > div {
-      padding-top: 12px;
-      border-top: 2px solid var(--accent);
-    }
-
-    .u-fit-line > div:last-child {
-      border-top-color: var(--line-strong);
-    }
-
-    .u-fit-line strong {
-      font-size: .76rem;
-    }
-
-    .u-fit-line ul {
-      margin: 8px 0 0;
-      padding-left: 1.15rem;
-      color: var(--muted);
-      font-size: .8rem;
-    }
-
-    .u-section-hint {
-      max-width: 58ch;
-      margin: -10px 0 16px;
-      line-height: 1.5;
-    }
-
-    .u-choice-layout,
-    .u-story {
-      display: grid;
-      grid-template-columns: minmax(210px, .82fr) minmax(0, 1.18fr);
-      gap: 18px;
+      grid-template-columns: minmax(150px, .45fr) minmax(0, 1.55fr);
+      gap: 24px;
       align-items: start;
+      padding: 0 0 22px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .u-choice-list,
-    .u-story-tabs {
-      display: none;
-      gap: 8px;
-    }
-
-    .js .u-choice-list,
-    .js .u-story-tabs {
-      display: grid;
-    }
-
-    .u-choice-button,
-    .u-story-tab {
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 12px;
+    .first-use-overview > p {
+      max-width: 68ch;
+      margin: 0;
       color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      cursor: pointer;
-      text-align: left;
-      transition:
-        color var(--motion),
-        background-color var(--motion),
-        border-color var(--motion),
-        box-shadow var(--motion),
-        transform var(--motion);
+      font-size: .86rem;
     }
 
-    .u-choice-button {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
+    .first-use-status {
+      display: grid;
+      gap: 4px;
     }
 
-    .u-choice-button small {
-      flex: 0 0 auto;
-      color: var(--faint);
-      font-size: .64rem;
-    }
-
-    .u-choice-button.is-active,
-    .u-story-tab.is-active {
-      color: var(--accent-ink);
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      box-shadow: var(--shadow);
-    }
-
-    .u-choice-stage,
-    .u-story-stage,
-    .u-structure-stage {
-      min-width: 0;
-    }
-
-    .u-choice-detail,
-    .u-story-detail,
-    .u-structure-detail {
-      min-height: 188px;
-      padding: 22px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-    }
-
-    .u-choice-detail + .u-choice-detail,
-    .u-story-detail + .u-story-detail,
-    .u-structure-detail + .u-structure-detail {
-      margin-top: 12px;
-    }
-
-    .js .u-choice-detail:not(.is-active),
-    .js .u-story-detail:not(.is-active),
-    .js .u-structure-detail:not(.is-active) {
-      display: none;
-    }
-
-    .u-decision,
-    .u-importance {
-      color: var(--accent-ink);
+    .first-use-status > span {
+      color: var(--muted);
       font-size: .7rem;
       font-weight: 650;
     }
 
-    .u-choice-detail[data-kind="non_trigger"] .u-decision {
+    .first-use-status strong {
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+
+    .first-use-overview[data-first-use-status="incomplete"] .first-use-status strong,
+    .first-use-overview[data-first-use-status="unknown"] .first-use-status strong {
       color: var(--risk);
     }
 
-    .u-choice-detail[data-kind="needs_context"] .u-decision {
-      color: var(--muted);
-    }
-
-    .u-choice-detail blockquote {
-      margin: 14px 0 10px;
-      color: var(--ink);
-      font-size: 1.05rem;
-      font-weight: 620;
-    }
-
-    .u-choice-detail p,
-    .u-story-detail p,
-    .u-structure-detail > p {
-      max-width: 58ch;
-      margin: 0;
-      color: var(--muted);
-      font-size: .86rem;
-    }
-
-    .u-request {
-      display: flex;
-      gap: 14px;
-      align-items: baseline;
-      margin-bottom: 24px;
-      padding: 15px 17px;
-      background: var(--accent-soft);
-      border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--line));
-      border-radius: var(--radius);
-    }
-
-    .u-request > span {
-      flex: 0 0 auto;
-      color: var(--accent-ink);
-    }
-
-    .u-request p {
-      margin: 0;
-      font-size: .92rem;
-      font-weight: 580;
-    }
-
-    .u-story-tabs {
-      position: relative;
-    }
-
-    .u-story-tab {
-      position: relative;
-      padding-left: 34px;
-    }
-
-    .u-story-tab::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 15px;
-      width: 7px;
-      height: 7px;
-      background: var(--line-strong);
-      border-radius: 50%;
-      transform: translateY(-50%);
-    }
-
-    .u-story-tab.is-active::before {
-      background: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-
-    .u-story-detail h3,
-    .u-structure-detail h3 {
-      margin-bottom: 10px;
-      font-size: 1.12rem;
-    }
-
-    .u-story-result {
+    .first-use-steps {
       display: grid;
-      gap: 4px;
-      margin-top: 22px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-
-    .u-story-result strong {
-      color: var(--faint);
-      font-size: .7rem;
-    }
-
-    .u-story-result span {
-      color: var(--accent-ink);
-      font-size: .86rem;
-      font-weight: 620;
-    }
-
-    .u-coverage-note {
-      display: inline-block;
-      margin: 0 0 14px;
-      padding: 6px 9px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      border-radius: 6px;
-      font-size: .7rem;
-    }
-
-    .u-coverage-note[data-completeness="complete"] {
-      color: var(--accent-ink);
-      background: var(--accent-soft);
-    }
-
-    .u-structure-interactive {
-      display: none;
-      grid-template-columns: minmax(230px, .84fr) minmax(0, 1.16fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .js .u-structure-interactive {
-      display: grid;
-    }
-
-    .u-tree-panel {
-      min-width: 0;
-      padding: 14px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-    }
-
-    .u-tree-root {
-      margin: 0 0 10px;
-      color: var(--accent-ink);
-      font-family: var(--mono);
-      font-size: .76rem;
-      font-weight: 650;
-      overflow-wrap: anywhere;
-    }
-
-    .u-tree,
-    .u-tree ul {
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    .u-tree ul {
-      margin-left: 15px;
-      padding-left: 9px;
-      border-left: 1px solid var(--line);
-    }
-
-    .u-tree-row {
+    .first-use-step {
       display: grid;
-      grid-template-columns: 28px minmax(0, 1fr);
-      gap: 2px;
-      align-items: stretch;
-      margin: 2px 0;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 16px;
+      min-width: 0;
     }
 
-    .u-tree-toggle,
-    .u-tree-choice {
-      min-height: 40px;
-      color: var(--muted);
-      background: transparent;
-      border: 0;
-      border-radius: 6px;
-      cursor: pointer;
+    .first-use-marker {
+      position: relative;
+      display: flex;
+      justify-content: center;
     }
 
-    .u-tree-toggle {
+    .first-use-marker span {
+      position: relative;
+      z-index: 1;
       display: grid;
-      place-items: center;
-      padding: 0;
-    }
-
-    .u-tree-toggle span {
-      display: inline-block;
-      font-size: 1.05rem;
-      transition: transform var(--motion);
-    }
-
-    .u-tree-toggle[aria-expanded="true"] span {
-      transform: rotate(90deg);
-    }
-
-    .u-tree-spacer {
       width: 28px;
-    }
-
-    .u-tree-choice {
-      display: grid;
-      grid-template-columns: 14px minmax(0, 1fr) auto;
-      gap: 7px;
-      align-items: center;
-      padding: 6px 8px;
-      text-align: left;
-      overflow-wrap: anywhere;
-    }
-
-    .u-tree-choice small {
-      color: var(--faint);
-      font-size: .6rem;
-    }
-
-    .u-tree-choice.is-active {
-      color: var(--accent-ink);
-      background: var(--accent-soft);
-      font-weight: 650;
-    }
-
-    .u-tree-kind {
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: .72rem;
-    }
-
-    .u-structure-detail {
-      min-height: 280px;
-    }
-
-    .u-structure-detail-head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .u-structure-detail-head code {
-      max-width: 100%;
-      color: var(--faint);
-      font-size: .68rem;
-      overflow-wrap: anywhere;
-    }
-
-    .u-relations {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-top: 24px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-
-    .u-relations strong {
-      width: 100%;
-      color: var(--faint);
-      font-size: .68rem;
-    }
-
-    .u-relations code {
-      max-width: 100%;
-      padding: 3px 6px;
-      color: var(--accent-ink);
-      background: var(--accent-soft);
-      border-radius: 5px;
-      font-size: .67rem;
-      overflow-wrap: anywhere;
-    }
-
-    .u-structure-fallback {
-      display: grid;
-      gap: 8px;
-    }
-
-    .js .u-structure-fallback {
-      display: none;
-    }
-
-    .u-structure-fallback-item {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .u-structure-fallback-item summary {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      cursor: pointer;
-      font-weight: 650;
-    }
-
-    .u-structure-fallback-item summary code {
-      color: var(--accent-ink);
-      font-size: .72rem;
-    }
-
-    .u-structure-fallback-item > p {
-      color: var(--muted);
-      font-size: .82rem;
-    }
-
-    .u-lessons {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-    }
-
-    .u-lesson {
-      min-width: 0;
-      padding: 18px;
-      background: var(--surface);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .u-lesson > span {
-      display: inline-block;
-      padding: 4px 8px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      border-radius: 999px;
-      font-size: .68rem;
-      font-weight: 650;
-    }
-
-    .u-lesson[data-transfer="caution"] > span {
-      color: var(--muted);
-    }
-
-    .u-lesson h3 {
-      margin: 7px 0;
-    }
-
-    .u-lesson p {
-      margin: 0 0 10px;
-      color: var(--ink);
-      font-size: .84rem;
-    }
-
-    .u-lesson small {
-      color: var(--muted);
-      font-size: .72rem;
-      line-height: 1.55;
-    }
-
-    .u-cautions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-    }
-
-    .u-caution-item {
-      min-width: 0;
-      padding: 18px;
-      background: var(--surface);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .u-caution-head {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-
-    .u-caution-index {
-      display: grid;
-      width: 24px;
-      height: 24px;
-      flex: 0 0 24px;
+      height: 28px;
       place-items: center;
-      color: var(--risk);
-      background: color-mix(in srgb, var(--risk) 10%, var(--surface));
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
       border-radius: 50%;
-      font-size: .68rem;
+      font-size: .72rem;
       font-weight: 700;
     }
 
-    .u-caution-item h3 {
-      padding-top: 1px;
-      color: var(--ink);
+    .first-use-marker::after {
+      position: absolute;
+      top: 28px;
+      bottom: 0;
+      width: 1px;
+      content: "";
+      background: var(--line);
     }
 
-    .u-caution-answer {
-      margin-top: 18px;
+    .first-use-step:last-child .first-use-marker::after {
+      display: none;
     }
 
-    .u-caution-answer > span {
+    .first-use-content {
+      min-width: 0;
+      padding: 1px 0 22px;
+    }
+
+    .first-use-step + .first-use-step .first-use-content {
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .first-use-step + .first-use-step .first-use-marker span {
+      margin-top: 19px;
+    }
+
+    .first-use-step + .first-use-step .first-use-marker::after {
+      top: 47px;
+    }
+
+    .first-use-step-head {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .first-use-requirement {
+      flex: 0 0 auto;
       color: var(--muted);
-      font-size: .66rem;
+      font-size: .68rem;
       font-weight: 650;
     }
 
-    .u-caution-answer p {
-      margin: 4px 0 0;
+    .first-use-content > p {
+      max-width: 70ch;
+      margin: 6px 0 10px;
       color: var(--muted);
-      font-size: .78rem;
-      line-height: 1.5;
+      font-size: .84rem;
     }
 
-    .u-caution-action {
-      padding: 12px;
-      background: var(--surface-muted);
-      border-radius: 8px;
+    .first-use-prompt {
+      display: grid;
+      grid-template-columns: minmax(140px, .45fr) minmax(0, 1.55fr);
+      gap: 24px;
+      align-items: baseline;
+      margin-top: 6px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
     }
 
-    .u-caution-action p {
+    .first-use-prompt > span {
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 650;
+    }
+
+    .first-use-prompt p {
+      margin: 0;
       color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+      user-select: all;
     }
 
-    .u-caution-proof {
+    .first-use-unknowns {
       margin-top: 14px;
       padding-top: 10px;
       border-top: 1px solid var(--line);
     }
 
-    .u-caution-proof summary {
+    .first-use-unknowns summary {
       display: flex;
       min-height: 40px;
       gap: 10px;
       align-items: center;
-      justify-content: space-between;
       color: var(--muted);
       cursor: pointer;
-      font-size: .72rem;
+      font-size: .76rem;
       font-weight: 650;
-      list-style: none;
     }
 
-    .u-caution-proof summary::-webkit-details-marker {
-      display: none;
+    .first-use-unknowns summary span {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      background: var(--surface-muted);
+      border-radius: 50%;
+      font-size: .68rem;
     }
 
-    .u-caution-proof summary::after {
-      content: "›";
-      color: var(--faint);
-      font-size: 1rem;
-      transform: rotate(90deg);
-      transition: transform var(--motion);
-    }
-
-    .u-caution-proof[open] summary::after {
-      transform: rotate(-90deg);
-    }
-
-    .u-caution-proof p {
+    .first-use-unknowns ul {
       margin: 8px 0 0;
       color: var(--muted);
-      font-size: .74rem;
-      line-height: 1.55;
-    }
-
-    .summary-lead {
-      display: grid;
-      gap: 24px;
+      font-size: .8rem;
     }
 
     .one-liner {
@@ -1960,12 +1402,7 @@
     .state,
     .trigger-item,
     .dependency,
-    .alternative,
-    .u-choice-detail,
-    .u-story-detail,
-    .u-structure-detail,
-    .u-lesson,
-    .u-caution-item {
+    .alternative {
       transition:
         transform var(--motion),
         box-shadow var(--motion),
@@ -1989,21 +1426,6 @@
     }
 
     @media (hover: hover) and (pointer: fine) {
-      .u-flow-item:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-hover);
-      }
-
-      .u-flow-item:hover .u-flow-arrow {
-        transform: translate(3px, -50%);
-      }
-
-      .u-lesson:hover,
-      .u-caution-item:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-hover);
-      }
-
       .summary-fact:hover,
       .state:hover,
       .trigger-item:hover,
@@ -2030,20 +1452,6 @@
       .evidence-ref:hover {
         box-shadow: var(--shadow);
         transform: translateY(-1px);
-      }
-
-      .u-choice-button:hover,
-      .u-story-tab:hover,
-      .u-tree-choice:hover,
-      .u-tree-toggle:hover {
-        color: var(--accent-ink);
-        background: var(--surface-muted);
-      }
-
-      .u-choice-button:hover,
-      .u-story-tab:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow);
       }
     }
 
@@ -2139,38 +1547,6 @@
       }
     }
 
-    @media (max-width: 760px) {
-      .u-choice-layout,
-      .u-story,
-      .u-structure-interactive {
-        grid-template-columns: 1fr;
-      }
-
-      .js .u-structure-interactive {
-        display: block;
-      }
-
-      .js .u-tree-panel {
-        display: none;
-      }
-
-      .js .u-structure-stage {
-        display: grid;
-        gap: 8px;
-      }
-
-      .js .u-structure-detail,
-      .js .u-structure-detail:not(.is-active) {
-        display: block;
-        min-height: 0;
-      }
-
-      .u-structure-detail + .u-structure-detail {
-        margin-top: 0;
-      }
-
-    }
-
     @media (max-width: 640px) {
       body {
         font-size: 14px;
@@ -2186,10 +1562,6 @@
 
       .header-primary {
         display: grid;
-      }
-
-      .mode-switch {
-        justify-self: start;
       }
 
       .report-layout,
@@ -2217,38 +1589,18 @@
         font-size: 1.25rem;
       }
 
-      .u-lead {
-        margin-bottom: 18px;
-        font-size: 1.125rem;
-        line-height: 1.45;
-      }
-
       .summary-facts {
         grid-template-columns: 1fr;
       }
 
-      .u-flow,
-      .u-fit-line,
-      .u-lessons,
-      .u-cautions {
+      .first-use-overview,
+      .first-use-prompt {
         grid-template-columns: 1fr;
+        gap: 8px;
       }
 
-      .u-flow-item {
-        padding: 15px 36px 15px 15px;
-      }
-
-      .u-flow-item:not(:last-child) .u-flow-arrow {
-        top: auto;
-        right: 50%;
-        bottom: -22px;
-        z-index: 1;
-        transform: translateX(50%) rotate(90deg);
-      }
-
-      .u-request {
-        display: grid;
-        gap: 4px;
+      .first-use-step {
+        gap: 10px;
       }
 
       .summary-fact {
@@ -2329,12 +1681,6 @@
       }
     }
 
-    @media (max-width: 640px) and (hover: hover) and (pointer: fine) {
-      .u-flow-item:not(:last-child):hover .u-flow-arrow {
-        transform: translateX(50%) rotate(90deg);
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -2354,25 +1700,8 @@
       .trigger-item:hover,
       .dependency:hover,
       .alternative:hover,
-      .u-flow-item:hover,
-      .u-lesson:hover,
-      .u-caution-item:hover,
       .evidence-ref:hover {
         transform: none !important;
-      }
-
-      .u-flow-item:hover .u-flow-arrow {
-        transform: translateY(-50%);
-      }
-
-      .u-flow-item:not(:last-child):hover .u-flow-arrow {
-        transform: translateX(50%) rotate(90deg);
-      }
-    }
-
-    @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
-      .u-flow-item:not(:last-child):hover .u-flow-arrow {
-        transform: translateX(50%) rotate(90deg);
       }
     }
 
@@ -2388,21 +1717,8 @@
 
       .skip-link,
       .chapter-nav,
-      .filter-controls,
-      .mode-switch {
+      .filter-controls {
         display: none !important;
-      }
-
-      .js [data-mode-panel][hidden] {
-        display: block !important;
-      }
-
-      .u-structure-interactive {
-        display: none !important;
-      }
-
-      .u-structure-fallback {
-        display: grid !important;
       }
 
       .report-header {
@@ -2441,7 +1757,7 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#u-summary">__SKIP_LABEL__</a>
+  <a class="skip-link" href="#summary">__SKIP_LABEL__</a>
 
   <header class="report-header">
     <div class="header-inner">
@@ -2449,10 +1765,6 @@
         <div>
           <p class="skill-kicker">__SKILL_NAME__</p>
           <h1>__TITLE__</h1>
-        </div>
-        <div class="mode-switch" role="group" aria-label="__MODE_LABEL__">
-          <button type="button" data-mode-button="understand" aria-pressed="true">__UNDERSTAND_MODE_LABEL__</button>
-          <button type="button" data-mode-button="professional" aria-pressed="false">__PROFESSIONAL_MODE_LABEL__</button>
         </div>
       </div>
       <div class="header-note">
@@ -2473,25 +1785,16 @@
           class="chapter-nav-toggle"
           type="button"
           aria-expanded="true"
-          aria-controls="understand-chapters professional-chapters"
+          aria-controls="report-chapters"
           aria-label="__NAV_COLLAPSE_LABEL__"
           data-nav-toggle
           data-collapse-label="__NAV_COLLAPSE_LABEL__"
           data-expand-label="__NAV_EXPAND_LABEL__"
         ><span aria-hidden="true">‹</span></button>
       </div>
-      <p class="nav-mode-label">__UNDERSTAND_MODE_LABEL__</p>
-      <ol id="understand-chapters" data-mode-nav="understand">
-        <li><a href="#u-summary">__U_SUMMARY_LABEL__</a></li>
-        <li><a href="#u-triggers">__U_TRIGGERS_LABEL__</a></li>
-        <li><a href="#u-story">__U_STORY_LABEL__</a></li>
-        <li><a href="#u-structure">__U_STRUCTURE_LABEL__</a></li>
-        <li><a href="#u-lessons">__U_LESSONS_LABEL__</a></li>
-        <li><a href="#u-cautions">__U_CAUTIONS_LABEL__</a></li>
-      </ol>
-      <p class="nav-mode-label">__PROFESSIONAL_MODE_LABEL__</p>
-      <ol id="professional-chapters" data-mode-nav="professional">
+      <ol id="report-chapters">
         <li><a href="#summary">__SUMMARY_LABEL__</a></li>
+        <li><a href="#first-use">__FIRST_USE_LABEL__</a></li>
         <li><a href="#problem">__PROBLEM_LABEL__</a></li>
         <li><a href="#triggers">__TRIGGERS_LABEL__</a></li>
         <li><a href="#workflow">__WORKFLOW_LABEL__</a></li>
@@ -2507,101 +1810,70 @@
     </nav>
 
     <main id="report">
-      <h2 class="mode-fallback-title">__UNDERSTAND_MODE_LABEL__</h2>
-      <div class="report-mode" data-mode-panel="understand">
-      <section class="chapter" id="u-summary" data-chapter data-chapter-mode="understand">
-        <header class="chapter-header"><h2>__U_SUMMARY_LABEL__</h2></header>
-        __U_SUMMARY_HTML__
-      </section>
-
-      <section class="chapter" id="u-triggers" data-chapter data-chapter-mode="understand">
-        <header class="chapter-header"><h2>__U_TRIGGERS_LABEL__</h2></header>
-        __U_TRIGGERS_HTML__
-      </section>
-
-      <section class="chapter" id="u-story" data-chapter data-chapter-mode="understand">
-        <header class="chapter-header"><h2>__U_STORY_LABEL__</h2></header>
-        __U_STORY_HTML__
-      </section>
-
-      <section class="chapter" id="u-structure" data-chapter data-chapter-mode="understand">
-        <header class="chapter-header"><h2>__U_STRUCTURE_LABEL__</h2></header>
-        __U_STRUCTURE_HTML__
-      </section>
-
-      <section class="chapter" id="u-lessons" data-chapter data-chapter-mode="understand">
-        <header class="chapter-header"><h2>__U_LESSONS_LABEL__</h2></header>
-        __U_LESSONS_HTML__
-      </section>
-
-      <section class="chapter" id="u-cautions" data-chapter data-chapter-mode="understand">
-        <header class="chapter-header"><h2>__U_CAUTIONS_LABEL__</h2></header>
-        __U_CAUTIONS_HTML__
-      </section>
-      </div>
-
-      <h2 class="mode-fallback-title">__PROFESSIONAL_MODE_LABEL__</h2>
-      <div class="report-mode" data-mode-panel="professional">
-      <section class="chapter" id="summary" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="summary" data-chapter>
         <header class="chapter-header"><h2>__SUMMARY_LABEL__</h2></header>
         __SUMMARY_HTML__
       </section>
 
-      <section class="chapter" id="problem" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="first-use" data-chapter>
+        <header class="chapter-header"><h2>__FIRST_USE_LABEL__</h2></header>
+        __FIRST_USE_HTML__
+      </section>
+
+      <section class="chapter" id="problem" data-chapter>
         <header class="chapter-header"><h2>__PROBLEM_LABEL__</h2></header>
         __PROBLEM_HTML__
       </section>
 
-      <section class="chapter" id="triggers" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="triggers" data-chapter>
         <header class="chapter-header"><h2>__TRIGGERS_LABEL__</h2></header>
         __TRIGGERS_HTML__
       </section>
 
-      <section class="chapter" id="workflow" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="workflow" data-chapter>
         <header class="chapter-header"><h2>__WORKFLOW_LABEL__</h2></header>
         __WORKFLOW_HTML__
       </section>
 
-      <section class="chapter" id="components" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="components" data-chapter>
         <header class="chapter-header"><h2>__COMPONENTS_LABEL__</h2></header>
         __COMPONENTS_HTML__
       </section>
 
-      <section class="chapter" id="dependencies" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="dependencies" data-chapter>
         <header class="chapter-header"><h2>__DEPENDENCIES_LABEL__</h2></header>
         __DEPENDENCIES_HTML__
       </section>
 
-      <section class="chapter" id="strengths" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="strengths" data-chapter>
         <header class="chapter-header"><h2>__STRENGTHS_LABEL__</h2></header>
         __STRENGTHS_HTML__
       </section>
 
-      <section class="chapter" id="limitations" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="limitations" data-chapter>
         <header class="chapter-header"><h2>__LIMITATIONS_LABEL__</h2></header>
         __LIMITATIONS_HTML__
       </section>
 
-      <section class="chapter" id="lessons" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="lessons" data-chapter>
         <header class="chapter-header"><h2>__LESSONS_LABEL__</h2></header>
         __LESSONS_HTML__
       </section>
 
-      <section class="chapter" id="alternatives" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="alternatives" data-chapter>
         <header class="chapter-header"><h2>__ALTERNATIVES_LABEL__</h2></header>
         __ALTERNATIVES_HTML__
       </section>
 
-      <section class="chapter" id="conclusion" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="conclusion" data-chapter>
         <header class="chapter-header"><h2>__CONCLUSION_LABEL__</h2></header>
         __CONCLUSION_HTML__
       </section>
 
-      <section class="chapter" id="evidence" data-chapter data-chapter-mode="professional">
+      <section class="chapter" id="evidence" data-chapter>
         <header class="chapter-header"><h2>__EVIDENCE_LABEL__</h2></header>
         __EVIDENCE_HTML__
       </section>
-      </div>
     </main>
   </div>
 
@@ -2618,12 +1890,15 @@
       const navById = new Map(navLinks.map((link) => [link.getAttribute("href").slice(1), link]));
       const reportLayout = document.querySelector(".report-layout");
       const navToggle = document.querySelector("[data-nav-toggle]");
-      const modeButtons = [...document.querySelectorAll("[data-mode-button]")];
-      const modePanels = [...document.querySelectorAll("[data-mode-panel]")];
-      const modeNavs = [...document.querySelectorAll("[data-mode-nav]")];
-      const skipLink = document.querySelector(".skip-link");
       const navStorageKey = "explain-skill-nav-collapsed";
-      let activeMode = "understand";
+      const legacyHashes = new Map([
+        ["u-summary", "summary"],
+        ["u-triggers", "triggers"],
+        ["u-story", "workflow"],
+        ["u-structure", "components"],
+        ["u-lessons", "lessons"],
+        ["u-cautions", "limitations"],
+      ]);
 
       const setNavCollapsed = (collapsed, persist = false) => {
         if (!(reportLayout instanceof HTMLElement) || !(navToggle instanceof HTMLButtonElement)) {
@@ -2664,74 +1939,10 @@
         if (active) active.setAttribute("aria-current", "true");
       };
 
-      const modeFromHash = () => {
-        let id = "";
-        try {
-          id = decodeURIComponent(location.hash.slice(1));
-        } catch {
-          return "understand";
-        }
-        if (!id) return "understand";
-        const target = document.getElementById(id);
-        const panel = target instanceof Element ? target.closest("[data-mode-panel]") : null;
-        if (panel instanceof HTMLElement && panel.dataset.modePanel === "professional") {
-          return "professional";
-        }
-        return id.startsWith("u-") ? "understand" : "professional";
-      };
-
-      const setMode = (mode) => {
-        activeMode = mode === "professional" ? "professional" : "understand";
-        document.documentElement.dataset.reportMode = activeMode;
-        modeButtons.forEach((button) => {
-          button.setAttribute(
-            "aria-pressed",
-            button.dataset.modeButton === activeMode ? "true" : "false"
-          );
-        });
-        modePanels.forEach((panel) => {
-          panel.hidden = panel.dataset.modePanel !== activeMode;
-        });
-        modeNavs.forEach((nav) => {
-          nav.hidden = nav.dataset.modeNav !== activeMode;
-        });
-        if (skipLink instanceof HTMLAnchorElement) {
-          skipLink.href = activeMode === "understand" ? "#u-summary" : "#summary";
-        }
-        const hashId = location.hash.slice(1);
-        const current = document.getElementById(hashId);
-        const currentChapter = current instanceof Element
-          ? current.closest("[data-chapter]")
-          : null;
-        if (
-          currentChapter instanceof HTMLElement
-          && currentChapter.dataset.chapterMode === activeMode
-        ) {
-          activateChapter(currentChapter.id);
-        } else {
-          activateChapter(activeMode === "understand" ? "u-summary" : "summary");
-        }
-      };
-
-      modeButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          const nextMode = button.dataset.modeButton === "professional"
-            ? "professional"
-            : "understand";
-          if (nextMode === activeMode) return;
-          location.hash = nextMode === "understand" ? "u-summary" : "summary";
-        });
-      });
-
-      setMode(modeFromHash());
-
       if ("IntersectionObserver" in window) {
         const chapterObserver = new IntersectionObserver((entries) => {
           const visible = entries
-            .filter(
-              (entry) => entry.isIntersecting
-                && entry.target.dataset.chapterMode === activeMode
-            )
+            .filter((entry) => entry.isIntersecting)
             .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
           if (visible[0]) activateChapter(visible[0].target.id);
         }, { rootMargin: "-18% 0px -58% 0px", threshold: [0, .2, .5] });
@@ -2753,72 +1964,28 @@
         });
       });
 
-      const bindChoices = (choiceSelector, detailSelector) => {
-        const choices = [...document.querySelectorAll(choiceSelector)];
-        const details = [...document.querySelectorAll(detailSelector)];
-        const select = (choice) => {
-          const targetId = choice.dataset.target;
-          choices.forEach((item) => {
-            const active = item === choice;
-            item.classList.toggle("is-active", active);
-            item.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          details.forEach((detail) => {
-            detail.classList.toggle("is-active", detail.id === targetId);
-          });
-        };
-        choices.forEach((choice) => {
-          choice.addEventListener("click", () => select(choice));
-          choice.addEventListener("keydown", (event) => {
-            if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"].includes(event.key)) {
-              return;
-            }
-            event.preventDefault();
-            const currentIndex = choices.indexOf(choice);
-            const nextIndex = event.key === "Home"
-              ? 0
-              : event.key === "End"
-                ? choices.length - 1
-                : event.key === "ArrowDown" || event.key === "ArrowRight"
-                  ? (currentIndex + 1) % choices.length
-                  : (currentIndex - 1 + choices.length) % choices.length;
-            choices[nextIndex].focus();
-            select(choices[nextIndex]);
-          });
-        });
-      };
-
-      bindChoices("[data-trigger-choice]", "[data-trigger-detail]");
-      bindChoices("[data-story-choice]", "[data-story-detail]");
-      bindChoices("[data-structure-choice]", "[data-structure-detail]");
-
-      const treeGroups = [...document.querySelectorAll("[data-tree-group]")];
-      treeGroups.forEach((group) => {
-        group.hidden = group.dataset.defaultExpanded !== "true";
-      });
-      document.querySelectorAll("[data-tree-toggle]").forEach((button) => {
-        const group = document.getElementById(button.getAttribute("aria-controls") || "");
-        if (!(group instanceof HTMLElement)) return;
-        button.setAttribute("aria-expanded", group.hidden ? "false" : "true");
-        button.addEventListener("click", () => {
-          group.hidden = !group.hidden;
-          button.setAttribute("aria-expanded", group.hidden ? "false" : "true");
-        });
-      });
-
       const handleHash = () => {
-        setMode(modeFromHash());
         let id = "";
         try {
           id = decodeURIComponent(location.hash.slice(1));
         } catch {
           return;
         }
+        const replacement = legacyHashes.get(id);
+        if (replacement) {
+          history.replaceState(null, "", `#${replacement}`);
+          id = replacement;
+        }
         const target = document.getElementById(id);
         if (!(target instanceof Element)) return;
         const evidenceGroup = target.closest("[data-evidence-group]");
         if (evidenceGroup instanceof HTMLDetailsElement) evidenceGroup.open = true;
         if (target instanceof HTMLDetailsElement) target.open = true;
+        if (replacement) {
+          requestAnimationFrame(() => {
+            target.scrollIntoView({ block: "start" });
+          });
+        }
         if (id.startsWith("evidence-")) {
           requestAnimationFrame(() => {
             target.scrollIntoView({ block: "center" });

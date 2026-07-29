@@ -30,20 +30,10 @@ Default dials:
 
 ## Chapter rhythm
 
-The default understand mode uses six compact chapters:
-
-- meet it: three independent input, action, and output surfaces connected in order
-- when it steps in: selectable trigger examples
-- one concrete task: selectable grouped stages
-- what it contains: the real file tree and one explanation panel
-- what is worth learning: up to three plain-language transfer lessons
-- before using it: up to three boundaries, with impact and action visible and reasoning disclosed on demand
-
-The professional mode preserves the complete report:
-
 Each chapter gets one dominant visual:
 
 - summary: one or two natural sentences plus three plain-language facts for audience, input, and output
+- first use: a readiness conclusion, a short vertical action sequence, one first request, and unknown details on demand
 - problem: equal-height before and after contrast
 - triggers: adaptive one or two-column user utterances with reasons
 - workflow: numbered vertical journey with per-step details collapsed
@@ -55,8 +45,6 @@ Each chapter gets one dominant visual:
 - alternatives: horizontal comparison rail or compact table
 - conclusion: best fit, poor fit, next action
 
-The mode switch sits in the header. Without a mode hash, open understand mode. Each mode has its own chapter anchors and directory items.
-
 Do not repeat the same layout family for consecutive chapters.
 
 ## Interaction rules
@@ -66,12 +54,11 @@ Do not repeat the same layout family for consecutive chapters.
 - Preserve visible keyboard focus.
 - Make hit targets at least 40 by 40 CSS pixels where practical.
 - Use `details` for evidence disclosure.
-- Use `details` for professional workflow details and component groups.
+- Use `details` for workflow details and component groups.
 - Use `IntersectionObserver`, not scroll event listeners.
-- Trigger examples may be selectable when the selection reveals the decision and reason.
-- The task story and file tree may be selectable when they reveal one focused explanation.
 - Remember the desktop navigation state when local storage is available.
-- Store only navigation collapse state. Express report mode in the URL hash.
+- Store only navigation collapse state.
+- Map legacy `u-*` hashes to the corresponding current chapter.
 - Use low-shadow, one-pixel hover lift only on bounded content surfaces.
 - Never add a new outer border or inset accent line on hover.
 - Motion must communicate focus or state change.
@@ -79,10 +66,7 @@ Do not repeat the same layout family for consecutive chapters.
 
 ## Responsive rules
 
-- At 320px, collapse diagrams into readable vertical sequences.
-- At 320px, render the structure as inline native disclosures instead of a two-column tree.
-- At 768px, reduce the tree width and keep the explanation panel readable.
-- At 1024px and wider, use a tree plus explanation panel.
+- At 320px, keep first-use and workflow steps in readable vertical sequences.
 - Never require horizontal page scrolling.
 - Allow comparison rails to scroll within their own region.
 - Keep body lines near 65 characters.
@@ -104,7 +88,7 @@ Do not repeat the same layout family for consecutive chapters.
 - No external runtime resources.
 - No hidden essential content.
 - No duplicate IDs or broken anchors.
-- Understand and professional anchors use separate prefixes.
+- One chapter list matches one visible report.
 - No em dash or en dash in visible copy.
 - The fixed light theme uses the declared warm-gray and white tokens.
 - Keyboard focus visible.

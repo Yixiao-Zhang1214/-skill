@@ -5,7 +5,7 @@
 ## Contents
 
 - [Minimal shape](#minimal-shape)
-- [Understand mode](#understand-mode)
+- [First use](#first-use)
 - [Skill structure](#skill-structure)
 - [Triggers](#triggers)
 - [Workflow](#workflow)
@@ -37,15 +37,12 @@
     "best_for": ["Use case"],
     "not_for": ["Boundary"]
   },
-  "understand": {
-    "input": "What the user supplies.",
-    "action": "What the Skill does in plain language.",
-    "output": "What the user receives.",
-    "story_title": "A representative task.",
-    "story_request": "A natural user request.",
-    "story": [],
-    "lesson_indexes": [0],
-    "limitation_indexes": [0]
+  "first_use": {
+    "status": "ready",
+    "status_text": "Prepare one Skill directory and start.",
+    "steps": [],
+    "first_prompt": "Help me understand this Skill.",
+    "unknowns": []
   },
   "structure": {
     "root_label": "example-skill/",
@@ -69,34 +66,38 @@
 
 `meta.repository_url` is optional. When present, it must use HTTPS and point to `github.com`. The report shows it as a compact source link in the header.
 
-## Understand mode
+## First use
 
-`understand` is a short projection of the same analysis used by the professional report. It does not contain a second verdict.
+`first_use` tells the reader how to start using the analyzed Skill. It is an action-oriented projection of dependency, trigger, and installation evidence, not a second verdict.
 
 ```json
 {
-  "input": "A Skill directory or SKILL.md.",
-  "action": "Read it without executing target code, then explain the important parts.",
-  "output": "One offline HTML guide.",
-  "story_title": "Hand it one unfamiliar Skill",
-  "story_request": "Help me understand what this Skill does.",
-  "story": [
+  "status": "needs_setup",
+  "status_text": "Install the required runtime before starting.",
+  "steps": [
     {
-      "title": "Map the files",
-      "plain": "List what exists and record inspection limits.",
-      "result": "A safe file map.",
-      "workflow_indexes": [0, 1]
+      "title": "Install the runtime",
+      "action": "Install the environment named by the Skill documentation.",
+      "kind": "install",
+      "required": true,
+      "evidence_ids": ["ev-1"]
     }
   ],
-  "lesson_indexes": [0, 1, 2],
-  "limitation_indexes": [0, 1]
+  "first_prompt": "Help me with this task.",
+  "unknowns": [
+    "The repository does not provide an exact installation command."
+  ]
 }
 ```
 
-- Keep `story` between two and five grouped stages.
-- `workflow_indexes` uses zero-based indexes into `workflow`.
-- `lesson_indexes` and `limitation_indexes` use zero-based indexes into their professional collections.
-- Keep each list unique and inside the referenced collection.
+- `status` is `ready`, `needs_setup`, `incomplete`, or `unknown`.
+- Keep `steps` between one and five items in real execution order.
+- `kind` is `environment`, `install`, `prepare`, `authorize`, or `start`.
+- `required` is a boolean.
+- Every step needs at least one evidence ID.
+- `first_prompt` is an empty string only when no supported example exists.
+- Use `unknowns` for missing commands, versions, paths, permissions, or data-handling details.
+- Never invent an installation command.
 
 ## Skill structure
 
@@ -325,7 +326,7 @@ For researched evidence, add:
 
 - All top-level keys in the minimal shape are required.
 - `meta.title`, `meta.skill_name`, and `summary.one_liner` must be non-empty.
-- `understand` and `structure` must be objects for new reports.
+- `first_use` and `structure` must be objects.
 - Every referenced evidence ID must exist.
 - Structure node IDs, parent relationships, paths, and direct child counts must be valid.
 - Strings are plain text. Do not place raw HTML in JSON fields.
