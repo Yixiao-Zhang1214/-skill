@@ -10,6 +10,7 @@ import re
 import sys
 from collections import defaultdict
 from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlsplit
@@ -139,6 +140,41 @@ def validate_report(data: Any) -> dict[str, Any]:
             fail("scene_explanation must be an object or null")
         if normalized_text(scene.get("type")).lower() not in SCENE_TYPES:
             fail(f"scene_explanation.type must be one of {sorted(SCENE_TYPES)}")
+    glossary = data.get("glossary", [])
+    if not isinstance(glossary, list):
+        fail("glossary must be an array")
+    if len(object_list(glossary)) != len(glossary):
+        fail("glossary must contain only objects")
+    if len(glossary) > 20:
+        fail("glossary must contain at most twenty terms")
+    glossary_ids: set[str] = set()
+    glossary_spellings: set[str] = set()
+    for index, item in enumerate(object_list(glossary)):
+        if not all(
+            isinstance(item.get(field), str) and normalized_text(item.get(field)).strip()
+            for field in ("id", "term", "plain_explanation")
+        ):
+            fail(f"glossary[{index}] needs id, term, and plain_explanation")
+        term_id = normalized_text(item.get("id")).strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", term_id):
+            fail(f"glossary[{index}].id contains unsupported characters")
+        if term_id in glossary_ids:
+            fail(f"glossary[{index}].id duplicates {term_id}")
+        glossary_ids.add(term_id)
+        aliases = item.get("aliases")
+        if not isinstance(aliases, list) or any(
+            not isinstance(alias, str) or not alias.strip() for alias in aliases
+        ):
+            fail(f"glossary[{index}].aliases must contain non-empty strings")
+        for spelling in [item["term"], *aliases]:
+            folded = normalized_text(spelling).strip().casefold()
+            if folded in glossary_spellings:
+                fail(f"glossary[{index}] repeats another term or alias")
+            glossary_spellings.add(folded)
+        if not isinstance(item.get("context_explanation"), str):
+            fail(f"glossary[{index}].context_explanation must be a string")
+        if not isinstance(item.get("evidence_ids"), list):
+            fail(f"glossary[{index}].evidence_ids must be an array")
 
     evidence = object_list(data["evidence"])
     evidence_ids = {normalized_text(item.get("id")) for item in evidence}
@@ -188,6 +224,8 @@ def validate_report(data: Any) -> dict[str, Any]:
         for field in ("actors", "events", "artifacts"):
             for item in object_list(scene.get(field)):
                 referenced.update(text_list(item.get("evidence_ids")))
+    for item in object_list(glossary):
+        referenced.update(text_list(item.get("evidence_ids")))
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         fail(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")
@@ -253,6 +291,8 @@ def labels(language: str) -> dict[str, str]:
             "scene_to": "交给下一步",
             "scene_collected": "已经收集",
             "scene_activity": "动作记录",
+            "term_plain_explanation": "通俗解释",
+            "term_technical_name": "准确名称",
             "components": "它由什么构成",
             "dependencies": "它依赖什么",
             "design_review": "Skill 设计体检",
@@ -399,6 +439,8 @@ def labels(language: str) -> dict[str, str]:
         "scene_to": "Passed onward",
         "scene_collected": "Collected",
         "scene_activity": "Activity",
+        "term_plain_explanation": "Plain explanation",
+        "term_technical_name": "Exact name",
         "components": "What it is made of",
         "dependencies": "What it depends on",
         "design_review": "Skill design check",
@@ -803,19 +845,242 @@ def render_triggers(
     )
 
 
-def render_plain_term(plain: Any, technical: Any, term_id: str) -> str:
-    plain_text = normalized_text(plain).strip()
-    technical_text = normalized_text(technical).strip()
-    if not technical_text or technical_text.casefold() == plain_text.casefold():
-        return esc(plain_text)
-    safe_term_id = safe_id(term_id, "technical-term")
-    return (
-        '<span class="technical-term-wrap">'
-        f'<button class="technical-term" type="button" aria-expanded="false" '
-        f'aria-describedby="{safe_term_id}" data-technical-term>{esc(plain_text)}</button>'
-        f'<span class="technical-tooltip" id="{safe_term_id}" role="tooltip">'
-        f"{esc(technical_text)}</span></span>"
+def render_explainable_term(
+    visible_text: Any,
+    tooltip_title: Any,
+    tooltip_body: Any,
+    term_id: str,
+    kind: str,
+    context: Any = "",
+) -> str:
+    visible = normalized_text(visible_text).strip()
+    title = normalized_text(tooltip_title).strip()
+    body = normalized_text(tooltip_body).strip()
+    context_text = normalized_text(context).strip()
+    if not visible or not body or body.casefold() == visible.casefold():
+        return esc(visible)
+    safe_term_id = safe_id(term_id, "term-description")
+    safe_kind = (
+        kind if kind in {"plain_explanation", "technical_name"} else "plain_explanation"
     )
+    return (
+        f'<span class="explainable-term-wrap" data-term-kind="{esc(safe_kind)}">'
+        f'<button class="explainable-term" type="button" aria-expanded="false" '
+        f'aria-describedby="{safe_term_id}" data-explainable-term>{esc(visible)}</button>'
+        f'<span class="explainable-term-description" id="{safe_term_id}" '
+        f'data-term-description>'
+        f'<span class="term-tooltip-heading">{esc(title)}</span>'
+        f'<span class="term-tooltip-copy">{esc(body)}</span>'
+        + (
+            f'<span class="term-tooltip-context">{esc(context_text)}</span>'
+            if context_text
+            else ""
+        )
+        + "</span></span>"
+    )
+
+
+def render_plain_term(
+    plain: Any,
+    technical: Any,
+    term_id: str,
+    copy: dict[str, str],
+) -> str:
+    return render_explainable_term(
+        plain,
+        copy["term_technical_name"],
+        technical,
+        term_id,
+        "technical_name",
+    )
+
+
+GLOSSARY_SKIP_TAGS = {
+    "a",
+    "button",
+    "code",
+    "footer",
+    "nav",
+    "pre",
+    "script",
+    "style",
+    "summary",
+}
+GLOSSARY_VOID_TAGS = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+}
+GLOSSARY_SKIP_CLASSES = {
+    "evidence-ref",
+    "explainable-term-description",
+    "explainable-term-wrap",
+    "item-meta",
+    "technical-term-wrap",
+    "term-tooltip-content",
+}
+
+
+def glossary_boundary_ok(source: str, start: int, spelling: str) -> bool:
+    if not spelling or not spelling[0].isascii():
+        return True
+
+    def is_ascii_word(character: str) -> bool:
+        return character.isascii() and (character.isalnum() or character == "_")
+
+    before = source[start - 1] if start > 0 else ""
+    after_index = start + len(spelling)
+    after = source[after_index] if after_index < len(source) else ""
+    if spelling[0].isalnum() and before and is_ascii_word(before):
+        return False
+    if spelling[-1].isalnum() and after and is_ascii_word(after):
+        return False
+    return True
+
+
+class GlossaryFragmentAnnotator(HTMLParser):
+    def __init__(
+        self,
+        glossary: list[dict[str, Any]],
+        scope: str,
+        copy: dict[str, str],
+    ) -> None:
+        super().__init__(convert_charrefs=False)
+        self.output: list[str] = []
+        self.scope = safe_id(scope, "chapter")
+        self.copy = copy
+        self.blocked_stack: list[bool] = [False]
+        self.marked_ids: set[str] = set()
+        self.spellings: list[tuple[str, str, dict[str, Any]]] = []
+        for item in glossary:
+            item_id = normalized_text(item.get("id")).strip()
+            for spelling in [
+                normalized_text(item.get("term")).strip(),
+                *[
+                    normalized_text(alias).strip()
+                    for alias in item.get("aliases", [])
+                    if isinstance(alias, str)
+                ],
+            ]:
+                if spelling:
+                    self.spellings.append((item_id, spelling, item))
+
+    def current_blocked(self) -> bool:
+        return self.blocked_stack[-1]
+
+    def blocks_content(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> bool:
+        attributes = {name.lower(): value or "" for name, value in attrs}
+        classes = set(attributes.get("class", "").split())
+        return bool(
+            tag in GLOSSARY_SKIP_TAGS
+            or classes & GLOSSARY_SKIP_CLASSES
+            or "data-explainable-term" in attributes
+            or "data-term-description" in attributes
+            or attributes.get("aria-hidden", "").lower() == "true"
+        )
+
+    def handle_starttag(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
+        lowered = tag.lower()
+        self.output.append(self.get_starttag_text() or f"<{tag}>")
+        if lowered not in GLOSSARY_VOID_TAGS:
+            self.blocked_stack.append(
+                self.current_blocked() or self.blocks_content(lowered, attrs)
+            )
+
+    def handle_startendtag(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
+        self.output.append(self.get_starttag_text() or f"<{tag} />")
+
+    def handle_endtag(self, tag: str) -> None:
+        self.output.append(f"</{tag}>")
+        if tag.lower() not in GLOSSARY_VOID_TAGS and len(self.blocked_stack) > 1:
+            self.blocked_stack.pop()
+
+    def handle_entityref(self, name: str) -> None:
+        self.output.append(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self.output.append(f"&#{name};")
+
+    def handle_comment(self, data: str) -> None:
+        self.output.append(f"<!--{data}-->")
+
+    def handle_decl(self, decl: str) -> None:
+        self.output.append(f"<!{decl}>")
+
+    def handle_pi(self, data: str) -> None:
+        self.output.append(f"<?{data}>")
+
+    def handle_data(self, data: str) -> None:
+        if self.current_blocked() or not data.strip():
+            self.output.append(data)
+            return
+
+        cursor = 0
+        while cursor < len(data):
+            candidate: tuple[int, int, str, str, dict[str, Any]] | None = None
+            for item_id, spelling, item in self.spellings:
+                if item_id in self.marked_ids:
+                    continue
+                position = data.find(spelling, cursor)
+                while position >= 0 and not glossary_boundary_ok(
+                    data, position, spelling
+                ):
+                    position = data.find(spelling, position + 1)
+                if position < 0:
+                    continue
+                current = (position, -len(spelling), item_id, spelling, item)
+                if candidate is None or current[:2] < candidate[:2]:
+                    candidate = current
+            if candidate is None:
+                self.output.append(data[cursor:])
+                break
+
+            position, _, item_id, spelling, item = candidate
+            self.output.append(data[cursor:position])
+            visible = data[position : position + len(spelling)]
+            self.output.append(
+                render_explainable_term(
+                    visible,
+                    self.copy["term_plain_explanation"],
+                    item.get("plain_explanation"),
+                    f"{self.scope}-{item_id}",
+                    "plain_explanation",
+                    item.get("context_explanation"),
+                )
+            )
+            self.marked_ids.add(item_id)
+            cursor = position + len(spelling)
+
+
+def annotate_glossary_fragment(
+    fragment: str,
+    glossary: list[dict[str, Any]],
+    scope: str,
+    copy: dict[str, str],
+) -> str:
+    if not glossary or not fragment:
+        return fragment
+    parser = GlossaryFragmentAnnotator(glossary, scope, copy)
+    parser.feed(fragment)
+    parser.close()
+    return "".join(parser.output)
 
 
 def scene_state_label(state: Any, copy: dict[str, str]) -> str:
@@ -842,6 +1107,7 @@ def scene_actor_name(
         actor.get("plain_name"),
         actor.get("technical_name"),
         term_id,
+        copy,
     )
 
 
@@ -871,7 +1137,7 @@ def render_collaboration_chat(
             f'{scene_actor_name(actor, copy, f"chat-actor-{index}")}'
             f'<span>{esc(scene_state_label(state, copy))}</span>'
             "</div>"
-            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"chat-action-{index}")}</p>'
+            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"chat-action-{index}", copy)}</p>'
             '<dl class="scene-io-compact">'
             f'<div><dt>{esc(copy["scene_from"])}</dt><dd>{esc(event.get("input"))}</dd></div>'
             f'<div><dt>{esc(copy["scene_to"])}</dt><dd>{esc(event.get("output"))}</dd></div>'
@@ -893,7 +1159,7 @@ def render_sequential_pipeline(
         stations.append(
             f'<li class="scene-station" data-scene-state="{esc(state)}">'
             f'<span class="scene-station-number">{index}</span>'
-            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"pipeline-action-{index}")}</h4>'
+            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"pipeline-action-{index}", copy)}</h4>'
             f'<p>{esc(event.get("output"))}</p>'
             '<dl class="scene-station-material">'
             f'<div><dt>{esc(copy["input"])}</dt><dd>{esc(event.get("input"))}</dd></div>'
@@ -946,7 +1212,7 @@ def render_review_editorial(
     for index, event in enumerate(object_list(scene.get("events")), start=1):
         comments.append(
             '<li>'
-            f'<span>{index}</span><div><strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"review-action-{index}")}</strong>'
+            f'<span>{index}</span><div><strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"review-action-{index}", copy)}</strong>'
             f'<p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</div></li>"
@@ -972,7 +1238,7 @@ def render_evidence_board(
         notes.append(
             '<article class="scene-evidence-note">'
             f'<span>{index}</span>'
-            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"evidence-action-{index}")}</h4>'
+            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"evidence-action-{index}", copy)}</h4>'
             f'<p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</article>"
@@ -1014,7 +1280,7 @@ def render_guided_interview(
         exchanges.append(
             '<li class="scene-interview-exchange">'
             f'<div class="scene-interview-question"><span>{scene_actor_name(actor, copy, f"interview-actor-{index}")}</span>'
-            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"interview-action-{index}")}</p></div>'
+            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"interview-action-{index}", copy)}</p></div>'
             f'<div class="scene-interview-answer"><span>{esc(copy["output"])}</span><p>{esc(event.get("output"))}</p></div>'
             "</li>"
         )
@@ -1064,7 +1330,7 @@ def render_monitoring_room(
         activity.append(
             f'<li data-scene-state="{esc(state)}"><i aria-hidden="true"></i><div>'
             f'<span>{esc(scene_state_label(state, copy))}</span>'
-            f'<strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"monitor-action-{index}")}</strong>'
+            f'<strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"monitor-action-{index}", copy)}</strong>'
             f'<p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</div></li>"
@@ -1817,6 +2083,26 @@ def render(data: dict[str, Any], template: str) -> str:
         ),
         "__EVIDENCE_HTML__": render_evidence(data, copy),
     }
+    glossary = object_list(data.get("glossary"))
+    glossary_scopes = {
+        "__SUMMARY_HTML__": "summary",
+        "__FIRST_USE_HTML__": "first-use",
+        "__PROBLEM_HTML__": "problem",
+        "__TRIGGERS_HTML__": "triggers",
+        "__WORKFLOW_HTML__": "workflow",
+        "__COMPONENTS_HTML__": "components",
+        "__DEPENDENCIES_HTML__": "dependencies",
+        "__DESIGN_REVIEW_HTML__": "design-review",
+        "__ALTERNATIVES_HTML__": "alternatives",
+        "__CONCLUSION_HTML__": "conclusion",
+    }
+    for marker, scope in glossary_scopes.items():
+        replacements[marker] = annotate_glossary_fragment(
+            replacements[marker],
+            glossary,
+            scope,
+            copy,
+        )
     result = template
     for marker, value in replacements.items():
         result = result.replace(marker, value)

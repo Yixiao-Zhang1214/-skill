@@ -968,58 +968,122 @@
       background: var(--canvas);
     }
 
-    .technical-term-wrap {
-      position: relative;
+    .explainable-term-wrap {
       display: inline;
     }
 
-    .technical-term {
+    .explainable-term {
       display: inline;
       margin: 0;
       padding: 0;
       color: inherit;
       background: transparent;
       border: 0;
-      border-bottom: 1px dashed currentColor;
+      border-bottom: 1px dashed color-mix(in srgb, currentColor 58%, transparent);
       border-radius: 0;
       cursor: help;
       font: inherit;
       font-weight: inherit;
       line-height: inherit;
+      text-align: inherit;
+      transition: border-color var(--motion);
     }
 
-    .technical-term:focus-visible {
-      outline-width: 2px;
+    .explainable-term:hover,
+    .explainable-term[aria-expanded="true"] {
+      border-bottom-color: currentColor;
+    }
+
+    .explainable-term:focus-visible {
+      outline: 2px solid currentColor;
       outline-offset: 3px;
     }
 
-    .technical-tooltip {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 8px);
-      z-index: 12;
+    .explainable-term-description {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .term-tooltip-portal {
+      position: fixed;
+      z-index: 120;
       width: max-content;
-      max-width: min(260px, 76vw);
-      padding: 6px 8px;
-      color: var(--surface);
-      background: var(--ink);
-      border-radius: 6px;
+      max-width: min(320px, calc(100vw - 24px));
+      padding: 12px 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--line) 86%, transparent);
+      border-radius: 10px;
       box-shadow: var(--shadow-hover);
-      font-family: var(--mono);
-      font-size: .62rem;
-      font-weight: 500;
-      line-height: 1.4;
+      font-size: .76rem;
+      line-height: 1.55;
       opacity: 0;
       pointer-events: none;
-      transform: translate(-50%, 3px);
+      transform: translateY(3px);
       transition: opacity var(--motion), transform var(--motion);
     }
 
-    .technical-term-wrap:hover .technical-tooltip,
-    .technical-term-wrap:focus-within .technical-tooltip,
-    .technical-term[aria-expanded="true"] + .technical-tooltip {
+    .term-tooltip-portal[hidden] {
+      display: none;
+    }
+
+    .term-tooltip-portal.is-visible {
       opacity: 1;
-      transform: translate(-50%, 0);
+      transform: translateY(0);
+    }
+
+    .term-tooltip-portal::after {
+      position: absolute;
+      left: var(--term-arrow-left, 50%);
+      width: 8px;
+      height: 8px;
+      content: "";
+      background: var(--surface);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .term-tooltip-portal[data-placement="top"]::after {
+      bottom: -5px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .term-tooltip-portal[data-placement="bottom"]::after {
+      top: -5px;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+
+    .term-tooltip-heading,
+    .term-tooltip-copy,
+    .term-tooltip-context {
+      display: block;
+    }
+
+    .term-tooltip-heading {
+      margin-bottom: 4px;
+      color: var(--faint);
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .term-tooltip-copy {
+      font-weight: 620;
+    }
+
+    .term-tooltip-context {
+      margin-top: 7px;
+      padding-top: 7px;
+      color: var(--muted);
+      border-top: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
     }
 
     .scene-io-compact {
@@ -3121,6 +3185,16 @@
       }
     }
 
+    @media (forced-colors: active) {
+      .explainable-term {
+        border-bottom: 1px dashed CanvasText;
+      }
+
+      .term-tooltip-portal {
+        border: 1px solid CanvasText;
+      }
+    }
+
     @media print {
       :root {
         --canvas: #ffffff;
@@ -3171,25 +3245,49 @@
         display: block;
       }
 
-      .technical-tooltip {
+      .term-tooltip-portal {
+        display: none !important;
+      }
+
+      .explainable-term {
+        border-bottom: 0;
+      }
+
+      .explainable-term-description {
         position: static;
         display: inline;
+        width: auto !important;
+        height: auto !important;
         max-width: none;
         padding: 0;
+        margin: 0 !important;
+        overflow: visible !important;
+        clip: auto !important;
         color: var(--muted);
         background: transparent;
-        box-shadow: none;
+        border: 0;
         font-size: .85em;
         opacity: 1;
         transform: none;
+        white-space: normal !important;
       }
 
-      .technical-tooltip::before {
+      .explainable-term-description::before {
         content: " (";
       }
 
-      .technical-tooltip::after {
+      .explainable-term-description::after {
         content: ")";
+      }
+
+      .explainable-term-description .term-tooltip-heading,
+      .explainable-term-description .term-tooltip-context {
+        display: none;
+      }
+
+      .explainable-term-description .term-tooltip-copy {
+        display: inline;
+        font-weight: 500;
       }
     }
   </style>
@@ -3306,6 +3404,14 @@
   <footer class="report-footer">
     <p>__FOOTER_NOTE__</p>
   </footer>
+
+  <div
+    class="term-tooltip-portal"
+    id="term-tooltip-portal"
+    role="tooltip"
+    aria-hidden="true"
+    hidden
+  ></div>
 
   <script>
     (() => {
@@ -3428,26 +3534,125 @@
         });
       });
 
-      const technicalTerms = [...document.querySelectorAll("[data-technical-term]")];
-      const closeTechnicalTerms = (except = null) => {
-        technicalTerms.forEach((button) => {
-          if (button !== except) button.setAttribute("aria-expanded", "false");
+      const explainableTerms = [...document.querySelectorAll("[data-explainable-term]")];
+      const termPortal = document.getElementById("term-tooltip-portal");
+      let activeTerm = null;
+      let lockedTerm = null;
+      let closeTermTimer = 0;
+
+      const setExpandedTerm = (active) => {
+        explainableTerms.forEach((button) => {
+          button.setAttribute("aria-expanded", button === active ? "true" : "false");
         });
       };
-      technicalTerms.forEach((button) => {
+
+      const positionTermPortal = (button) => {
+        if (
+          !(button instanceof HTMLElement)
+          || !(termPortal instanceof HTMLElement)
+          || termPortal.hidden
+        ) {
+          return;
+        }
+        const triggerRect = button.getBoundingClientRect();
+        const tooltipRect = termPortal.getBoundingClientRect();
+        const gutter = 12;
+        const gap = 10;
+        const fitsAbove = triggerRect.top >= tooltipRect.height + gap + gutter;
+        const placement = fitsAbove ? "top" : "bottom";
+        const top = fitsAbove
+          ? triggerRect.top - tooltipRect.height - gap
+          : triggerRect.bottom + gap;
+        const idealLeft = triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
+        const maxLeft = Math.max(gutter, window.innerWidth - tooltipRect.width - gutter);
+        const left = Math.min(Math.max(idealLeft, gutter), maxLeft);
+        const arrowLeft = Math.min(
+          Math.max(triggerRect.left + triggerRect.width / 2 - left, 14),
+          Math.max(14, tooltipRect.width - 14),
+        );
+        termPortal.dataset.placement = placement;
+        termPortal.style.left = `${Math.round(left)}px`;
+        termPortal.style.top = `${Math.round(top)}px`;
+        termPortal.style.setProperty("--term-arrow-left", `${Math.round(arrowLeft)}px`);
+        termPortal.style.visibility = "";
+        termPortal.classList.add("is-visible");
+      };
+
+      const openTerm = (button, lock = false) => {
+        if (
+          !(button instanceof HTMLElement)
+          || !(termPortal instanceof HTMLElement)
+        ) {
+          return;
+        }
+        const descriptionId = button.getAttribute("aria-describedby");
+        const description = descriptionId
+          ? document.getElementById(descriptionId)
+          : null;
+        if (!(description instanceof HTMLElement)) return;
+        window.clearTimeout(closeTermTimer);
+        activeTerm = button;
+        if (lock) lockedTerm = button;
+        setExpandedTerm(button);
+        termPortal.innerHTML = description.innerHTML;
+        termPortal.hidden = false;
+        termPortal.setAttribute("aria-hidden", "false");
+        termPortal.style.visibility = "hidden";
+        termPortal.classList.remove("is-visible");
+        requestAnimationFrame(() => {
+          if (activeTerm === button) positionTermPortal(button);
+        });
+      };
+
+      const closeTerm = (force = false) => {
+        if (!force && lockedTerm) return;
+        window.clearTimeout(closeTermTimer);
+        activeTerm = null;
+        lockedTerm = null;
+        setExpandedTerm(null);
+        if (!(termPortal instanceof HTMLElement)) return;
+        termPortal.classList.remove("is-visible");
+        termPortal.setAttribute("aria-hidden", "true");
+        termPortal.hidden = true;
+        termPortal.replaceChildren();
+      };
+
+      explainableTerms.forEach((button) => {
+        button.addEventListener("pointerenter", (event) => {
+          if (event.pointerType && event.pointerType !== "mouse") return;
+          if (lockedTerm && lockedTerm !== button) return;
+          openTerm(button, lockedTerm === button);
+        });
+        button.addEventListener("pointerleave", (event) => {
+          if (event.pointerType && event.pointerType !== "mouse") return;
+          if (lockedTerm === button) return;
+          closeTermTimer = window.setTimeout(() => closeTerm(), 70);
+        });
+        button.addEventListener("focus", () => {
+          lockedTerm = null;
+          openTerm(button);
+        });
+        button.addEventListener("blur", () => {
+          if (lockedTerm !== button) closeTerm();
+        });
         button.addEventListener("click", (event) => {
           event.stopPropagation();
-          const nextOpen = button.getAttribute("aria-expanded") !== "true";
-          closeTechnicalTerms(button);
-          button.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+          if (lockedTerm === button) {
+            closeTerm(true);
+            return;
+          }
+          lockedTerm = button;
+          openTerm(button, true);
         });
         button.addEventListener("keydown", (event) => {
           if (event.key !== "Escape") return;
-          button.setAttribute("aria-expanded", "false");
+          closeTerm(true);
           button.focus();
         });
       });
-      document.addEventListener("click", () => closeTechnicalTerms());
+      document.addEventListener("click", () => closeTerm(true));
+      document.addEventListener("scroll", () => closeTerm(true), true);
+      window.addEventListener("resize", () => closeTerm(true));
 
       const handleHash = () => {
         let id = "";

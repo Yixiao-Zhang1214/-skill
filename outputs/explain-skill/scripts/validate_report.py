@@ -98,9 +98,11 @@ class ReportParser(HTMLParser):
         self.scene_types: list[str] = []
         self.scene_provenance = 0
         self.workflow_full = 0
-        self.technical_terms = 0
-        self.technical_term_descriptions: list[str] = []
-        self.technical_tooltips = 0
+        self.explainable_terms = 0
+        self.explainable_term_descriptions: list[str] = []
+        self.term_descriptions = 0
+        self.term_tooltip_portals = 0
+        self.legacy_technical_terms = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -168,13 +170,17 @@ class ReportParser(HTMLParser):
             self.scene_provenance += 1
         if "workflow-full" in classes:
             self.workflow_full += 1
-        if "data-technical-term" in attributes:
-            self.technical_terms += 1
-            self.technical_term_descriptions.append(
+        if "data-explainable-term" in attributes:
+            self.explainable_terms += 1
+            self.explainable_term_descriptions.append(
                 attributes.get("aria-describedby", "")
             )
-        if attributes.get("role") == "tooltip" and "technical-tooltip" in classes:
-            self.technical_tooltips += 1
+        if "explainable-term-description" in classes:
+            self.term_descriptions += 1
+        if attributes.get("role") == "tooltip" and "term-tooltip-portal" in classes:
+            self.term_tooltip_portals += 1
+        if "data-technical-term" in attributes or "technical-term" in classes:
+            self.legacy_technical_terms += 1
         if attributes.get("data-requires-authorization") == "true":
             self.required_setup_badges += 1
         if attributes.get("data-requires-installation") == "true":
@@ -341,17 +347,21 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             errors.append("scene explanation needs one full-workflow disclosure")
     elif parser.workflow_full:
         errors.append("full-workflow disclosure must accompany a scene explanation")
-    if parser.technical_terms != parser.technical_tooltips:
-        errors.append("every technical term needs exactly one tooltip")
+    if parser.explainable_terms != parser.term_descriptions:
+        errors.append("every explainable term needs exactly one static description")
+    if parser.term_tooltip_portals != 1:
+        errors.append("report needs exactly one top-level term tooltip portal")
+    if parser.legacy_technical_terms:
+        errors.append("legacy technical-term components must use explainable-term")
     missing_term_descriptions = sorted(
         {
             description
-            for description in parser.technical_term_descriptions
+            for description in parser.explainable_term_descriptions
             if not description or description not in set(parser.ids)
         }
     )
     if missing_term_descriptions:
-        errors.append("technical terms have missing aria-describedby targets")
+        errors.append("explainable terms have missing aria-describedby targets")
     broken_anchors = sorted(
         {anchor for anchor in parser.anchors if anchor and anchor not in set(parser.ids)}
     )
@@ -374,8 +384,12 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("triggers chapter needs table styling")
     if not re.search(r"\.scene-explanation\b", css):
         errors.append("report template needs scene explanation styling")
-    if not re.search(r"\.technical-tooltip\b", css):
-        errors.append("report template needs technical tooltip styling")
+    if not re.search(r"\.explainable-term\b", css):
+        errors.append("report template needs explainable term styling")
+    if not re.search(r"\.term-tooltip-portal\b", css):
+        errors.append("report template needs the top-level term tooltip portal")
+    if re.search(r"\.(?:technical-term|technical-tooltip)\b", css):
+        errors.append("legacy technical tooltip styling must be removed")
     if "grid-template-columns: repeat(2, minmax(0, 1fr))" not in css:
         errors.append("professional evidence needs a compact two-column index")
     if not re.search(
@@ -450,7 +464,9 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "review_tabs": parser.review_tabs,
             "review_details": parser.review_details,
             "scene_roots": parser.scene_roots,
-            "technical_terms": parser.technical_terms,
+            "explainable_terms": parser.explainable_terms,
+            "term_descriptions": parser.term_descriptions,
+            "term_tooltip_portals": parser.term_tooltip_portals,
         },
     }
 

@@ -686,6 +686,87 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                     "scene_explanation needs at least two distinct evidence references"
                 )
 
+    glossary_value = data.get("glossary", [])
+    if not isinstance(glossary_value, list):
+        errors.append("glossary must be an array")
+    glossary = objects(glossary_value)
+    if isinstance(glossary_value, list) and len(glossary) != len(glossary_value):
+        errors.append("glossary must contain only objects")
+    glossary_evidence_ids: set[str] = set()
+    glossary_ids: set[str] = set()
+    glossary_spellings: dict[str, str] = {}
+    if len(glossary) > 20:
+        errors.append("glossary must contain at most twenty terms")
+    elif glossary and len(glossary) < 5:
+        warnings.append("glossary is short; keep it only if few terms need explanation")
+    elif len(glossary) > 12:
+        warnings.append("glossary is long; prefer five to twelve high-value terms")
+    for index, item in enumerate(glossary):
+        path = f"glossary[{index}]"
+        add_missing(errors, item, ("id", "term", "plain_explanation"), path)
+        term_id = text(item.get("id"))
+        if term_id and not EVIDENCE_ID_RE.fullmatch(term_id):
+            errors.append(f"{path}.id contains unsupported characters")
+        elif term_id in glossary_ids:
+            errors.append(f"{path}.id duplicates {term_id}")
+        glossary_ids.add(term_id)
+
+        term = text(item.get("term"))
+        if len(term) > 60:
+            errors.append(f"{path}.term must contain at most 60 characters")
+        explanation = text(item.get("plain_explanation"))
+        if len(explanation) > 220:
+            errors.append(
+                f"{path}.plain_explanation must contain at most 220 characters"
+            )
+        context_explanation = item.get("context_explanation")
+        if not isinstance(context_explanation, str):
+            errors.append(f"{path}.context_explanation must be a string")
+            context_text = ""
+        else:
+            context_text = text(context_explanation)
+            if len(context_text) > 220:
+                errors.append(
+                    f"{path}.context_explanation must contain at most 220 characters"
+                )
+
+        aliases_value = item.get("aliases")
+        if not isinstance(aliases_value, list):
+            errors.append(f"{path}.aliases must be an array")
+        aliases = strings(aliases_value)
+        if isinstance(aliases_value, list) and len(aliases) != len(aliases_value):
+            errors.append(f"{path}.aliases must contain only non-empty strings")
+        spellings = [term, *aliases]
+        local_spellings: set[str] = set()
+        for spelling in spellings:
+            folded = spelling.casefold()
+            if not folded:
+                continue
+            if len(spelling) > 60:
+                errors.append(
+                    f"{path} contains a term or alias longer than 60 characters"
+                )
+            if folded in local_spellings:
+                errors.append(f"{path} repeats the same term or alias")
+                continue
+            local_spellings.add(folded)
+            owner = glossary_spellings.get(folded)
+            if owner is not None:
+                errors.append(
+                    f"{path} term or alias conflicts with glossary item {owner}"
+                )
+            else:
+                glossary_spellings[folded] = str(index)
+
+        term_evidence = strings(item.get("evidence_ids"))
+        if not isinstance(item.get("evidence_ids"), list):
+            errors.append(f"{path}.evidence_ids must be an array")
+        if context_text and not term_evidence:
+            errors.append(
+                f"{path}.evidence_ids must cite the Skill-specific context explanation"
+            )
+        glossary_evidence_ids.update(term_evidence)
+
     components = collections["components"]
     if not components:
         errors.append("components needs at least one meaningful file or group")
@@ -1030,6 +1111,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             warnings.append(f"structure.nodes[{index}] has no evidence_ids")
         referenced.update(ids)
     referenced.update(scene_evidence_ids)
+    referenced.update(glossary_evidence_ids)
     missing_evidence = sorted(referenced - evidence_ids)
     if missing_evidence:
         errors.append(f"unknown evidence ids referenced: {', '.join(missing_evidence)}")
@@ -1050,6 +1132,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     counts = {name: len(collections[name]) for name in collection_names}
     counts["next_actions"] = len(next_actions)
     counts["scene_explanation"] = 1 if scene else 0
+    counts["glossary"] = len(glossary)
     return {
         "ok": not errors,
         "errors": errors,

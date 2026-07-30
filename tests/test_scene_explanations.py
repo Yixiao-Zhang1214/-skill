@@ -119,8 +119,9 @@ class SceneExplanationTests(unittest.TestCase):
                     self.template,
                 )
                 self.assertIn(f'data-scene-type="{scene_type}"', rendered)
-                self.assertIn("data-technical-term", rendered)
-                self.assertIn('role="tooltip"', rendered)
+                self.assertIn("data-explainable-term", rendered)
+                self.assertIn("data-term-description", rendered)
+                self.assertEqual(rendered.count('role="tooltip"'), 1)
                 self.assertIn("workflow-full", rendered)
 
                 with tempfile.TemporaryDirectory() as raw:

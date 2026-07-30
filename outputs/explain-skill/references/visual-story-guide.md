@@ -67,7 +67,7 @@ Every scene:
 - shows one main relationship instead of every workflow detail
 - keeps the full workflow in a native disclosure below the scene
 - uses plain role and action names in the visible reading path
-- exposes exact technical names through an accessible tooltip
+- exposes exact technical names through the same accessible term component used by the report glossary
 - uses one muted accent color at most
 - remains readable without JavaScript
 
@@ -87,8 +87,12 @@ Never shrink text, invent participants, or turn ordinary files and functions int
 - Map legacy `u-*` hashes to the corresponding current chapter.
 - Use low-shadow, one-pixel hover lift only on bounded content surfaces.
 - Never add a new outer border or inset accent line on hover.
-- A technical-term tooltip must open on hover, keyboard focus, and touch.
-- `Esc` and clicking outside close an open technical-term tooltip.
+- Every explainable term uses one dashed underline, one top-level Tooltip portal, and the same neutral styling.
+- The component supports both accurate-term-to-plain-explanation and plain-label-to-technical-name directions.
+- An explainable-term Tooltip must open on hover, keyboard focus, and touch.
+- `Esc` and clicking outside close an open explainable-term Tooltip.
+- Render the Tooltip at the document body level and keep it inside the viewport. Do not position it inside a clipped card or scene.
+- Mark only the first useful occurrence of a glossary term in each chapter.
 - Motion must communicate focus or state change.
 - Respect `prefers-reduced-motion`.
 

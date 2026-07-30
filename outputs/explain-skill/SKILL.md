@@ -76,6 +76,10 @@ The JSON is the single source for one complete report:
 - Do not create a condition-routing scene. Do not force any scene when evidence is weak, modes are tied, or the scene covers only a minor step.
 - Give every scene actor, event, and artifact evidence. Label the scene as inferred, partially validated, or executed.
 - Use everyday role and action names in the visible scene. Preserve helpful technical names in the on-demand term fields.
+- Build optional `glossary` entries for abstract concepts, acronyms, domain terms, and unfamiliar technical names that materially affect use or judgment.
+- Keep each glossary explanation to one sentence for meaning and, when useful, one sentence for its role in this Skill.
+- Prefer five to twelve glossary entries. Never add entries for ordinary words, exact filenames, commands, or terms already explained in the same sentence.
+- The report marks the first useful occurrence of a glossary term in each chapter. Do not manually repeat the explanation throughout the copy.
 
 Explain, in this order:
 
@@ -149,7 +153,7 @@ Fix every error. Also open the HTML in a browser when possible and inspect:
 - the fixed light color scheme
 - the first-use steps and the full chapter sequence
 - environment compatibility, trigger, workflow preview, design review, and structure interactions
-- any scene explanation, its provenance label, term tooltips, and the no-scene fallback
+- any scene explanation, its provenance label, unified term tooltips, glossary coverage, and the no-scene fallback
 - keyboard focus and disclosure controls
 - readable copy with JavaScript disabled
 - no external resource requests

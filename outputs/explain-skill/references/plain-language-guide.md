@@ -59,6 +59,33 @@ Examples:
 
 Do not add a tooltip to common words such as `file`, `input`, `output`, or `step`. Do not replace an exact filename, command, API, or tool name when the exact name is necessary to act or verify.
 
+## Unfamiliar terms on demand
+
+When an accurate term must remain visible but may be unfamiliar:
+
+1. Keep the accurate term in the sentence.
+2. Add it to the report-level `glossary`.
+3. Explain what it means in one plain sentence.
+4. Add one short context sentence only when the term has a specific role in this Skill.
+
+Examples:
+
+| Visible term | Plain explanation on demand |
+| --- | --- |
+| static analysis | reads files to understand them without running their code |
+| orchestration | the order in which people, agents, or tools hand work to one another |
+| graceful degradation | what remains useful when an optional capability is unavailable |
+| frontmatter | the small metadata block at the top of a Markdown file |
+
+Choose terms that affect the reader's ability to start, follow the workflow, understand a dependency, or judge a risk. Prefer five to twelve entries per report and never exceed twenty.
+
+The same unified component serves both directions:
+
+- accurate term visible, plain explanation on demand
+- plain role or action visible, exact technical name on demand
+
+Use a dashed underline only on the first useful occurrence of the same term in each chapter. Repetition should not turn the page into a glossary.
+
 ## Avoid
 
 - unexplained acronyms

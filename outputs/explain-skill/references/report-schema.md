@@ -12,6 +12,7 @@
 - [Workflow](#workflow)
 - [Workflow preview](#workflow-preview)
 - [Scene explanation](#scene-explanation)
+- [Glossary](#glossary)
 - [Components](#components)
 - [Dependencies](#dependencies)
 - [Strengths, limitations, and lessons](#strengths-limitations-and-lessons)
@@ -78,6 +79,7 @@
     "steps": []
   },
   "scene_explanation": null,
+  "glossary": [],
   "components": [],
   "dependencies": [],
   "strengths": [],
@@ -368,6 +370,36 @@ Rules:
 - Use `executed` only when runtime validation is `passed` or `partial`.
 - Use `partial` only when runtime validation is `partial`.
 - Never imply a generated scene is a real transcript, dashboard, interview, or execution log.
+
+## Glossary
+
+`glossary` is optional. It identifies unfamiliar terms that should receive a short plain-language explanation on demand.
+
+```json
+[
+  {
+    "id": "term-static-analysis",
+    "term": "static analysis",
+    "aliases": ["静态分析"],
+    "plain_explanation": "Reads files to understand them without running their code.",
+    "context_explanation": "This report uses it to inspect an unfamiliar Skill more safely.",
+    "evidence_ids": ["ev-inspection"]
+  }
+]
+```
+
+Rules:
+
+- `id` is unique and contains only letters, digits, underscore, or hyphen.
+- `term` is the main exact spelling shown in report copy.
+- `aliases` contains optional exact alternative spellings. It is not a fuzzy matching list.
+- `plain_explanation` is required and explains what the term means in one sentence.
+- `context_explanation` is optional and explains what the term does in this Skill.
+- `evidence_ids` is required when the context explanation makes a claim about the target Skill. It may be empty for a general definition.
+- Prefer five to twelve terms and never exceed twenty.
+- Do not add common words, exact file paths, commands, API names, or terms already explained in the same sentence.
+- The renderer marks only the first useful occurrence of the same term in each chapter and matches longer terms first.
+- Glossary explanations and scene technical names share the same `explainable-term` HTML component.
 
 ## Components
 
