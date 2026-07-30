@@ -97,6 +97,8 @@ class ReportParser(HTMLParser):
         self.scene_roots = 0
         self.scene_types: list[str] = []
         self.scene_provenance = 0
+        self.scene_interview_questions = 0
+        self.scene_interview_answers = 0
         self.workflow_full = 0
         self.explainable_terms = 0
         self.explainable_term_descriptions: list[str] = []
@@ -168,6 +170,10 @@ class ReportParser(HTMLParser):
             self.scene_types.append(attributes.get("data-scene-type", ""))
         if "scene-provenance" in classes:
             self.scene_provenance += 1
+        if "scene-interview-question" in classes:
+            self.scene_interview_questions += 1
+        if "scene-interview-answer" in classes:
+            self.scene_interview_answers += 1
         if "workflow-full" in classes:
             self.workflow_full += 1
         if "data-explainable-term" in attributes:
@@ -345,6 +351,13 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             errors.append("scene explanation needs exactly one provenance label")
         if parser.workflow_full != 1:
             errors.append("scene explanation needs one full-workflow disclosure")
+        if parser.scene_types[0] == "guided_interview":
+            if not parser.scene_interview_questions:
+                errors.append("guided interview needs at least one prompt bubble")
+            if parser.scene_interview_questions != parser.scene_interview_answers:
+                errors.append(
+                    "guided interview prompt and result bubble counts must match"
+                )
     elif parser.workflow_full:
         errors.append("full-workflow disclosure must accompany a scene explanation")
     if parser.explainable_terms != parser.term_descriptions:
@@ -388,6 +401,11 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("report template needs explainable term styling")
     if not re.search(r"\.term-tooltip-portal\b", css):
         errors.append("report template needs the top-level term tooltip portal")
+    for width in ("62%", "78%", "84%", "92%"):
+        if f"max-width: {width}" not in css:
+            errors.append(
+                f"guided interview needs the {width} responsive bubble width"
+            )
     if re.search(r"\.(?:technical-term|technical-tooltip)\b", css):
         errors.append("legacy technical tooltip styling must be removed")
     if "grid-template-columns: repeat(2, minmax(0, 1fr))" not in css:

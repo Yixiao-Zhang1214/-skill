@@ -330,6 +330,7 @@ Do not create a condition-routing scene. Do not force a scene merely because the
       "id": "coordinator",
       "plain_name": "Coordinator",
       "technical_name": "orchestrator agent",
+      "explain_technical_name": true,
       "responsibility": "Delegates work and combines the result.",
       "evidence_ids": ["ev-role"]
     }
@@ -340,6 +341,7 @@ Do not create a condition-routing scene. Do not force a scene merely because the
       "actor_id": "coordinator",
       "plain_action": "Splits the research into three parts.",
       "technical_action": "task delegation",
+      "explain_technical_action": false,
       "input": "The user's research question.",
       "output": "Three bounded research tasks.",
       "state": "planned",
@@ -366,7 +368,11 @@ Rules:
 - Each event references an existing actor, except scene types that intentionally use an empty `actor_id`.
 - Every actor, event, and artifact cites at least one evidence ID.
 - Use an everyday `plain_name` or `plain_action` in the visible scene.
-- Keep exact `technical_name` or `technical_action` for the on-demand tooltip. It may be empty when no technical translation helps.
+- Keep exact `technical_name` or `technical_action` when the mapping may help an expert inspect the report.
+- Leave `explain_technical_name` and `explain_technical_action` false or omit them by default.
+- Set an explanation flag to true only when the exact technical mapping teaches a novice something necessary about the Skill.
+- An enabled explanation flag requires a non-empty corresponding technical name or action.
+- For `guided_interview`, render the prompt on the left and the collected answer or result on the right.
 - Use `executed` only when runtime validation is `passed` or `partial`.
 - Use `partial` only when runtime validation is `partial`.
 - Never imply a generated scene is a real transcript, dashboard, interview, or execution log.
@@ -397,7 +403,8 @@ Rules:
 - `context_explanation` is optional and explains what the term does in this Skill.
 - `evidence_ids` is required when the context explanation makes a claim about the target Skill. It may be empty for a general definition.
 - Prefer five to twelve terms and never exceed twenty.
-- Do not add common words, exact file paths, commands, API names, or terms already explained in the same sentence.
+- Add a term only when a novice probably cannot explain it, misunderstanding it changes use or judgment, nearby copy does not already explain it, and a short definition materially lowers the reading cost.
+- Do not add ordinary role names, ordinary actions, page labels, exact file paths, commands, API names, or terms already explained in the same sentence.
 - The renderer marks only the first useful occurrence of the same term in each chapter and matches longer terms first.
 - Glossary explanations and scene technical names share the same `explainable-term` HTML component.
 

@@ -614,6 +614,16 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                 actor_ids.add(actor_id)
                 if not isinstance(actor.get("technical_name"), str):
                     errors.append(f"{path}.technical_name must be a string")
+                explain_name = actor.get("explain_technical_name", False)
+                if not isinstance(explain_name, bool):
+                    errors.append(
+                        f"{path}.explain_technical_name must be a boolean"
+                    )
+                elif explain_name and not text(actor.get("technical_name")):
+                    errors.append(
+                        f"{path} needs a non-empty technical_name when "
+                        "explain_technical_name is true"
+                    )
                 actor_evidence = strings(actor.get("evidence_ids"))
                 if not isinstance(actor.get("evidence_ids"), list):
                     errors.append(f"{path}.evidence_ids must be an array")
@@ -651,6 +661,16 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
                     errors.append(f"{path}.actor_id is required for {scene_type}")
                 if not isinstance(event.get("technical_action"), str):
                     errors.append(f"{path}.technical_action must be a string")
+                explain_action = event.get("explain_technical_action", False)
+                if not isinstance(explain_action, bool):
+                    errors.append(
+                        f"{path}.explain_technical_action must be a boolean"
+                    )
+                elif explain_action and not text(event.get("technical_action")):
+                    errors.append(
+                        f"{path} needs a non-empty technical_action when "
+                        "explain_technical_action is true"
+                    )
                 state = text(event.get("state")).lower()
                 if state not in SCENE_EVENT_STATES:
                     errors.append(

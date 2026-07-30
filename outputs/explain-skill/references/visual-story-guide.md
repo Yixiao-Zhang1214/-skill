@@ -67,11 +67,20 @@ Every scene:
 - shows one main relationship instead of every workflow detail
 - keeps the full workflow in a native disclosure below the scene
 - uses plain role and action names in the visible reading path
-- exposes exact technical names through the same accessible term component used by the report glossary
+- leaves plain role names and ordinary actions unmarked by default
+- exposes an exact technical name through the accessible term component only when the actor or event explicitly opts in
 - uses one muted accent color at most
 - remains readable without JavaScript
 
 Never shrink text, invent participants, or turn ordinary files and functions into people.
+
+For `guided_interview`, render each exchange as a conversation:
+
+- put the Skill or agent prompt in a short, left-aligned bubble
+- put the collected answer or result in a wider, right-aligned bubble
+- let both bubbles size to their content instead of filling the row
+- keep the DOM order as prompt then result
+- label the result with a plain phrase such as `This step gets`, not the abstract label `output`
 
 ## Interaction rules
 
@@ -89,6 +98,7 @@ Never shrink text, invent participants, or turn ordinary files and functions int
 - Never add a new outer border or inset accent line on hover.
 - Every explainable term uses one dashed underline, one top-level Tooltip portal, and the same neutral styling.
 - The component supports both accurate-term-to-plain-explanation and plain-label-to-technical-name directions.
+- Do not apply the plain-label-to-technical-name direction unless the scene data explicitly opts in.
 - An explainable-term Tooltip must open on hover, keyboard focus, and touch.
 - `Esc` and clicking outside close an open explainable-term Tooltip.
 - Render the Tooltip at the document body level and keep it inside the viewport. Do not position it inside a clipped card or scene.

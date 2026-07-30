@@ -75,10 +75,13 @@ The JSON is the single source for one complete report:
 - Choose at most one of: collaboration chat, sequential production line, editorial review, evidence wall, guided interview, or monitoring control room.
 - Do not create a condition-routing scene. Do not force any scene when evidence is weak, modes are tied, or the scene covers only a minor step.
 - Give every scene actor, event, and artifact evidence. Label the scene as inferred, partially validated, or executed.
-- Use everyday role and action names in the visible scene. Preserve helpful technical names in the on-demand term fields.
+- Use everyday role and action names in the visible scene.
+- Preserve helpful `technical_name` and `technical_action` values, but keep their explanation flags off by default.
+- Set `explain_technical_name` or `explain_technical_action` to true only when the exact technical mapping teaches the reader something necessary about how the Skill works.
 - Build optional `glossary` entries for abstract concepts, acronyms, domain terms, and unfamiliar technical names that materially affect use or judgment.
 - Keep each glossary explanation to one sentence for meaning and, when useful, one sentence for its role in this Skill.
-- Prefer five to twelve glossary entries. Never add entries for ordinary words, exact filenames, commands, or terms already explained in the same sentence.
+- Add a glossary term only when a novice probably cannot explain it, misunderstanding it changes use or judgment, nearby copy does not already explain it, and a short definition materially lowers the reading cost.
+- Prefer five to twelve glossary entries. Never add entries for ordinary role names, ordinary actions, page labels, exact filenames, commands, or terms already explained in the same sentence.
 - The report marks the first useful occurrence of a glossary term in each chapter. Do not manually repeat the explanation throughout the copy.
 
 Explain, in this order:

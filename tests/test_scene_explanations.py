@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for scene explanations and technical-term tooltips."""
+"""Regression tests for scene explanations and opt-in technical-name tooltips."""
 
 from __future__ import annotations
 
@@ -107,6 +107,16 @@ class SceneExplanationTests(unittest.TestCase):
         report["scene_explanation"] = self.make_scene(scene_type)
         return report
 
+    def render_scene(self, scene: dict[str, object]) -> str:
+        return BUILD_REPORT.render_scene_explanation(
+            scene,
+            BUILD_REPORT.labels("zh-CN"),
+            {
+                "ev-resolve": 1,
+                "ev-safe-zip": 2,
+            },
+        )
+
     def test_all_six_scene_types_validate_and_render(self) -> None:
         for scene_type in SCENE_TYPES:
             with self.subTest(scene_type=scene_type):
@@ -129,6 +139,90 @@ class SceneExplanationTests(unittest.TestCase):
                     html_path.write_text(rendered, encoding="utf-8")
                     html_result = VALIDATE_HTML.validate(html_path, 3_000_000)
                 self.assertTrue(html_result["ok"], html_result["errors"])
+
+    def test_plain_scene_roles_and_actions_are_not_tooltips(self) -> None:
+        rendered = self.render_scene(self.make_scene("guided_interview"))
+
+        self.assertIn("协调员", rendered)
+        self.assertIn("确认任务范围", rendered)
+        self.assertNotIn("data-explainable-term", rendered)
+        self.assertNotIn("orchestrator agent", rendered)
+        self.assertNotIn("scope resolution", rendered)
+
+    def test_technical_names_require_explicit_opt_in(self) -> None:
+        scene = self.make_scene("guided_interview")
+        actors = scene["actors"]
+        events = scene["events"]
+        assert isinstance(actors, list)
+        assert isinstance(events, list)
+        actors[0]["explain_technical_name"] = True
+        events[0]["explain_technical_action"] = True
+
+        rendered = self.render_scene(scene)
+
+        self.assertIn("data-explainable-term", rendered)
+        self.assertIn("orchestrator agent", rendered)
+        self.assertIn("scope resolution", rendered)
+        self.assertNotIn("constrained extraction", rendered)
+
+    def test_technical_name_flags_must_be_booleans(self) -> None:
+        report = self.report_with_scene("guided_interview")
+        scene = report["scene_explanation"]
+        assert isinstance(scene, dict)
+        actors = scene["actors"]
+        events = scene["events"]
+        assert isinstance(actors, list)
+        assert isinstance(events, list)
+        actors[0]["explain_technical_name"] = "yes"
+        events[0]["explain_technical_action"] = 1
+
+        result = VALIDATE_DATA.validate(report, None)
+
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any("explain_technical_name must be a boolean" in error for error in result["errors"]),
+            result["errors"],
+        )
+        self.assertTrue(
+            any("explain_technical_action must be a boolean" in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_enabled_technical_name_flags_need_exact_names(self) -> None:
+        report = self.report_with_scene("guided_interview")
+        scene = report["scene_explanation"]
+        assert isinstance(scene, dict)
+        actors = scene["actors"]
+        events = scene["events"]
+        assert isinstance(actors, list)
+        assert isinstance(events, list)
+        actors[0]["technical_name"] = ""
+        actors[0]["explain_technical_name"] = True
+        events[0]["technical_action"] = ""
+        events[0]["explain_technical_action"] = True
+
+        result = VALIDATE_DATA.validate(report, None)
+
+        self.assertFalse(result["ok"])
+        self.assertTrue(
+            any("needs a non-empty technical_name" in error for error in result["errors"]),
+            result["errors"],
+        )
+        self.assertTrue(
+            any("needs a non-empty technical_action" in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_guided_interview_uses_asymmetric_dialogue_bubbles(self) -> None:
+        rendered = self.render_scene(self.make_scene("guided_interview"))
+
+        self.assertIn('class="scene-interview-question"', rendered)
+        self.assertIn('class="scene-interview-answer"', rendered)
+        self.assertIn("这一步得到", rendered)
+        self.assertIn("max-width: 62%", self.template)
+        self.assertIn("max-width: 78%", self.template)
+        self.assertIn("max-width: 84%", self.template)
+        self.assertIn("max-width: 92%", self.template)
 
     def test_old_report_without_scene_remains_valid(self) -> None:
         report = copy.deepcopy(self.base)

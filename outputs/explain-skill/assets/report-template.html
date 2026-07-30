@@ -1515,30 +1515,36 @@
     }
 
     .scene-interview-chat {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
       align-content: start;
     }
 
     .scene-interview-exchange {
-      display: grid;
-      gap: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
     }
 
     .scene-interview-question,
     .scene-interview-answer {
-      width: 100%;
-      padding: 9px 11px;
+      width: fit-content;
+      padding: 10px 12px;
       border-radius: 11px;
+      overflow-wrap: anywhere;
     }
 
     .scene-interview-question {
+      align-self: flex-start;
+      max-width: 62%;
       background: var(--surface-muted);
     }
 
     .scene-interview-answer {
-      justify-self: end;
+      align-self: flex-end;
+      max-width: 78%;
       color: var(--surface);
       background: var(--ink);
     }
@@ -2843,8 +2849,12 @@
         grid-template-columns: 1fr;
       }
 
-      .scene-interview-chat {
-        grid-template-columns: 1fr;
+      .scene-interview-question {
+        max-width: 84%;
+      }
+
+      .scene-interview-answer {
+        max-width: 92%;
       }
 
       .scene-review-people {

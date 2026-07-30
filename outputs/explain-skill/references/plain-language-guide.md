@@ -77,12 +77,19 @@ Examples:
 | graceful degradation | what remains useful when an optional capability is unavailable |
 | frontmatter | the small metadata block at the top of a Markdown file |
 
-Choose terms that affect the reader's ability to start, follow the workflow, understand a dependency, or judge a risk. Prefer five to twelve entries per report and never exceed twenty.
+Add a term only when all four checks pass:
 
-The same unified component serves both directions:
+1. A novice probably cannot explain it in their own words.
+2. Misunderstanding it changes how they use or judge the Skill.
+3. Nearby copy does not already explain it.
+4. A one- or two-sentence definition materially lowers the reading cost.
 
-- accurate term visible, plain explanation on demand
-- plain role or action visible, exact technical name on demand
+Do not mark plain role names such as `intake guide`, ordinary actions such as `collect details`, or page labels such as `input` and `output`.
+
+The unified component can serve both directions:
+
+- accurate term visible, plain explanation on demand by default
+- plain role or action visible, exact technical name only when the scene explicitly opts in
 
 Use a dashed underline only on the first useful occurrence of the same term in each chapter. Repetition should not turn the page into a glossary.
 

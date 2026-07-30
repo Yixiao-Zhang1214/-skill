@@ -140,6 +140,36 @@ def validate_report(data: Any) -> dict[str, Any]:
             fail("scene_explanation must be an object or null")
         if normalized_text(scene.get("type")).lower() not in SCENE_TYPES:
             fail(f"scene_explanation.type must be one of {sorted(SCENE_TYPES)}")
+        for index, actor in enumerate(object_list(scene.get("actors"))):
+            explain_name = actor.get("explain_technical_name", False)
+            if not isinstance(explain_name, bool):
+                fail(
+                    "scene_explanation.actors"
+                    f"[{index}].explain_technical_name must be a boolean"
+                )
+            if explain_name and not normalized_text(
+                actor.get("technical_name")
+            ).strip():
+                fail(
+                    "scene_explanation.actors"
+                    f"[{index}] needs a non-empty technical_name when "
+                    "explain_technical_name is true"
+                )
+        for index, event in enumerate(object_list(scene.get("events"))):
+            explain_action = event.get("explain_technical_action", False)
+            if not isinstance(explain_action, bool):
+                fail(
+                    "scene_explanation.events"
+                    f"[{index}].explain_technical_action must be a boolean"
+                )
+            if explain_action and not normalized_text(
+                event.get("technical_action")
+            ).strip():
+                fail(
+                    "scene_explanation.events"
+                    f"[{index}] needs a non-empty technical_action when "
+                    "explain_technical_action is true"
+                )
     glossary = data.get("glossary", [])
     if not isinstance(glossary, list):
         fail("glossary must be an array")
@@ -290,6 +320,7 @@ def labels(language: str) -> dict[str, str]:
             "scene_from": "来自",
             "scene_to": "交给下一步",
             "scene_collected": "已经收集",
+            "scene_result": "这一步得到",
             "scene_activity": "动作记录",
             "term_plain_explanation": "通俗解释",
             "term_technical_name": "准确名称",
@@ -438,6 +469,7 @@ def labels(language: str) -> dict[str, str]:
         "scene_from": "From",
         "scene_to": "Passed onward",
         "scene_collected": "Collected",
+        "scene_result": "This step gets",
         "scene_activity": "Activity",
         "term_plain_explanation": "Plain explanation",
         "term_technical_name": "Exact name",
@@ -1103,12 +1135,29 @@ def scene_actor_name(
 ) -> str:
     if actor is None:
         return esc(copy["scene_actor_fallback"])
-    return render_plain_term(
-        actor.get("plain_name"),
-        actor.get("technical_name"),
-        term_id,
-        copy,
-    )
+    if actor.get("explain_technical_name") is True:
+        return render_plain_term(
+            actor.get("plain_name"),
+            actor.get("technical_name"),
+            term_id,
+            copy,
+        )
+    return esc(actor.get("plain_name"))
+
+
+def scene_action(
+    event: dict[str, Any],
+    copy: dict[str, str],
+    term_id: str,
+) -> str:
+    if event.get("explain_technical_action") is True:
+        return render_plain_term(
+            event.get("plain_action"),
+            event.get("technical_action"),
+            term_id,
+            copy,
+        )
+    return esc(event.get("plain_action"))
 
 
 def render_collaboration_chat(
@@ -1137,7 +1186,7 @@ def render_collaboration_chat(
             f'{scene_actor_name(actor, copy, f"chat-actor-{index}")}'
             f'<span>{esc(scene_state_label(state, copy))}</span>'
             "</div>"
-            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"chat-action-{index}", copy)}</p>'
+            f'<p>{scene_action(event, copy, f"chat-action-{index}")}</p>'
             '<dl class="scene-io-compact">'
             f'<div><dt>{esc(copy["scene_from"])}</dt><dd>{esc(event.get("input"))}</dd></div>'
             f'<div><dt>{esc(copy["scene_to"])}</dt><dd>{esc(event.get("output"))}</dd></div>'
@@ -1159,7 +1208,7 @@ def render_sequential_pipeline(
         stations.append(
             f'<li class="scene-station" data-scene-state="{esc(state)}">'
             f'<span class="scene-station-number">{index}</span>'
-            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"pipeline-action-{index}", copy)}</h4>'
+            f'<h4>{scene_action(event, copy, f"pipeline-action-{index}")}</h4>'
             f'<p>{esc(event.get("output"))}</p>'
             '<dl class="scene-station-material">'
             f'<div><dt>{esc(copy["input"])}</dt><dd>{esc(event.get("input"))}</dd></div>'
@@ -1212,7 +1261,7 @@ def render_review_editorial(
     for index, event in enumerate(object_list(scene.get("events")), start=1):
         comments.append(
             '<li>'
-            f'<span>{index}</span><div><strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"review-action-{index}", copy)}</strong>'
+            f'<span>{index}</span><div><strong>{scene_action(event, copy, f"review-action-{index}")}</strong>'
             f'<p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</div></li>"
@@ -1238,7 +1287,7 @@ def render_evidence_board(
         notes.append(
             '<article class="scene-evidence-note">'
             f'<span>{index}</span>'
-            f'<h4>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"evidence-action-{index}", copy)}</h4>'
+            f'<h4>{scene_action(event, copy, f"evidence-action-{index}")}</h4>'
             f'<p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</article>"
@@ -1280,8 +1329,8 @@ def render_guided_interview(
         exchanges.append(
             '<li class="scene-interview-exchange">'
             f'<div class="scene-interview-question"><span>{scene_actor_name(actor, copy, f"interview-actor-{index}")}</span>'
-            f'<p>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"interview-action-{index}", copy)}</p></div>'
-            f'<div class="scene-interview-answer"><span>{esc(copy["output"])}</span><p>{esc(event.get("output"))}</p></div>'
+            f'<p>{scene_action(event, copy, f"interview-action-{index}")}</p></div>'
+            f'<div class="scene-interview-answer"><span>{esc(copy["scene_result"])}</span><p>{esc(event.get("output"))}</p></div>'
             "</li>"
         )
         collected.append(
@@ -1330,7 +1379,7 @@ def render_monitoring_room(
         activity.append(
             f'<li data-scene-state="{esc(state)}"><i aria-hidden="true"></i><div>'
             f'<span>{esc(scene_state_label(state, copy))}</span>'
-            f'<strong>{render_plain_term(event.get("plain_action"), event.get("technical_action"), f"monitor-action-{index}", copy)}</strong>'
+            f'<strong>{scene_action(event, copy, f"monitor-action-{index}")}</strong>'
             f'<p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</div></li>"
