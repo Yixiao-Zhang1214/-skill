@@ -2938,18 +2938,36 @@
       }
 
       .js .chapter-nav {
+        --drawer-fade-size: 72px;
         position: fixed;
         inset: 0 auto 0 0;
         z-index: 90;
         width: min(82vw, 300px);
         max-height: 100dvh;
-        padding: 18px 16px 28px;
+        padding: 18px 16px 96px;
         background: var(--surface);
         border: 0;
         border-right: 1px solid var(--line);
         box-shadow: 18px 0 44px rgba(66, 61, 54, .12);
         overflow-y: auto;
         overscroll-behavior: contain;
+        scroll-padding-bottom: calc(var(--drawer-fade-size) + 24px);
+        -webkit-mask-image: linear-gradient(
+          to bottom,
+          rgb(0 0 0 / 1) 0,
+          rgb(0 0 0 / 1) calc(100% - var(--drawer-fade-size)),
+          transparent 100%
+        );
+        mask-image: linear-gradient(
+          to bottom,
+          rgb(0 0 0 / 1) 0,
+          rgb(0 0 0 / 1) calc(100% - var(--drawer-fade-size)),
+          transparent 100%
+        );
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
         transform: translateX(-104%);
         visibility: hidden;
         pointer-events: none;
@@ -3395,6 +3413,15 @@
       }
     }
 
+    @media (max-width: 900px) and (prefers-reduced-transparency: reduce) {
+      .js .chapter-nav {
+        padding-bottom: 28px;
+        scroll-padding-bottom: 24px;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+    }
+
     @media (forced-colors: active) {
       .explainable-term {
         border-bottom: 1px dashed CanvasText;
@@ -3572,10 +3599,10 @@
       </div>
       <ol id="report-chapters">
         <li><a href="#summary">__SUMMARY_LABEL__</a></li>
-        <li><a href="#first-use">__FIRST_USE_LABEL__</a></li>
         <li><a href="#problem">__PROBLEM_LABEL__</a></li>
         <li><a href="#triggers">__TRIGGERS_LABEL__</a></li>
         <li><a href="#workflow">__WORKFLOW_LABEL__</a></li>
+        <li><a href="#first-use">__FIRST_USE_LABEL__</a></li>
         <li><a href="#components">__COMPONENTS_LABEL__</a></li>
         <li><a href="#dependencies">__DEPENDENCIES_LABEL__</a></li>
         <li><a href="#design-review">__DESIGN_REVIEW_LABEL__</a></li>
@@ -3591,11 +3618,6 @@
         __SUMMARY_HTML__
       </section>
 
-      <section class="chapter" id="first-use" data-chapter>
-        <header class="chapter-header"><h2>__FIRST_USE_LABEL__</h2></header>
-        __FIRST_USE_HTML__
-      </section>
-
       <section class="chapter" id="problem" data-chapter>
         <header class="chapter-header"><h2>__PROBLEM_LABEL__</h2></header>
         __PROBLEM_HTML__
@@ -3609,6 +3631,11 @@
       <section class="chapter" id="workflow" data-chapter>
         <header class="chapter-header"><h2>__WORKFLOW_LABEL__</h2></header>
         __WORKFLOW_HTML__
+      </section>
+
+      <section class="chapter" id="first-use" data-chapter>
+        <header class="chapter-header"><h2>__FIRST_USE_LABEL__</h2></header>
+        __FIRST_USE_HTML__
       </section>
 
       <section class="chapter" id="components" data-chapter>

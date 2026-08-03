@@ -266,6 +266,27 @@ class SceneExplanationTests(unittest.TestCase):
             self.template,
         )
 
+    def test_small_screen_navigation_fades_at_bottom(self) -> None:
+        self.assertIn("--drawer-fade-size: 72px", self.template)
+        self.assertIn("-webkit-mask-image: linear-gradient(", self.template)
+        self.assertIn("mask-image: linear-gradient(", self.template)
+        self.assertIn("padding: 18px 16px 96px", self.template)
+        self.assertIn("scroll-padding-bottom: calc(var(--drawer-fade-size) + 24px)", self.template)
+        self.assertIn("prefers-reduced-transparency: reduce", self.template)
+        self.assertIn("-webkit-mask-image: none", self.template)
+        self.assertIn("mask-image: none", self.template)
+
+    def test_first_use_follows_workflow_in_navigation_and_report(self) -> None:
+        nav = self.template.split('<ol id="report-chapters">', 1)[1].split("</ol>", 1)[0]
+        report = self.template.split('<main id="report">', 1)[1].split("</main>", 1)[0]
+        expected_order = ("summary", "problem", "triggers", "workflow", "first-use", "components")
+
+        nav_positions = [nav.index(f'href="#{chapter}"') for chapter in expected_order]
+        report_positions = [report.index(f'id="{chapter}"') for chapter in expected_order]
+
+        self.assertEqual(nav_positions, sorted(nav_positions))
+        self.assertEqual(report_positions, sorted(report_positions))
+
     def test_old_report_without_scene_remains_valid(self) -> None:
         report = copy.deepcopy(self.base)
         report.pop("scene_explanation", None)
