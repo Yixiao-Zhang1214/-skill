@@ -60,6 +60,11 @@ The JSON is the single source for one complete report:
 - Compare the current application with platforms explicitly named by the target Skill.
 - Use `direct` compatibility only when evidence confirms current-platform support and no blocking conflict was found.
 - Use `adaptation_needed` when the Skill relies on another platform's paths, tools, plugins, commands, or APIs.
+- Build `invocation` from an author-provided default prompt or example first, then from a concise phrase derived from the declared trigger description.
+- Keep `invocation.status` identical to the current-host compatibility status. Do not provide a primary phrase when compatibility is unknown.
+- Mark every invocation phrase as author-provided or derived, and cite the evidence used to support it.
+- Add another Skill to `invocation.subskills` only when the target explicitly calls, recommends, configures, or contains it with a documented relationship.
+- Give directly usable subskills their own invocation phrase. For automatic subskills, say when the main Skill calls them and never invent a direct phrase. Use `unknown` when the relationship cannot be confirmed.
 - Build `first_use` from installation, dependency, authorization, input, and trigger evidence.
 - When the target author provides installation instructions, set `first_use.install_documented` to true and preserve the useful instructions in `first_use.author_installation`.
 - A simple “send this link to your current app” suggestion may supplement, but never replace, the author's documented method.
@@ -87,17 +92,18 @@ The JSON is the single source for one complete report:
 Explain, in this order:
 
 1. One natural sentence naming the tool type and the recurring problem it solves.
-2. How a new user starts, what must be installed or authorized, and what remains unknown.
-3. Who benefits and what decision becomes easier.
-4. The situations that should trigger it.
-5. The end-to-end execution journey.
-6. The files and components that make it work.
-7. Required and optional dependencies, tools, permissions, and data movement.
-8. Observable design strengths, in the form “how it works, what it improves, evidence”.
-9. Limitations in the form “when it fails, what happens, how to improve it”.
-10. Reusable lessons in the form “pattern, why it works, when to reuse it”.
-11. Competitors, substitutes, or adjacent approaches.
-12. A short verdict and sensible next actions.
+2. What the user can say to invoke it in the current application, including any explicit subskill relationships.
+3. How a new user starts, what must be installed or authorized, and what remains unknown.
+4. Who benefits and what decision becomes easier.
+5. The situations that should trigger it.
+6. The end-to-end execution journey.
+7. The files and components that make it work.
+8. Required and optional dependencies, tools, permissions, and data movement.
+9. Observable design strengths, in the form “how it works, what it improves, evidence”.
+10. Limitations in the form “when it fails, what happens, how to improve it”.
+11. Reusable lessons in the form “pattern, why it works, when to reuse it”.
+12. Competitors, substitutes, or adjacent approaches.
+13. A short verdict and sensible next actions.
 
 Keep each idea short. Prefer everyday words, concrete verbs, and examples. Preserve exact technical names only when they help the reader verify a claim.
 

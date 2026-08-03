@@ -20,6 +20,7 @@ REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
     "usage_environment",
+    "invocation",
     "first_use",
     "structure",
     "triggers",
@@ -99,13 +100,14 @@ def validate_report(data: Any) -> dict[str, Any]:
         not isinstance(data["meta"], dict)
         or not isinstance(data["summary"], dict)
         or not isinstance(data["usage_environment"], dict)
+        or not isinstance(data["invocation"], dict)
         or not isinstance(data["first_use"], dict)
         or not isinstance(data["workflow_preview"], dict)
         or not isinstance(data["structure"], dict)
     ):
         fail(
-            "meta, summary, usage_environment, first_use, workflow_preview, "
-            "and structure must be objects"
+            "meta, summary, usage_environment, invocation, first_use, "
+            "workflow_preview, and structure must be objects"
         )
     for collection in (
         "triggers",
@@ -134,6 +136,41 @@ def validate_report(data: Any) -> dict[str, Any]:
     repository_url = normalized_text(data["meta"].get("repository_url")).strip()
     if repository_url and not safe_github_url(repository_url):
         fail("meta.repository_url must be an https://github.com/ URL")
+    invocation = data["invocation"]
+    invocation_status = normalized_text(invocation.get("status")).lower()
+    if invocation_status not in {"direct", "adaptation_needed", "unknown"}:
+        fail("invocation.status must be direct, adaptation_needed, or unknown")
+    compatibility = data["usage_environment"].get("compatibility")
+    compatibility_status = (
+        normalized_text(compatibility.get("status")).lower()
+        if isinstance(compatibility, dict)
+        else ""
+    )
+    if compatibility_status and invocation_status != compatibility_status:
+        fail("invocation.status must match usage_environment.compatibility.status")
+    primary = invocation.get("primary")
+    if invocation_status == "unknown":
+        if primary is not None:
+            fail("invocation.primary must be null when status is unknown")
+    elif not isinstance(primary, dict) or not normalized_text(
+        primary.get("phrase")
+    ).strip():
+        fail("invocation.primary needs a phrase for direct or adaptation_needed status")
+    for field in ("alternatives", "subskills"):
+        value = invocation.get(field)
+        if not isinstance(value, list) or len(object_list(value)) != len(value):
+            fail(f"invocation.{field} must contain only objects")
+    for index, subskill in enumerate(object_list(invocation.get("subskills"))):
+        relationship = normalized_text(subskill.get("relationship")).lower()
+        phrase = normalized_text(subskill.get("phrase")).strip()
+        if relationship not in {"direct", "automatic", "unknown"}:
+            fail(f"invocation.subskills[{index}].relationship is unsupported")
+        if relationship == "direct" and not phrase:
+            fail(f"invocation.subskills[{index}] direct relationship needs a phrase")
+        if relationship in {"automatic", "unknown"} and phrase:
+            fail(
+                f"invocation.subskills[{index}] {relationship} relationship cannot have a phrase"
+            )
     scene = data.get("scene_explanation")
     if scene is not None:
         if not isinstance(scene, dict):
@@ -246,6 +283,13 @@ def validate_report(data: Any) -> dict[str, Any]:
         referenced.update(text_list(compatibility.get("evidence_ids")))
         for item in object_list(compatibility.get("reasons")):
             referenced.update(text_list(item.get("evidence_ids")))
+    invocation = data["invocation"]
+    primary_invocation = invocation.get("primary")
+    if isinstance(primary_invocation, dict):
+        referenced.update(text_list(primary_invocation.get("evidence_ids")))
+    for field in ("alternatives", "subskills"):
+        for item in object_list(invocation.get(field)):
+            referenced.update(text_list(item.get("evidence_ids")))
     for item in object_list(data["usage_environment"].get("declared_platforms")):
         referenced.update(text_list(item.get("evidence_ids")))
     for item in object_list(data["workflow_preview"].get("steps")):
@@ -268,6 +312,20 @@ def labels(language: str) -> dict[str, str]:
             "nav_label": "报告目录",
             "nav_short": "目录",
             "summary": "先用 30 秒看懂",
+            "invocation": "怎么唤起它",
+            "invocation_prompt": "你可以这样说",
+            "invocation_documented": "作者提供",
+            "invocation_derived": "根据触发描述整理",
+            "invocation_other": "其他说法",
+            "invocation_copy": "复制这句话",
+            "invocation_copied": "已复制",
+            "invocation_copy_failed": "复制失败，请手动选择",
+            "invocation_unknown": "没有足够证据生成可靠调用语",
+            "invocation_subskills": "它还会找谁帮忙",
+            "subskill_direct": "可以单独使用",
+            "subskill_automatic": "由主 Skill 自动调用",
+            "subskill_unknown": "能否单独使用暂不确定",
+            "subskill_timing": "什么时候会介入",
             "first_use": "首次使用",
             "first_use_status": "当前状态",
             "first_use_ready": "可直接开始",
@@ -421,6 +479,20 @@ def labels(language: str) -> dict[str, str]:
         "nav_label": "Report contents",
         "nav_short": "Contents",
         "summary": "Understand it in 30 seconds",
+        "invocation": "How to invoke it",
+        "invocation_prompt": "Try saying this",
+        "invocation_documented": "Provided by the author",
+        "invocation_derived": "Derived from trigger evidence",
+        "invocation_other": "Other phrases",
+        "invocation_copy": "Copy this phrase",
+        "invocation_copied": "Copied",
+        "invocation_copy_failed": "Copy failed; select the phrase manually",
+        "invocation_unknown": "The evidence does not establish a reliable invocation phrase",
+        "invocation_subskills": "Other Skills it may ask for help",
+        "subskill_direct": "Can be used directly",
+        "subskill_automatic": "Called automatically by the main Skill",
+        "subskill_unknown": "Direct use cannot be confirmed",
+        "subskill_timing": "When it steps in",
         "first_use": "First use",
         "first_use_status": "Current status",
         "first_use_ready": "Ready to start",
@@ -706,6 +778,8 @@ def render_first_use(
         None,
     )
     setup_steps = [item for item in steps if item is not start_step]
+    if not setup_steps and start_step:
+        setup_steps = [start_step]
     step_html = []
     for index, item in enumerate(setup_steps, start=1):
         required = item.get("required") is True
@@ -722,27 +796,6 @@ def render_first_use(
             f'<p>{esc(item.get("action"))}</p>'
             f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</li>"
-        )
-
-    prompt = normalized_text(first_use.get("first_prompt")).strip()
-    if not prompt and start_step:
-        prompt = normalized_text(start_step.get("action")).strip()
-    prompt_html = ""
-    if prompt:
-        prompt_evidence = (
-            evidence_links(
-                start_step.get("evidence_ids"), evidence_index, copy["source"]
-            )
-            if start_step
-            else ""
-        )
-        prompt_html = (
-            '<div class="first-use-prompt">'
-            '<div class="first-use-prompt-copy">'
-            f'<span>{esc(copy["first_prompt"])}</span>'
-            f'<p>“{esc(prompt)}”</p></div>'
-            f'<div class="item-meta">{prompt_evidence}</div>'
-            "</div>"
         )
 
     unknowns = text_list(first_use.get("unknowns"))
@@ -793,9 +846,150 @@ def render_first_use(
         f'<p>{esc(first_use.get("status_text"))}</p>'
         "</div>"
         f'<ol class="first-use-board">{"".join(step_html)}</ol>'
-        + prompt_html
         + installation_html
         + unknowns_html
+    )
+
+
+def render_invocation(
+    invocation: dict[str, Any],
+    usage_environment: dict[str, Any],
+    copy: dict[str, str],
+    evidence_index: dict[str, int],
+) -> str:
+    status = normalized_text(invocation.get("status", "unknown")).lower()
+    status_label = {
+        "direct": copy["compatibility_direct"],
+        "adaptation_needed": copy["compatibility_adaptation_needed"],
+        "unknown": copy["compatibility_unknown"],
+    }.get(status, copy["compatibility_unknown"])
+    host = usage_environment.get("current_host")
+    host_label = (
+        normalized_text(host.get("label")).strip()
+        if isinstance(host, dict)
+        else ""
+    ) or copy["unknown"]
+    primary = invocation.get("primary")
+    primary_html = ""
+    if isinstance(primary, dict) and normalized_text(primary.get("phrase")).strip():
+        basis = normalized_text(primary.get("basis", "derived")).lower()
+        basis_label = (
+            copy["invocation_documented"]
+            if basis == "documented"
+            else copy["invocation_derived"]
+        )
+        primary_html = (
+            '<div class="invocation-primary">'
+            '<div class="invocation-eyebrow">'
+            f'<span>{esc(copy["invocation_prompt"])}</span>'
+            f'<span class="invocation-basis">{esc(basis_label)}</span>'
+            "</div>"
+            '<div class="invocation-phrase-row">'
+            '<p class="invocation-phrase" id="invocation-primary-phrase">'
+            f'{esc(primary.get("phrase"))}</p>'
+            '<button class="invocation-copy" type="button" '
+            'data-copy-invocation data-copy-target="invocation-primary-phrase" '
+            f'data-copy-label="{esc(copy["invocation_copy"])}" '
+            f'data-copied-label="{esc(copy["invocation_copied"])}" '
+            f'data-copy-failed-label="{esc(copy["invocation_copy_failed"])}">'
+            f'{esc(copy["invocation_copy"])}</button>'
+            "</div>"
+            '<span class="copy-feedback" aria-live="polite"></span>'
+            f'<div class="item-meta">{evidence_links(primary.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+            "</div>"
+        )
+    else:
+        primary_html = (
+            '<div class="invocation-primary invocation-primary-unknown">'
+            f'<p>{esc(copy["invocation_unknown"])}</p>'
+            "</div>"
+        )
+
+    alternatives = object_list(invocation.get("alternatives"))
+    alternatives_html = ""
+    if alternatives:
+        items = []
+        for item in alternatives:
+            basis = normalized_text(item.get("basis", "derived")).lower()
+            basis_label = (
+                copy["invocation_documented"]
+                if basis == "documented"
+                else copy["invocation_derived"]
+            )
+            items.append(
+                "<li>"
+                '<div class="invocation-alternative-head">'
+                f'<p>{esc(item.get("phrase"))}</p>'
+                f'<span>{esc(basis_label)}</span>'
+                "</div>"
+                f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+                "</li>"
+            )
+        alternatives_html = (
+            '<details class="invocation-alternatives">'
+            f'<summary>{esc(copy["invocation_other"])} <span>{len(items)}</span></summary>'
+            f'<ul>{"".join(items)}</ul>'
+            "</details>"
+        )
+
+    subskills = object_list(invocation.get("subskills"))
+    subskills_html = ""
+    if subskills:
+        items = []
+        for index, item in enumerate(subskills, start=1):
+            relationship = normalized_text(item.get("relationship", "unknown")).lower()
+            relationship_label = {
+                "direct": copy["subskill_direct"],
+                "automatic": copy["subskill_automatic"],
+                "unknown": copy["subskill_unknown"],
+            }.get(relationship, copy["subskill_unknown"])
+            phrase = normalized_text(item.get("phrase")).strip()
+            phrase_html = ""
+            if relationship == "direct" and phrase:
+                target_id = f"subskill-invocation-{index}"
+                phrase_html = (
+                    '<div class="subskill-phrase-row">'
+                    f'<p id="{target_id}">{esc(phrase)}</p>'
+                    '<button class="invocation-copy" type="button" '
+                    f'data-copy-invocation data-copy-target="{target_id}" '
+                    f'data-copy-label="{esc(copy["invocation_copy"])}" '
+                    f'data-copied-label="{esc(copy["invocation_copied"])}" '
+                    f'data-copy-failed-label="{esc(copy["invocation_copy_failed"])}">'
+                    f'{esc(copy["invocation_copy"])}</button>'
+                    "</div>"
+                    '<span class="copy-feedback" aria-live="polite"></span>'
+                )
+            items.append(
+                f'<details class="invocation-subskill" data-relationship="{esc(relationship)}">'
+                "<summary>"
+                f'<span class="subskill-name">{esc(item.get("name"))}</span>'
+                f'<span class="subskill-relationship">{esc(relationship_label)}</span>'
+                "</summary>"
+                '<div class="subskill-body">'
+                f'<p class="subskill-timing"><span>{esc(copy["subskill_timing"])}</span>{esc(item.get("timing"))}</p>'
+                f'<p class="subskill-note">{esc(item.get("note"))}</p>'
+                f'{phrase_html}'
+                f'<div class="item-meta">{evidence_links(item.get("evidence_ids"), evidence_index, copy["source"])}</div>'
+                "</div></details>"
+            )
+        subskills_html = (
+            '<section class="invocation-subskills">'
+            f'<h3>{esc(copy["invocation_subskills"])}</h3>'
+            f'<div class="invocation-subskill-list">{"".join(items)}</div>'
+            "</section>"
+        )
+
+    return (
+        f'<div class="invocation-card" data-invocation-status="{esc(status)}">'
+        f'{primary_html}'
+        '<aside class="invocation-status">'
+        f'<span>{esc(host_label)}</span>'
+        f'<strong>{esc(status_label)}</strong>'
+        f'<p>{esc(invocation.get("note"))}</p>'
+        "</aside>"
+        "</div>"
+        f'{alternatives_html}'
+        f'{subskills_html}'
     )
 
 
@@ -2087,6 +2281,7 @@ def render(data: dict[str, Any], template: str) -> str:
         "__NAV_CLOSE_LABEL__": esc(copy["close_nav"]),
         "__FOOTER_NOTE__": esc(copy["footer_note"]),
         "__SUMMARY_LABEL__": esc(copy["summary"]),
+        "__INVOCATION_LABEL__": esc(copy["invocation"]),
         "__FIRST_USE_LABEL__": esc(copy["first_use"]),
         "__PROBLEM_LABEL__": esc(copy["problem"]),
         "__TRIGGERS_LABEL__": esc(copy["triggers"]),
@@ -2101,6 +2296,9 @@ def render(data: dict[str, Any], template: str) -> str:
         "__CONCLUSION_LABEL__": esc(copy["conclusion"]),
         "__EVIDENCE_LABEL__": esc(copy["evidence"]),
         "__SUMMARY_HTML__": summary_html,
+        "__INVOCATION_HTML__": render_invocation(
+            data["invocation"], data["usage_environment"], copy, evidence_index
+        ),
         "__FIRST_USE_HTML__": render_first_use(
             data["first_use"], data["usage_environment"], copy, evidence_index
         ),

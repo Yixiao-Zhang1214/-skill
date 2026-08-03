@@ -27,6 +27,8 @@ Do not use the opening to repeat the input, process, and output already shown di
 | Technical phrase | Plain-language version |
 | --- | --- |
 | invocation trigger | when this Skill should step in |
+| invocation phrase | what the user can say to start this Skill |
+| subskill | another Skill that the main Skill may call for one part of the job |
 | orchestration | the order in which the work happens |
 | dependency | something the Skill needs or can use |
 | graceful degradation | what still works when an optional tool is missing |

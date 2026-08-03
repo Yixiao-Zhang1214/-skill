@@ -6,6 +6,7 @@
 
 - [Minimal shape](#minimal-shape)
 - [Usage environment](#usage-environment)
+- [Invocation](#invocation)
 - [First use](#first-use)
 - [Skill structure](#skill-structure)
 - [Triggers](#triggers)
@@ -53,6 +54,13 @@
       "summary": "The available files do not confirm direct support.",
       "reasons": []
     }
+  },
+  "invocation": {
+    "status": "unknown",
+    "primary": null,
+    "alternatives": [],
+    "note": "The files do not establish a reliable phrase for the current application.",
+    "subskills": []
   },
   "first_use": {
     "status": "ready",
@@ -132,6 +140,50 @@
 - Use `direct` only when evidence explicitly supports the current host and no blocking conflict was found.
 - A readable `SKILL.md` is not enough to claim direct compatibility.
 - Keep platform-specific paths, tools, commands, plugins, and APIs in `reasons`.
+
+## Invocation
+
+`invocation` tells the reader what to say in the current application. It is not an installation guide and not a duplicate trigger table.
+
+```json
+{
+  "status": "direct",
+  "primary": {
+    "phrase": "Turn these meeting notes into a concise follow-up brief.",
+    "basis": "documented",
+    "evidence_ids": ["ev-default-prompt"]
+  },
+  "alternatives": [
+    {
+      "phrase": "Summarize the decisions, owners, dates, and open questions in these notes.",
+      "basis": "derived",
+      "evidence_ids": ["ev-description"]
+    }
+  ],
+  "note": "Send the phrase in Codex and attach the meeting notes.",
+  "subskills": [
+    {
+      "name": "calendar-check",
+      "relationship": "automatic",
+      "phrase": "",
+      "timing": "The main Skill calls it when dates need verification.",
+      "note": "No separate invocation is needed.",
+      "evidence_ids": ["ev-calendar-step"]
+    }
+  ]
+}
+```
+
+- `status` is `direct`, `adaptation_needed`, or `unknown`, and must equal `usage_environment.compatibility.status`.
+- `primary` is an object for `direct` and `adaptation_needed`; use `null` for `unknown`.
+- `basis` is `documented` or `derived`.
+- `alternatives` contains at most three unique phrases and is empty when status is `unknown`.
+- Every phrase cites at least one evidence ID.
+- `relationship` is `direct`, `automatic`, or `unknown`.
+- A `direct` subskill needs a phrase. `automatic` and `unknown` subskills keep `phrase` empty.
+- Every subskill includes a plain `timing`, `note`, and at least one evidence ID.
+- Do not infer a subskill from a similar name, a competitor, an ordinary link, or a folder alone.
+- Do not include installation commands, absolute local paths, credentials, secrets, or raw HTML in a phrase.
 
 ## First use
 

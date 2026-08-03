@@ -50,6 +50,32 @@
       ]
     }
   },
+  "invocation": {
+    "status": "direct",
+    "primary": {
+      "phrase": "帮我看懂这个 Skill 是做什么的。",
+      "basis": "documented",
+      "evidence_ids": ["ev-metadata"]
+    },
+    "alternatives": [
+      {
+        "phrase": "分析这个 Skill 的依赖和风险。",
+        "basis": "derived",
+        "evidence_ids": ["ev-purpose"]
+      }
+    ],
+    "note": "可以直接在当前 Codex 中发送。",
+    "subskills": [
+      {
+        "name": "competitive-research-snapshot",
+        "relationship": "automatic",
+        "phrase": "",
+        "timing": "需要补充外部竞品时由主 Skill 调用。",
+        "note": "无需单独唤起。",
+        "evidence_ids": ["ev-research"]
+      }
+    ]
+  },
   "first_use": {
     "status": "ready",
     "status_text": "准备好一个 Skill 目录、SKILL.md 或安全解压后的文件后即可开始；竞品研究和浏览器检查属于可选增强。",

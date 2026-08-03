@@ -14,6 +14,7 @@ from typing import Any
 
 REQUIRED_IDS = {
     "summary",
+    "invocation",
     "first-use",
     "problem",
     "triggers",
@@ -73,12 +74,20 @@ class ReportParser(HTMLParser):
         self.main_count = 0
         self.h1_count = 0
         self.section_stack: list[str] = []
+        self.section_ids: list[str] = []
         self.section_text: dict[str, list[str]] = {}
         self.mode_buttons = 0
         self.mode_panels = 0
         self.mode_navs = 0
         self.first_use_cards = 0
         self.first_use_prompts = 0
+        self.invocation_cards = 0
+        self.invocation_primary = 0
+        self.invocation_statuses: list[str] = []
+        self.invocation_copy_buttons = 0
+        self.invocation_copy_targets: list[str] = []
+        self.invocation_feedback = 0
+        self.invocation_subskills = 0
         self.trigger_tables = 0
         self.trigger_rows = 0
         self.journey_steps = 0
@@ -131,6 +140,7 @@ class ReportParser(HTMLParser):
             section_id = attributes.get("id", "")
             self.section_stack.append(section_id)
             if section_id:
+                self.section_ids.append(section_id)
                 self.section_text.setdefault(section_id, [])
         if attributes.get("id"):
             self.ids.append(attributes["id"])
@@ -145,6 +155,22 @@ class ReportParser(HTMLParser):
             self.first_use_cards += 1
         if "first-use-prompt" in classes:
             self.first_use_prompts += 1
+        if "invocation-card" in classes:
+            self.invocation_cards += 1
+            self.invocation_statuses.append(
+                attributes.get("data-invocation-status", "")
+            )
+        if "invocation-primary" in classes:
+            self.invocation_primary += 1
+        if "invocation-subskills" in classes:
+            self.invocation_subskills += 1
+        if "copy-feedback" in classes:
+            self.invocation_feedback += 1
+        if "data-copy-invocation" in attributes:
+            self.invocation_copy_buttons += 1
+            self.invocation_copy_targets.append(
+                attributes.get("data-copy-target", "")
+            )
         if tag == "table" and "trigger-table" in classes:
             self.trigger_tables += 1
         if tag == "tr" and "trigger-row" in classes:
@@ -313,6 +339,27 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
     )
     if empty_sections:
         errors.append(f"required sections have no static text: {', '.join(empty_sections)}")
+    expected_section_order = [
+        "summary",
+        "invocation",
+        "problem",
+        "triggers",
+        "workflow",
+        "first-use",
+        "components",
+        "dependencies",
+        "design-review",
+        "alternatives",
+        "conclusion",
+        "evidence",
+    ]
+    ordered_positions = [
+        parser.section_ids.index(section_id)
+        for section_id in expected_section_order
+        if section_id in parser.section_ids
+    ]
+    if ordered_positions != sorted(ordered_positions):
+        errors.append("report chapters are not in the required reading order")
     if parser.mode_buttons or parser.mode_panels or parser.mode_navs:
         errors.append("single report must not contain mode-switching controls or panels")
     if parser.first_use_cards > 5:
@@ -321,6 +368,33 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("first-use chapter may contain at most one starting prompt")
     if parser.first_use_cards + parser.first_use_prompts < 1:
         errors.append("first-use chapter needs a setup card or starting prompt")
+    if parser.invocation_cards != 1:
+        errors.append("invocation chapter needs exactly one main invocation card")
+    if parser.invocation_primary != 1:
+        errors.append("invocation chapter needs exactly one primary content region")
+    if parser.invocation_statuses and parser.invocation_statuses[0] not in {
+        "direct",
+        "adaptation_needed",
+        "unknown",
+    }:
+        errors.append("invocation card has an unsupported compatibility status")
+    if (
+        parser.invocation_statuses
+        and parser.invocation_statuses[0] in {"direct", "adaptation_needed"}
+        and parser.invocation_copy_buttons < 1
+    ):
+        errors.append("a usable invocation needs at least one copy control")
+    if parser.invocation_feedback != parser.invocation_copy_buttons:
+        errors.append("every invocation copy control needs one live feedback region")
+    missing_copy_targets = sorted(
+        target
+        for target in parser.invocation_copy_targets
+        if not target or target not in set(parser.ids)
+    )
+    if missing_copy_targets:
+        errors.append("invocation copy controls have missing data-copy-target elements")
+    if parser.invocation_subskills > 1:
+        errors.append("invocation chapter may contain at most one subskill region")
     if parser.trigger_tables != 1:
         errors.append("triggers chapter needs one semantic table")
     if parser.trigger_rows < 1:
@@ -427,6 +501,10 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("CSS contains an external @import or URL")
     if not re.search(r"\.first-use-card\b", css):
         errors.append("first-use chapter needs setup card styling")
+    if not re.search(r"\.invocation-card\b", css):
+        errors.append("invocation chapter needs main card styling")
+    if not re.search(r"\.invocation-copy\b", css):
+        errors.append("invocation chapter needs progressive copy-control styling")
     if not re.search(r"\.trigger-table\b", css):
         errors.append("triggers chapter needs table styling")
     if not re.search(r"\.scene-explanation\b", css):
@@ -505,6 +583,9 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
             "mode_buttons": parser.mode_buttons,
             "first_use_cards": parser.first_use_cards,
             "first_use_prompts": parser.first_use_prompts,
+            "invocation_cards": parser.invocation_cards,
+            "invocation_copy_buttons": parser.invocation_copy_buttons,
+            "invocation_subskills": parser.invocation_subskills,
             "trigger_tables": parser.trigger_tables,
             "trigger_rows": parser.trigger_rows,
             "journey_steps": parser.journey_steps,

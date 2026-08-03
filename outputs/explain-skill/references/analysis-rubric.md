@@ -22,7 +22,18 @@ Identify:
 
 Separate declared triggers from inferred examples.
 
-## 3. Execution journey
+## 3. Invocation
+
+Identify:
+
+- The author's default prompt or explicit usage example.
+- One concise phrase that a user can send in the current application.
+- Whether the phrase is documented or derived from trigger evidence.
+- Explicit references to other Skills and whether each is direct, automatic, or uncertain.
+
+Do not infer a subskill from a shared word, competitor, ordinary link, or folder alone. Never give an automatic or uncertain subskill a direct invocation phrase.
+
+## 4. Execution journey
 
 Reconstruct the intended journey as concrete actions:
 
@@ -30,7 +41,7 @@ Reconstruct the intended journey as concrete actions:
 
 Name branches, optional steps, stopping conditions, and degradation paths. Do not imply that code was executed.
 
-## 4. Current-environment compatibility
+## 5. Current-environment compatibility
 
 Answer compatibility from the user's current application outward:
 
@@ -42,7 +53,7 @@ Answer compatibility from the user's current application outward:
 
 Use `direct` only with explicit current-platform evidence. Use `adaptation_needed` when a foreign platform dependency must be replaced. Use `unknown` when the files do not prove either conclusion.
 
-## 5. Composition
+## 6. Composition
 
 Explain what each meaningful file contributes:
 
@@ -54,7 +65,7 @@ Explain what each meaningful file contributes:
 
 Group low-value boilerplate. Do not create one paragraph per trivial file.
 
-## 6. Dependencies and permissions
+## 7. Dependencies and permissions
 
 Classify every dependency:
 
@@ -65,7 +76,7 @@ Classify every dependency:
 
 For each dependency, say what it enables, what data it can access, and what happens when it is missing.
 
-## 7. Strengths
+## 8. Strengths
 
 Give credit only for observable design choices. Good evidence includes:
 
@@ -80,7 +91,7 @@ Give credit only for observable design choices. Good evidence includes:
 
 Connect every strength to its user benefit.
 
-## 8. Limitations and risks
+## 9. Limitations and risks
 
 Distinguish:
 
@@ -93,13 +104,13 @@ Distinguish:
 
 Do not turn every shell command into a vulnerability. Explain context and likelihood.
 
-## 9. Reusable lessons
+## 10. Reusable lessons
 
 Extract patterns another author could apply. Write each lesson as:
 
 `Pattern -> why it works -> when to copy it -> caution`
 
-## 10. Alternatives
+## 11. Alternatives
 
 Compare by user job, not by feature count. Include:
 
@@ -110,7 +121,7 @@ Compare by user job, not by feature count. Include:
 
 Never invent market position, pricing, adoption, or capabilities.
 
-## 11. Verdict
+## 12. Verdict
 
 End with:
 

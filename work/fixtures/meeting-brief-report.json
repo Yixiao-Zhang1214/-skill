@@ -49,6 +49,23 @@
       ]
     }
   },
+  "invocation": {
+    "status": "direct",
+    "primary": {
+      "phrase": "帮我总结这次会议。",
+      "basis": "documented",
+      "evidence_ids": ["ev-metadata"]
+    },
+    "alternatives": [
+      {
+        "phrase": "把这份会议笔记整理成跟进简报。",
+        "basis": "derived",
+        "evidence_ids": ["ev-description"]
+      }
+    ],
+    "note": "可以直接在当前 Codex 中发送，并附上会议笔记。",
+    "subskills": []
+  },
   "first_use": {
     "status": "ready",
     "status_text": "只要准备好一份会议笔记就能开始；Python 和日历权限只在需要日期处理时使用。",

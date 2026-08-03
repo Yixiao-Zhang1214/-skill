@@ -24,14 +24,29 @@ The report should help a reader answer four questions:
 Write conclusions before implementation detail:
 
 1. outcome and audience
-2. first-use readiness and actions
-3. problem and boundary
-4. trigger examples
-5. execution journey
-6. files and dependencies
-7. strengths, limitations, and lessons
-8. alternatives and verdict
-9. evidence and coverage
+2. one reliable invocation phrase for the current application
+3. first-use readiness and actions
+4. problem and boundary
+5. trigger examples
+6. execution journey
+7. files and dependencies
+8. strengths, limitations, and lessons
+9. alternatives and verdict
+10. evidence and coverage
+
+## Invocation contract
+
+- Lead with one short phrase the user can actually send.
+- Prefer an author-provided default prompt or example over a derived phrase.
+- Label every phrase as author-provided or derived from trigger evidence.
+- Keep the invocation status identical to the current-host compatibility status.
+- When compatibility is unknown, explain the gap instead of inventing a phrase.
+- Keep alternatives to three or fewer and do not repeat trigger-table examples mechanically.
+- Treat another Skill as a subskill only when an explicit call, recommendation, configuration, or documented nested package proves the relationship.
+- Give a direct subskill its own phrase only when evidence supports direct use.
+- For an automatic subskill, say when the main Skill calls it and that the user does not need to invoke it separately.
+- For an uncertain relationship, state that direct use cannot be confirmed and omit the phrase.
+- Never put installation commands, absolute local paths, credentials, or secrets in an invocation phrase.
 
 ## First-use contract
 
@@ -60,6 +75,14 @@ Write conclusions before implementation detail:
 - Describe the repeated problem without marketing language.
 - Write a balanced verdict in one or two sentences.
 - Include two or three `best_for` and `not_for` items.
+
+### Invocation
+
+- Provide one primary phrase unless current-host compatibility is unknown.
+- Keep the phrase natural, task-focused, and short enough to scan.
+- Cite every phrase and every subskill relationship.
+- Show the current-host compatibility next to the phrase.
+- Hide the subskill region completely when no subskills were found.
 
 ### Triggers
 

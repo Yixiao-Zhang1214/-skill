@@ -738,6 +738,266 @@
       overflow-wrap: anywhere;
     }
 
+    .invocation-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(210px, .75fr);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .invocation-primary {
+      min-width: 0;
+      padding: 20px 22px;
+    }
+
+    .invocation-primary-unknown {
+      display: grid;
+      align-items: center;
+      min-height: 124px;
+    }
+
+    .invocation-primary-unknown p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .invocation-eyebrow,
+    .invocation-alternative-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .invocation-eyebrow > span:first-child {
+      color: var(--faint);
+      font-size: .7rem;
+      font-weight: 650;
+    }
+
+    .invocation-basis,
+    .subskill-relationship {
+      display: inline-flex;
+      width: fit-content;
+      padding: 3px 7px;
+      color: var(--muted);
+      background: var(--surface-muted);
+      border-radius: 5px;
+      font-size: .64rem;
+      font-weight: 650;
+    }
+
+    .invocation-phrase-row,
+    .subskill-phrase-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 11px;
+    }
+
+    .invocation-phrase,
+    .subskill-phrase-row p {
+      min-width: 0;
+      margin: 0;
+      color: var(--ink);
+      font-size: 1.06rem;
+      font-weight: 620;
+      line-height: 1.46;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
+    .subskill-phrase-row p {
+      font-size: .84rem;
+    }
+
+    .invocation-copy {
+      display: none;
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 7px 10px;
+      color: var(--surface);
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: .7rem;
+      font-weight: 650;
+      transition:
+        transform var(--motion),
+        box-shadow var(--motion),
+        background-color var(--motion);
+    }
+
+    .js .invocation-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .invocation-copy:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .invocation-copy:active {
+      transform: scale(.97);
+    }
+
+    .copy-feedback {
+      display: block;
+      min-height: 1em;
+      margin-top: 4px;
+      color: var(--faint);
+      font-size: .64rem;
+    }
+
+    .invocation-status {
+      display: grid;
+      align-content: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 20px;
+      background: var(--surface-muted);
+      border-left: 1px solid var(--line);
+    }
+
+    .invocation-status > span {
+      color: var(--faint);
+      font-size: .68rem;
+      font-weight: 650;
+    }
+
+    .invocation-status > strong {
+      font-size: .92rem;
+    }
+
+    .invocation-status > p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.48;
+    }
+
+    .invocation-card[data-invocation-status="adaptation_needed"] .invocation-status > strong,
+    .invocation-card[data-invocation-status="unknown"] .invocation-status > strong {
+      color: var(--risk);
+    }
+
+    .invocation-alternatives {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .invocation-alternatives > summary,
+    .invocation-subskill > summary {
+      display: flex;
+      min-height: 42px;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 650;
+    }
+
+    .invocation-alternatives > summary span {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      background: var(--surface-muted);
+      border-radius: 50%;
+      font-size: .64rem;
+    }
+
+    .invocation-alternatives ul {
+      margin: 0;
+      padding: 0 14px 12px;
+      list-style: none;
+    }
+
+    .invocation-alternatives li {
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .invocation-alternative-head p {
+      margin: 0;
+      color: var(--ink);
+      font-size: .82rem;
+      font-weight: 600;
+    }
+
+    .invocation-alternative-head span {
+      color: var(--faint);
+      font-size: .64rem;
+    }
+
+    .invocation-subskills {
+      margin-top: 22px;
+    }
+
+    .invocation-subskills > h3 {
+      margin-bottom: 10px;
+    }
+
+    .invocation-subskill-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .invocation-subskill {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .subskill-name {
+      min-width: 0;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .invocation-subskill[data-relationship="automatic"] .subskill-relationship,
+    .invocation-subskill[data-relationship="unknown"] .subskill-relationship {
+      color: var(--risk);
+      background: color-mix(in srgb, var(--risk) 8%, var(--surface));
+    }
+
+    .subskill-body {
+      padding: 0 12px 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .subskill-timing,
+    .subskill-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.5;
+    }
+
+    .subskill-timing span {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--faint);
+      font-size: .64rem;
+      font-weight: 650;
+    }
+
     .confidence {
       display: inline-flex;
       align-items: center;
@@ -3033,6 +3293,25 @@
     }
 
     @media (max-width: 760px) {
+      .invocation-card {
+        grid-template-columns: 1fr;
+      }
+
+      .invocation-status {
+        border-top: 1px solid var(--line);
+        border-left: 0;
+      }
+
+      .invocation-subskill-list {
+        grid-template-columns: 1fr;
+      }
+
+      .invocation-phrase-row,
+      .subskill-phrase-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
       .scene-explanation-head {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -3447,6 +3726,7 @@
       .chapter-nav-launch,
       .chapter-nav-backdrop,
       .scene-interview-replay,
+      .invocation-copy,
       .filter-controls {
         display: none !important;
       }
@@ -3599,6 +3879,7 @@
       </div>
       <ol id="report-chapters">
         <li><a href="#summary">__SUMMARY_LABEL__</a></li>
+        <li><a href="#invocation">__INVOCATION_LABEL__</a></li>
         <li><a href="#problem">__PROBLEM_LABEL__</a></li>
         <li><a href="#triggers">__TRIGGERS_LABEL__</a></li>
         <li><a href="#workflow">__WORKFLOW_LABEL__</a></li>
@@ -3616,6 +3897,11 @@
       <section class="chapter" id="summary" data-chapter>
         <header class="chapter-header"><h2>__SUMMARY_LABEL__</h2></header>
         __SUMMARY_HTML__
+      </section>
+
+      <section class="chapter" id="invocation" data-chapter>
+        <header class="chapter-header"><h2>__INVOCATION_LABEL__</h2></header>
+        __INVOCATION_HTML__
       </section>
 
       <section class="chapter" id="problem" data-chapter>
@@ -3843,6 +4129,50 @@
       } else if (chapters[0]) {
         activateChapter(chapters[0].id);
       }
+
+      const copyInvocationButtons = [...document.querySelectorAll("[data-copy-invocation]")];
+      const copyInvocationText = async (value) => {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(value);
+          return;
+        }
+        const field = document.createElement("textarea");
+        field.value = value;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        field.style.pointerEvents = "none";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("copy command failed");
+      };
+
+      copyInvocationButtons.forEach((button) => {
+        if (!(button instanceof HTMLButtonElement)) return;
+        button.addEventListener("click", async () => {
+          const targetId = button.dataset.copyTarget;
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (!(target instanceof HTMLElement)) return;
+          const feedbackRoot = button.closest(".invocation-primary, .subskill-body");
+          const feedback = feedbackRoot?.querySelector(".copy-feedback");
+          const originalLabel = button.dataset.copyLabel || button.textContent || "";
+          try {
+            await copyInvocationText(target.textContent?.trim() || "");
+            const copiedLabel = button.dataset.copiedLabel || originalLabel;
+            button.textContent = copiedLabel;
+            if (feedback instanceof HTMLElement) feedback.textContent = copiedLabel;
+          } catch {
+            const failureLabel = button.dataset.copyFailedLabel || originalLabel;
+            if (feedback instanceof HTMLElement) feedback.textContent = failureLabel;
+          }
+          window.setTimeout(() => {
+            button.textContent = originalLabel;
+            if (feedback instanceof HTMLElement) feedback.textContent = "";
+          }, 1800);
+        });
+      });
 
       const playbackContainers = [...document.querySelectorAll("[data-scene-playback]")];
       const playbackTimers = new Map();

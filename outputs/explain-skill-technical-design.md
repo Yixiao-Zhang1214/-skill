@@ -2,7 +2,7 @@
 
 - 技术对象：`explain-skill`
 - 文档类型：技术架构与实现设计
-- 状态：V1 双模式实现基线
+- 状态：V1 单报告实现基线
 - 日期：2026-07-28
 
 ## 1. 技术目标
@@ -18,7 +18,7 @@
 5. 使用固定模板保证视觉、交互和安全稳定。
 6. 外部 Skill、浏览器和网络能力全部可降级。
 7. 最终用户只收到一个 HTML 文件。
-8. 看懂模式与专业模式共用同一份报告数据，避免结论分叉。
+8. 通俗结论与专业细节共用同一份报告数据，避免结论分叉。
 
 ## 2. 架构原则
 
@@ -57,7 +57,7 @@
 → 结构数据
 → 语义分析
 → 报告数据模型
-→ 看懂投影 + 专业数据 + 真实结构树
+→ 通俗结论 + 专业细节 + 真实结构树
 → 固定模板渲染
 → 静态与浏览器验证
 → 单文件 HTML
@@ -570,7 +570,7 @@ inferred
 
 额外分支进入 `conditions` 或折叠详情，避免视觉过载。
 
-专业模式按数组顺序将节点渲染为单列纵向时间线。每个节点直接显示连续数字、动作和目的。输入、输出、可选状态和证据放进原生 `<details>`，默认收起，打印时展开。流程节点本身不是控件，不提供悬停描边或阴影。
+报告按数组顺序将节点渲染为单列纵向时间线。每个节点直接显示连续数字、动作和目的。输入、输出、可选状态和证据放进原生 `<details>`，默认收起，打印时展开。流程节点本身不是控件，不提供悬停描边或阴影。
 
 ## 9. 报告数据模型
 
@@ -580,14 +580,15 @@ inferred
 {
   "meta": {},
   "summary": {},
-  "understand": {
-    "input": "",
-    "action": "",
-    "output": "",
-    "story": [],
-    "lesson_indexes": [],
-    "limitation_indexes": []
+  "usage_environment": {},
+  "invocation": {
+    "status": "unknown",
+    "primary": null,
+    "alternatives": [],
+    "note": "",
+    "subskills": []
   },
+  "first_use": {},
   "structure": {
     "root_label": "",
     "completeness": "complete",
@@ -596,6 +597,9 @@ inferred
   },
   "triggers": [],
   "workflow": [],
+  "workflow_preview": {},
+  "scene_explanation": null,
+  "glossary": [],
   "components": [],
   "dependencies": [],
   "strengths": [],
@@ -608,7 +612,7 @@ inferred
 }
 ```
 
-`understand` 只保存必要白话摘要和对专业集合的索引。`structure.nodes` 使用相对路径、唯一节点 ID、父节点 ID、类型、白话作用、核心程度、关系和证据引用。完整性只允许 `complete`、`sampled`、`partial` 或 `unknown`。
+`invocation` 保存当前应用中的推荐调用语、依据、兼容状态和已证实的子 Skill 关系。`structure.nodes` 使用相对路径、唯一节点 ID、父节点 ID、类型、白话作用、核心程度、关系和证据引用。完整性只允许 `complete`、`sampled`、`partial` 或 `unknown`。
 
 ### 9.2 元数据
 
@@ -831,12 +835,13 @@ browser:control-in-app-browser
 
 JavaScript 只增强：
 
-- 看懂与专业模式切换。
-- 章节高亮。
-- 触发示例选择。
-- 任务故事阶段选择。
+- 左侧目录、章节高亮和移动端抽屉。
+- 调用语复制与状态反馈。
+- 可选场景说明的播放和重播。
 - 文件树节点选择和目录展开。
 - 依赖筛选。
+- 设计体检分类和条目切换。
+- 陌生术语解释。
 - 证据展开。
 
 ### 11.2 技术栈
@@ -863,7 +868,7 @@ JavaScript 只增强：
 所有核心内容必须直接写入 HTML。
 
 - 目录树使用嵌套列表。
-- 看懂模式先完整显示，随后显示专业模式。
+- 调用语、兼容结论和子 Skill 关系直接写入静态 HTML。
 - 触发判断和任务故事显示为静态列表。
 - 真实结构使用原生 `<details>` 逐项解释。
 - 专业流程的输入、输出和证据使用原生 `<details>`。
@@ -909,15 +914,15 @@ JavaScript 只增强：
 只实现固定组件：
 
 1. `summary-facts`
-2. `mode-switch`
-3. `understand-flow`
-4. `trigger-lab`
-5. `task-story`
-6. `skill-structure-tree`
-7. `before-after`
-8. `workflow-journey`
+2. `invocation-guide`
+3. `first-use-board`
+4. `trigger-table`
+5. `workflow-journey`
+6. `scene-explanation`
+7. `skill-structure-tree`
+8. `before-after`
 9. `dependency-list`
-10. `annotation-list`
+10. `design-review`
 11. `alternative-rail`
 12. `evidence-index`
 
@@ -1018,7 +1023,7 @@ max_output_bytes = 5 MB
 2. 检查页面标题和主要章节。
 3. 检查控制台错误。
 4. 测试章节导航。
-5. 测试双模式 hash 切换。
+5. 测试章节锚点、目录高亮和移动端目录抽屉。
 6. 测试触发判断和任务故事。
 7. 测试真实文件树和窄屏原地解释。
 8. 测试依赖筛选。
@@ -1148,7 +1153,7 @@ max_output_bytes = 5 MB
 - JSON 安全注入。
 - CSP。
 - 章节渲染。
-- 双模式渲染。
+- 单报告渲染与按需展开。
 - 任务故事索引。
 - 结构树和无 JavaScript 降级。
 - 空数组和 unknown 状态。
@@ -1160,8 +1165,8 @@ max_output_bytes = 5 MB
 - 重复 ID。
 - 断裂锚点。
 - 证据缺失。
-- 双模式面板与目录。
-- 六个看懂模式锚点。
+- 左侧目录、移动端抽屉与稳定章节锚点。
+- 调用指令、首次使用、流程、结构和设计体检交互。
 - 结构树交互与原生降级。
 
 ### 18.2 集成测试

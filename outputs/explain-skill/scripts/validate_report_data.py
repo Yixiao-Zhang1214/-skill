@@ -16,6 +16,7 @@ REQUIRED_TOP_LEVEL = {
     "meta",
     "summary",
     "usage_environment",
+    "invocation",
     "first_use",
     "structure",
     "triggers",
@@ -49,6 +50,8 @@ ALTERNATIVE_CATEGORIES = {"direct", "competitor", "substitute", "adjacent"}
 VALIDATION_STATUSES = {"passed", "partial", "failed", "not_performed"}
 FIRST_USE_STATUSES = {"ready", "needs_setup", "incomplete", "unknown"}
 COMPATIBILITY_STATUSES = {"direct", "adaptation_needed", "unknown"}
+INVOCATION_BASES = {"documented", "derived"}
+SUBSKILL_RELATIONSHIPS = {"direct", "automatic", "unknown"}
 WORKFLOW_PREVIEW_MODES = {"static", "partial", "executed", "explanation_only"}
 WORKFLOW_EXAMPLE_SOURCES = {"bundled", "declared", "generated", "none"}
 WORKFLOW_EXAMPLE_STATUSES = {"simulated", "blocked", "executed", "explained"}
@@ -83,6 +86,14 @@ HTML_RE = re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
 EVIDENCE_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 VAGUE_PRAISE_RE = re.compile(
     r"\b(powerful|robust|seamless|revolutionary|next-generation|world-class)\b",
+    re.IGNORECASE,
+)
+ABSOLUTE_PATH_RE = re.compile(
+    r"(?:^|\s)(?:/(?:Users|home|private|var|tmp|etc)/\S+|[A-Za-z]:\\\S+)"
+)
+SECRET_VALUE_RE = re.compile(
+    r"(?:\bsk-[A-Za-z0-9_-]{16,}\b|"
+    r"\b(?:api[_-]?key|token|secret|password)\s*[:=]\s*\S{8,})",
     re.IGNORECASE,
 )
 
@@ -149,6 +160,31 @@ def is_safe_https_url(value: Any) -> bool:
         and not parts.username
         and not parts.password
     )
+
+
+def validate_invocation_phrase(
+    item: dict[str, Any],
+    path: str,
+    errors: list[str],
+    warnings: list[str],
+) -> tuple[str, list[str]]:
+    add_missing(errors, item, ("phrase", "basis"), path)
+    phrase = text(item.get("phrase"))
+    basis = text(item.get("basis")).lower()
+    if basis not in INVOCATION_BASES:
+        errors.append(f"{path}.basis must be one of {sorted(INVOCATION_BASES)}")
+    evidence_ids = strings(item.get("evidence_ids"))
+    if not isinstance(item.get("evidence_ids"), list):
+        errors.append(f"{path}.evidence_ids must be an array")
+    elif not evidence_ids:
+        errors.append(f"{path}.evidence_ids must cite at least one source")
+    if ABSOLUTE_PATH_RE.search(phrase):
+        errors.append(f"{path}.phrase contains an absolute local path")
+    if SECRET_VALUE_RE.search(phrase):
+        errors.append(f"{path}.phrase contains a possible sensitive value")
+    if len(phrase) > 240:
+        warnings.append(f"{path}.phrase is long; keep one invocation focused")
+    return phrase.casefold(), evidence_ids
 
 
 def validate_local_evidence(
@@ -219,6 +255,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
         summary = {}
     first_use = data.get("first_use")
     usage_environment = data.get("usage_environment")
+    invocation = data.get("invocation")
     workflow_preview = data.get("workflow_preview")
     structure = data.get("structure")
     if not isinstance(usage_environment, dict):
@@ -227,6 +264,9 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     if not isinstance(first_use, dict):
         errors.append("first_use must be an object")
         first_use = {}
+    if not isinstance(invocation, dict):
+        errors.append("invocation must be an object")
+        invocation = {}
     if not isinstance(workflow_preview, dict):
         errors.append("workflow_preview must be an object")
         workflow_preview = {}
@@ -315,6 +355,101 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
             errors.append(
                 "direct compatibility needs evidence that the current host is supported"
             )
+
+    add_missing(errors, invocation, ("status", "note"), "invocation")
+    invocation_status = text(invocation.get("status")).lower()
+    if invocation_status not in COMPATIBILITY_STATUSES:
+        errors.append(
+            f"invocation.status must be one of {sorted(COMPATIBILITY_STATUSES)}"
+        )
+    if (
+        invocation_status in COMPATIBILITY_STATUSES
+        and compatibility_status in COMPATIBILITY_STATUSES
+        and invocation_status != compatibility_status
+    ):
+        errors.append(
+            "invocation.status must match usage_environment.compatibility.status"
+        )
+
+    invocation_evidence_ids: set[str] = set()
+    invocation_phrases: set[str] = set()
+    primary = invocation.get("primary")
+    if invocation_status == "unknown":
+        if primary is not None:
+            errors.append("invocation.primary must be null when status is unknown")
+    elif not isinstance(primary, dict):
+        errors.append(
+            "invocation.primary must be an object when status is direct or adaptation_needed"
+        )
+    else:
+        folded, ids = validate_invocation_phrase(
+            primary, "invocation.primary", errors, warnings
+        )
+        if folded:
+            invocation_phrases.add(folded)
+        invocation_evidence_ids.update(ids)
+
+    alternatives_value = invocation.get("alternatives")
+    alternatives = objects(alternatives_value)
+    if not isinstance(alternatives_value, list):
+        errors.append("invocation.alternatives must be an array")
+    elif len(alternatives) != len(alternatives_value):
+        errors.append("invocation.alternatives must contain only objects")
+    if len(alternatives) > 3:
+        errors.append("invocation.alternatives must contain at most three phrases")
+    if invocation_status == "unknown" and alternatives:
+        errors.append("invocation.alternatives must be empty when status is unknown")
+    for index, item in enumerate(alternatives):
+        path = f"invocation.alternatives[{index}]"
+        folded, ids = validate_invocation_phrase(item, path, errors, warnings)
+        if folded in invocation_phrases:
+            errors.append(f"{path}.phrase duplicates another invocation phrase")
+        if folded:
+            invocation_phrases.add(folded)
+        invocation_evidence_ids.update(ids)
+
+    subskills_value = invocation.get("subskills")
+    subskills = objects(subskills_value)
+    if not isinstance(subskills_value, list):
+        errors.append("invocation.subskills must be an array")
+    elif len(subskills) != len(subskills_value):
+        errors.append("invocation.subskills must contain only objects")
+    if len(subskills) > 12:
+        warnings.append("invocation.subskills is long; keep the default list compact")
+    subskill_names: set[str] = set()
+    for index, item in enumerate(subskills):
+        path = f"invocation.subskills[{index}]"
+        add_missing(errors, item, ("name", "relationship", "timing", "note"), path)
+        name = text(item.get("name")).casefold()
+        if name in subskill_names:
+            errors.append(f"{path}.name duplicates another subskill")
+        if name:
+            subskill_names.add(name)
+        relationship = text(item.get("relationship")).lower()
+        if relationship not in SUBSKILL_RELATIONSHIPS:
+            errors.append(
+                f"{path}.relationship must be one of {sorted(SUBSKILL_RELATIONSHIPS)}"
+            )
+        if not isinstance(item.get("phrase"), str):
+            errors.append(f"{path}.phrase must be a string")
+            phrase = ""
+        else:
+            phrase = text(item.get("phrase"))
+        if relationship == "direct" and not phrase:
+            errors.append(f"{path}.phrase must be non-empty for a direct subskill")
+        if relationship in {"automatic", "unknown"} and phrase:
+            errors.append(f"{path}.phrase must be empty for an {relationship} subskill")
+        if phrase:
+            if ABSOLUTE_PATH_RE.search(phrase):
+                errors.append(f"{path}.phrase contains an absolute local path")
+            if SECRET_VALUE_RE.search(phrase):
+                errors.append(f"{path}.phrase contains a possible sensitive value")
+        ids = strings(item.get("evidence_ids"))
+        if not isinstance(item.get("evidence_ids"), list):
+            errors.append(f"{path}.evidence_ids must be an array")
+        elif not ids:
+            errors.append(f"{path}.evidence_ids must cite at least one source")
+        invocation_evidence_ids.update(ids)
 
     add_missing(errors, first_use, ("status", "status_text"), "first_use")
     first_use_status = text(first_use.get("status")).lower()
@@ -1122,6 +1257,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     for index, item in enumerate(compatibility_reasons):
         ids = strings(item.get("evidence_ids"))
         referenced.update(ids)
+    referenced.update(invocation_evidence_ids)
     for index, item in enumerate(preview_steps):
         ids = strings(item.get("evidence_ids"))
         referenced.update(ids)
@@ -1153,6 +1289,7 @@ def validate(data: Any, root: Path | None) -> dict[str, Any]:
     counts["next_actions"] = len(next_actions)
     counts["scene_explanation"] = 1 if scene else 0
     counts["glossary"] = len(glossary)
+    counts["invocation"] = 1 if invocation else 0
     return {
         "ok": not errors,
         "errors": errors,

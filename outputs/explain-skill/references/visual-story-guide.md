@@ -33,7 +33,8 @@ Default dials:
 Each chapter gets one dominant visual:
 
 - summary: one or two natural sentences plus three plain-language facts for audience, input, and output
-- first use: a current-environment compatibility conclusion, a compact setup board, one first request, and author installation details on demand
+- invocation: one compact phrase card with current-host compatibility, evidence, and optional collapsed subskill relationships
+- first use: a current-environment compatibility conclusion, a compact setup board, and author installation details on demand
 - triggers: a semantic comparison table with one example per row
 - problem: equal-height before and after contrast
 - workflow: one evidence-backed everyday scene when a standard scene fits naturally; otherwise numbered rows with the explanation on the left and one concrete example on the right
@@ -89,6 +90,8 @@ For `guided_interview`, render each exchange as a conversation:
 
 - Essential content must exist in the HTML before JavaScript runs.
 - Use buttons only for real state changes and links for navigation.
+- Hide invocation copy buttons until JavaScript is available; keep every phrase as selectable static text.
+- Announce copy success or failure without opening a dialog.
 - Preserve visible keyboard focus.
 - Make hit targets at least 40 by 40 CSS pixels where practical.
 - Use `details` for evidence disclosure.
@@ -122,7 +125,7 @@ For `guided_interview`, render each exchange as a conversation:
 - Allow comparison rails to scroll within their own region.
 - Keep body lines near 65 characters.
 - Use `clamp()` for type and spacing.
-- At 1280 by 720, the first screen should show the title, summary facts, and the start of the next chapter.
+- At 1280 by 720, the first screen should show the title, summary facts, and the start of the invocation chapter.
 
 ## Copy rules
 
