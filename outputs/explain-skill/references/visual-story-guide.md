@@ -9,13 +9,13 @@ Design for a curious nontechnical reader. The page should feel calm, precise, an
 Default dials:
 
 - design variance: 4 of 10
-- motion intensity: 2 of 10
+- motion intensity: 4 of 10
 - visual density: 8 of 10
 
 ## Visual language
 
 - On desktop, use one readable content column with a sticky, collapsible left-side chapter list.
-- On small screens, move the chapter list above the content and make it horizontally scrollable.
+- On small screens, keep the chapter list conceptually on the left and reveal it as an off-canvas drawer.
 - Use a warm light-gray canvas with pure white content surfaces.
 - Use near-black and warm gray for links, active navigation, step lines, borders, and selected states.
 - Render matching trigger examples with a soft warm-gray fill and a stronger neutral outline. Keep non-trigger examples white.
@@ -81,6 +81,9 @@ For `guided_interview`, render each exchange as a conversation:
 - let both bubbles size to their content instead of filling the row
 - keep the DOM order as prompt then result
 - label the result with a plain phrase such as `This step gets`, not the abstract label `output`
+- reveal prompt, result, and the matching collected record in that order when the scene first enters the viewport
+- play automatically only once and provide one small replay button
+- never loop, type out text, or remove static content from the HTML
 
 ## Interaction rules
 
@@ -93,6 +96,11 @@ For `guided_interview`, render each exchange as a conversation:
 - Use `IntersectionObserver`, not scroll event listeners.
 - Remember the desktop navigation state when local storage is available.
 - Store only navigation collapse state.
+- On small screens, open the chapter list from the left over the full-width report.
+- Blur and dim the report while the small-screen directory is open.
+- Close the directory after chapter selection, backdrop click, close-button activation, or `Escape`.
+- Keep keyboard focus inside an open directory and return focus to its launcher after closing.
+- Do not turn the small-screen directory into a horizontal chip rail.
 - Map legacy `u-*` hashes to the corresponding current chapter.
 - Use low-shadow, one-pixel hover lift only on bounded content surfaces.
 - Never add a new outer border or inset accent line on hover.
@@ -105,6 +113,7 @@ For `guided_interview`, render each exchange as a conversation:
 - Mark only the first useful occurrence of a glossary term in each chapter.
 - Motion must communicate focus or state change.
 - Respect `prefers-reduced-motion`.
+- If reduced motion is requested, show every guided-interview message immediately and hide replay controls.
 
 ## Responsive rules
 

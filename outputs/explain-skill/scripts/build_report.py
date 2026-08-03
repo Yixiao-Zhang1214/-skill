@@ -266,6 +266,7 @@ def labels(language: str) -> dict[str, str]:
     if language.lower().startswith("zh"):
         return {
             "nav_label": "报告目录",
+            "nav_short": "目录",
             "summary": "先用 30 秒看懂",
             "first_use": "首次使用",
             "first_use_status": "当前状态",
@@ -321,6 +322,7 @@ def labels(language: str) -> dict[str, str]:
             "scene_to": "交给下一步",
             "scene_collected": "已经收集",
             "scene_result": "这一步得到",
+            "scene_replay": "重播对话",
             "scene_activity": "动作记录",
             "term_plain_explanation": "通俗解释",
             "term_technical_name": "准确名称",
@@ -371,6 +373,8 @@ def labels(language: str) -> dict[str, str]:
             "repository": "查看源码",
             "collapse_nav": "收起目录",
             "expand_nav": "展开目录",
+            "open_nav": "打开目录",
+            "close_nav": "关闭目录",
             "source": "证据",
             "open_detail": "查看技术细节",
             "all": "全部",
@@ -415,6 +419,7 @@ def labels(language: str) -> dict[str, str]:
         }
     return {
         "nav_label": "Report contents",
+        "nav_short": "Contents",
         "summary": "Understand it in 30 seconds",
         "first_use": "First use",
         "first_use_status": "Current status",
@@ -470,6 +475,7 @@ def labels(language: str) -> dict[str, str]:
         "scene_to": "Passed onward",
         "scene_collected": "Collected",
         "scene_result": "This step gets",
+        "scene_replay": "Replay conversation",
         "scene_activity": "Activity",
         "term_plain_explanation": "Plain explanation",
         "term_technical_name": "Exact name",
@@ -520,6 +526,8 @@ def labels(language: str) -> dict[str, str]:
         "repository": "View source",
         "collapse_nav": "Collapse contents",
         "expand_nav": "Expand contents",
+        "open_nav": "Open contents",
+        "close_nav": "Close contents",
         "source": "Evidence",
         "open_detail": "Open technical detail",
         "all": "All",
@@ -1327,21 +1335,25 @@ def render_guided_interview(
         actor = actors_by_id.get(normalized_text(event.get("actor_id")))
         state = normalized_text(event.get("state") or "planned").lower()
         exchanges.append(
-            '<li class="scene-interview-exchange">'
-            f'<div class="scene-interview-question"><span>{scene_actor_name(actor, copy, f"interview-actor-{index}")}</span>'
+            f'<li class="scene-interview-exchange" data-scene-exchange="{index}">'
+            f'<div class="scene-interview-question" data-scene-message="question"><span>{scene_actor_name(actor, copy, f"interview-actor-{index}")}</span>'
             f'<p>{scene_action(event, copy, f"interview-action-{index}")}</p></div>'
-            f'<div class="scene-interview-answer"><span>{esc(copy["scene_result"])}</span><p>{esc(event.get("output"))}</p></div>'
+            f'<div class="scene-interview-answer" data-scene-message="answer"><span>{esc(copy["scene_result"])}</span><p>{esc(event.get("output"))}</p></div>'
             "</li>"
         )
         collected.append(
-            f'<li data-scene-state="{esc(state)}"><span>{index}</span><div>'
+            f'<li data-scene-collected-item data-scene-index="{index}" data-scene-state="{esc(state)}"><span>{index}</span><div>'
             f'<strong>{esc(event.get("input"))}</strong><p>{esc(event.get("output"))}</p>'
             f'<div class="item-meta">{evidence_links(event.get("evidence_ids"), evidence_index, copy["source"])}</div>'
             "</div></li>"
         )
     return (
         '<div class="scene-interview">'
-        f'<ol class="scene-interview-chat">{"".join(exchanges)}</ol>'
+        '<div class="scene-interview-conversation" data-scene-playback>'
+        '<div class="scene-interview-controls">'
+        f'<button class="scene-interview-replay" type="button" data-scene-replay hidden>{esc(copy["scene_replay"])}</button>'
+        '</div>'
+        f'<ol class="scene-interview-chat">{"".join(exchanges)}</ol></div>'
         '<aside class="scene-collected">'
         f'<span>{esc(copy["scene_collected"])}</span>'
         f'<ol>{"".join(collected)}</ol></aside></div>'
@@ -2065,11 +2077,14 @@ def render(data: dict[str, Any], template: str) -> str:
         "__SKILL_NAME__": esc(data["meta"]["skill_name"]),
         "__GENERATED_AT__": esc(generated_at),
         "__NAV_LABEL__": esc(copy["nav_label"]),
+        "__NAV_SHORT_LABEL__": esc(copy["nav_short"]),
         "__SKIP_LABEL__": esc(copy["skip"]),
         "__HEADER_NOTE__": esc(copy["header_note"]),
         "__REPOSITORY_LINK__": render_repository_link(data["meta"], copy),
         "__NAV_COLLAPSE_LABEL__": esc(copy["collapse_nav"]),
         "__NAV_EXPAND_LABEL__": esc(copy["expand_nav"]),
+        "__NAV_OPEN_LABEL__": esc(copy["open_nav"]),
+        "__NAV_CLOSE_LABEL__": esc(copy["close_nav"]),
         "__FOOTER_NOTE__": esc(copy["footer_note"]),
         "__SUMMARY_LABEL__": esc(copy["summary"]),
         "__FIRST_USE_LABEL__": esc(copy["first_use"]),

@@ -50,6 +50,12 @@
       text-rendering: optimizeLegibility;
     }
 
+    body.nav-drawer-open {
+      position: fixed;
+      width: 100%;
+      overflow: hidden;
+    }
+
     a {
       color: var(--accent-ink);
       text-underline-offset: .18em;
@@ -211,7 +217,14 @@
       font-weight: 650;
     }
 
-    .chapter-nav-toggle {
+    .chapter-nav-launch,
+    .chapter-nav-close,
+    .chapter-nav-backdrop {
+      display: none;
+    }
+
+    .chapter-nav-toggle,
+    .chapter-nav-close {
       display: none;
       flex: 0 0 40px;
       width: 40px;
@@ -237,18 +250,21 @@
       display: inline-grid;
     }
 
-    .chapter-nav-toggle span {
+    .chapter-nav-toggle span,
+    .chapter-nav-close span {
       transition: transform var(--motion);
     }
 
-    .chapter-nav-toggle:hover {
+    .chapter-nav-toggle:hover,
+    .chapter-nav-close:hover {
       color: var(--on-accent);
       background: var(--accent);
       border-color: var(--accent);
       box-shadow: var(--shadow);
     }
 
-    .chapter-nav-toggle:active {
+    .chapter-nav-toggle:active,
+    .chapter-nav-close:active {
       transform: scale(.96);
     }
 
@@ -1504,7 +1520,7 @@
       gap: 18px;
     }
 
-    .scene-interview-chat,
+    .scene-interview-conversation,
     .scene-collected {
       margin: 0;
       padding: 14px;
@@ -1514,11 +1530,51 @@
       box-shadow: 0 4px 14px rgba(66, 61, 54, .05);
     }
 
+    .scene-interview-conversation {
+      min-width: 0;
+    }
+
+    .scene-interview-controls {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .scene-interview-replay {
+      min-height: 40px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      color: var(--accent-ink);
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: .68rem;
+      font-weight: 650;
+      transition:
+        color var(--motion),
+        background-color var(--motion),
+        border-color var(--motion),
+        transform var(--motion);
+    }
+
+    .scene-interview-replay:hover {
+      color: var(--surface);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .scene-interview-replay:active {
+      transform: scale(.98);
+    }
+
     .scene-interview-chat {
       display: flex;
       flex-direction: column;
       gap: 18px;
       align-content: start;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
     .scene-interview-exchange {
@@ -1566,6 +1622,21 @@
     .scene-interview-answer p {
       margin: 0;
       font-size: .74rem;
+    }
+
+    .js [data-scene-playback].is-playback-ready [data-scene-message],
+    .js [data-scene-playback].is-playback-ready ~ .scene-collected [data-scene-collected-item] {
+      opacity: 0;
+      transform: translateY(8px);
+      transition:
+        opacity 220ms cubic-bezier(.2, .7, .2, 1),
+        transform 220ms cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .js [data-scene-playback].is-playback-ready [data-scene-message].is-visible,
+    .js [data-scene-playback].is-playback-ready ~ .scene-collected [data-scene-collected-item].is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .scene-collected > span,
@@ -2745,6 +2816,10 @@
     }
 
     @media (max-width: 900px) {
+      .js .report-header {
+        padding-left: 82px;
+      }
+
       .header-inner {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -2770,7 +2845,7 @@
         position: relative;
         top: 0;
         max-height: none;
-        padding: 14px 0;
+        padding: 18px 0 22px;
         border-right: 0;
         border-left: 0;
         border-bottom: 1px solid var(--line);
@@ -2797,34 +2872,145 @@
       }
 
       .report-layout[data-nav-collapsed="true"] .chapter-nav ol {
-        display: flex;
+        display: block;
       }
 
       .chapter-nav ol {
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-        scroll-snap-type: inline mandatory;
+        display: block;
       }
 
       .chapter-nav li {
-        flex: 0 0 auto;
-        scroll-snap-align: start;
+        width: 100%;
       }
 
       .chapter-nav a {
         min-height: 40px;
-        padding: 6px 10px;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        padding: 8px 10px;
+        background: transparent;
+        border: 0;
+        border-left: 2px solid transparent;
+        border-radius: 0 6px 6px 0;
       }
 
       .chapter-nav a:hover,
       .chapter-nav a[aria-current="true"] {
-        color: var(--on-accent);
-        background: var(--accent);
-        border-color: var(--accent);
+        color: var(--accent-ink);
+        background: var(--accent-soft);
+        border-left-color: var(--accent);
+      }
+
+      .js .chapter-nav-launch {
+        position: fixed;
+        top: 14px;
+        left: 14px;
+        z-index: 70;
+        display: inline-flex;
+        min-width: 52px;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        color: var(--accent-ink);
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        font-size: .72rem;
+        font-weight: 650;
+        transition:
+          color var(--motion),
+          background-color var(--motion),
+          border-color var(--motion),
+          transform var(--motion),
+          box-shadow var(--motion);
+      }
+
+      .js .chapter-nav-launch:hover {
+        color: var(--surface);
+        background: var(--ink);
+        border-color: var(--ink);
+        box-shadow: var(--shadow-hover);
+      }
+
+      .js .chapter-nav-launch:active {
+        transform: scale(.97);
+      }
+
+      .js .chapter-nav {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 90;
+        width: min(82vw, 300px);
+        max-height: 100dvh;
+        padding: 18px 16px 28px;
+        background: var(--surface);
+        border: 0;
+        border-right: 1px solid var(--line);
+        box-shadow: 18px 0 44px rgba(66, 61, 54, .12);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translateX(-104%);
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          transform 210ms cubic-bezier(.2, .7, .2, 1),
+          visibility 0s linear 210ms;
+        will-change: transform;
+      }
+
+      .js .report-layout[data-nav-open="true"] .chapter-nav {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+      }
+
+      .js .chapter-nav-head,
+      .js .report-layout[data-nav-collapsed="true"] .chapter-nav-head {
+        position: sticky;
+        top: -18px;
+        z-index: 1;
+        justify-content: space-between;
+        margin: -18px -16px 12px;
+        padding: 18px 16px 12px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .js .chapter-nav-title,
+      .js .report-layout[data-nav-collapsed="true"] .chapter-nav-title,
+      .js .report-layout[data-nav-collapsed="true"] .chapter-nav ol {
+        display: block;
+      }
+
+      .js .chapter-nav-close {
+        display: inline-grid;
+      }
+
+      .js .chapter-nav-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: block;
+        padding: 0;
+        background: rgba(76, 72, 66, .18);
+        border: 0;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        transition:
+          opacity 210ms cubic-bezier(.2, .7, .2, 1),
+          visibility 0s linear 210ms;
+      }
+
+      .js body.nav-drawer-open .chapter-nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
       }
     }
 
@@ -3193,6 +3379,20 @@
       .evidence-ref:hover {
         transform: none !important;
       }
+
+      .js [data-scene-playback] [data-scene-message],
+      .js [data-scene-playback] ~ .scene-collected [data-scene-collected-item] {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .js .chapter-nav-backdrop {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(76, 72, 66, .30);
+      }
     }
 
     @media (forced-colors: active) {
@@ -3217,8 +3417,17 @@
 
       .skip-link,
       .chapter-nav,
+      .chapter-nav-launch,
+      .chapter-nav-backdrop,
+      .scene-interview-replay,
       .filter-controls {
         display: none !important;
+      }
+
+      [data-scene-playback] [data-scene-message],
+      [data-scene-playback] ~ .scene-collected [data-scene-collected-item] {
+        opacity: 1 !important;
+        transform: none !important;
       }
 
       .report-header {
@@ -3323,8 +3532,25 @@
     </div>
   </header>
 
+  <button
+    class="chapter-nav-launch"
+    type="button"
+    aria-expanded="false"
+    aria-controls="report-directory"
+    aria-label="__NAV_OPEN_LABEL__"
+    data-nav-launch
+  ><span aria-hidden="true">__NAV_SHORT_LABEL__</span></button>
+  <button
+    class="chapter-nav-backdrop"
+    type="button"
+    tabindex="-1"
+    aria-hidden="true"
+    aria-label="__NAV_CLOSE_LABEL__"
+    data-nav-backdrop
+  ></button>
+
   <div class="report-layout" data-nav-collapsed="false">
-    <nav class="chapter-nav" aria-label="__NAV_LABEL__">
+    <nav class="chapter-nav" id="report-directory" aria-label="__NAV_LABEL__">
       <div class="chapter-nav-head">
         <p class="chapter-nav-title">__NAV_LABEL__</p>
         <button
@@ -3337,6 +3563,12 @@
           data-collapse-label="__NAV_COLLAPSE_LABEL__"
           data-expand-label="__NAV_EXPAND_LABEL__"
         ><span aria-hidden="true">‹</span></button>
+        <button
+          class="chapter-nav-close"
+          type="button"
+          aria-label="__NAV_CLOSE_LABEL__"
+          data-nav-close
+        ><span aria-hidden="true">×</span></button>
       </div>
       <ol id="report-chapters">
         <li><a href="#summary">__SUMMARY_LABEL__</a></li>
@@ -3432,7 +3664,14 @@
       const navById = new Map(navLinks.map((link) => [link.getAttribute("href").slice(1), link]));
       const reportLayout = document.querySelector(".report-layout");
       const navToggle = document.querySelector("[data-nav-toggle]");
+      const navDrawer = document.getElementById("report-directory");
+      const navLaunch = document.querySelector("[data-nav-launch]");
+      const navClose = document.querySelector("[data-nav-close]");
+      const navBackdrop = document.querySelector("[data-nav-backdrop]");
+      const mobileNavMedia = window.matchMedia("(max-width: 900px)");
       const navStorageKey = "explain-skill-nav-collapsed";
+      let navDrawerOpen = false;
+      let navDrawerScrollY = 0;
       const legacyHashes = new Map([
         ["u-summary", "summary"],
         ["u-triggers", "triggers"],
@@ -3478,6 +3717,88 @@
         });
       }
 
+      const setMobileNav = (open, restoreFocus = true) => {
+        if (
+          !(reportLayout instanceof HTMLElement)
+          || !(navDrawer instanceof HTMLElement)
+          || !(navLaunch instanceof HTMLButtonElement)
+        ) {
+          return;
+        }
+        const shouldOpen = Boolean(open && mobileNavMedia.matches);
+        const wasOpen = navDrawerOpen;
+        navDrawerOpen = shouldOpen;
+        reportLayout.dataset.navOpen = shouldOpen ? "true" : "false";
+        navLaunch.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+        navDrawer.inert = mobileNavMedia.matches && !shouldOpen;
+        if (mobileNavMedia.matches && !shouldOpen) {
+          navDrawer.setAttribute("aria-hidden", "true");
+        } else {
+          navDrawer.removeAttribute("aria-hidden");
+        }
+
+        if (shouldOpen) {
+          navDrawerScrollY = window.scrollY;
+          document.body.style.top = `-${navDrawerScrollY}px`;
+          document.body.classList.add("nav-drawer-open");
+          if (navClose instanceof HTMLButtonElement) navClose.focus();
+          return;
+        }
+
+        const bodyWasLocked = document.body.classList.contains("nav-drawer-open");
+        document.body.classList.remove("nav-drawer-open");
+        document.body.style.top = "";
+        if (bodyWasLocked) {
+          window.scrollTo(0, navDrawerScrollY);
+        }
+        if (wasOpen && restoreFocus) navLaunch.focus();
+      };
+
+      const syncMobileNav = () => setMobileNav(false, false);
+
+      if (
+        navLaunch instanceof HTMLButtonElement
+        && navClose instanceof HTMLButtonElement
+        && navBackdrop instanceof HTMLButtonElement
+        && navDrawer instanceof HTMLElement
+      ) {
+        syncMobileNav();
+        navLaunch.addEventListener("click", () => setMobileNav(true));
+        navClose.addEventListener("click", () => setMobileNav(false));
+        navBackdrop.addEventListener("click", () => setMobileNav(false));
+        navLinks.forEach((link) => {
+          link.addEventListener("click", () => {
+            if (mobileNavMedia.matches) setMobileNav(false, false);
+          });
+        });
+        if (typeof mobileNavMedia.addEventListener === "function") {
+          mobileNavMedia.addEventListener("change", syncMobileNav);
+        } else if (typeof mobileNavMedia.addListener === "function") {
+          mobileNavMedia.addListener(syncMobileNav);
+        }
+        document.addEventListener("keydown", (event) => {
+          if (!navDrawerOpen) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setMobileNav(false);
+            return;
+          }
+          if (event.key !== "Tab") return;
+          const focusable = [...navDrawer.querySelectorAll("a[href], button:not([disabled])")]
+            .filter((element) => element instanceof HTMLElement && !element.hidden && element.getClientRects().length);
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && (document.activeElement === first || !navDrawer.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        });
+      }
+
       const activateChapter = (id) => {
         navLinks.forEach((link) => link.removeAttribute("aria-current"));
         const active = navById.get(id);
@@ -3494,6 +3815,90 @@
         chapters.forEach((chapter) => chapterObserver.observe(chapter));
       } else if (chapters[0]) {
         activateChapter(chapters[0].id);
+      }
+
+      const playbackContainers = [...document.querySelectorAll("[data-scene-playback]")];
+      const playbackTimers = new Map();
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const clearPlaybackTimers = (container) => {
+        const timers = playbackTimers.get(container) || [];
+        timers.forEach((timer) => window.clearTimeout(timer));
+        playbackTimers.set(container, []);
+      };
+
+      const playbackElements = (container) => {
+        const scene = container.closest(".scene-interview");
+        return {
+          messages: [...container.querySelectorAll("[data-scene-message]")],
+          collected: scene
+            ? [...scene.querySelectorAll("[data-scene-collected-item]")]
+            : [],
+        };
+      };
+
+      const resetPlayback = (container) => {
+        clearPlaybackTimers(container);
+        const { messages, collected } = playbackElements(container);
+        [...messages, ...collected].forEach((element) => element.classList.remove("is-visible"));
+        container.classList.remove("is-playback-complete");
+      };
+
+      const playScene = (container) => {
+        resetPlayback(container);
+        const timers = [];
+        const exchanges = [...container.querySelectorAll("[data-scene-exchange]")];
+        const scene = container.closest(".scene-interview");
+        exchanges.forEach((exchange, position) => {
+          const baseDelay = position * 900;
+          const index = exchange.dataset.sceneExchange;
+          const question = exchange.querySelector('[data-scene-message="question"]');
+          const answer = exchange.querySelector('[data-scene-message="answer"]');
+          const collected = index && scene
+            ? scene.querySelector(`[data-scene-collected-item][data-scene-index="${index}"]`)
+            : null;
+          [[question, baseDelay], [answer, baseDelay + 300], [collected, baseDelay + 540]]
+            .forEach(([element, delay]) => {
+              if (!(element instanceof HTMLElement)) return;
+              timers.push(window.setTimeout(() => element.classList.add("is-visible"), delay));
+            });
+        });
+        const completeDelay = Math.max(0, (exchanges.length - 1) * 900 + 800);
+        timers.push(window.setTimeout(() => {
+          const { messages, collected } = playbackElements(container);
+          [...messages, ...collected].forEach((element) => element.classList.add("is-visible"));
+          container.classList.add("is-playback-complete");
+        }, completeDelay));
+        playbackTimers.set(container, timers);
+      };
+
+      if (
+        playbackContainers.length
+        && !reduceMotion
+        && "IntersectionObserver" in window
+      ) {
+        const playbackObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const container = entry.target;
+            if (!(container instanceof HTMLElement)) return;
+            playScene(container);
+            playbackObserver.unobserve(container);
+          });
+        }, { threshold: .18 });
+
+        playbackContainers.forEach((container) => {
+          if (!(container instanceof HTMLElement)) return;
+          const exchanges = container.querySelectorAll("[data-scene-exchange]");
+          if (!exchanges.length) return;
+          const replay = container.querySelector("[data-scene-replay]");
+          container.classList.add("is-playback-ready");
+          if (replay instanceof HTMLButtonElement) {
+            replay.hidden = false;
+            replay.addEventListener("click", () => playScene(container));
+          }
+          playbackObserver.observe(container);
+        });
       }
 
       const filters = [...document.querySelectorAll("[data-filter]")];

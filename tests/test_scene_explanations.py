@@ -224,6 +224,48 @@ class SceneExplanationTests(unittest.TestCase):
         self.assertIn("max-width: 84%", self.template)
         self.assertIn("max-width: 92%", self.template)
 
+    def test_guided_interview_marks_playback_sequence(self) -> None:
+        rendered = self.render_scene(self.make_scene("guided_interview"))
+
+        self.assertIn("data-scene-playback", rendered)
+        self.assertIn("data-scene-replay", rendered)
+        self.assertEqual(rendered.count("data-scene-exchange="), 2)
+        self.assertEqual(rendered.count('data-scene-message="question"'), 2)
+        self.assertEqual(rendered.count('data-scene-message="answer"'), 2)
+        self.assertEqual(rendered.count("data-scene-collected-item"), 2)
+        for index in (1, 2):
+            self.assertIn(f'data-scene-exchange="{index}"', rendered)
+            self.assertIn(f'data-scene-index="{index}"', rendered)
+
+    def test_other_scenes_do_not_render_playback_controls(self) -> None:
+        for scene_type in set(SCENE_TYPES) - {"guided_interview"}:
+            with self.subTest(scene_type=scene_type):
+                rendered = self.render_scene(self.make_scene(scene_type))
+                self.assertNotIn("data-scene-playback", rendered)
+                self.assertNotIn("data-scene-replay", rendered)
+
+    def test_template_contains_guided_interview_playback_controller(self) -> None:
+        self.assertIn("[data-scene-playback]", self.template)
+        self.assertIn("[data-scene-replay]", self.template)
+        self.assertIn("data-scene-collected-item", self.template)
+        self.assertIn("playbackTimers", self.template)
+        self.assertIn("IntersectionObserver", self.template)
+        self.assertIn("prefers-reduced-motion: reduce", self.template)
+        self.assertNotIn('window.addEventListener("scroll"', self.template)
+
+    def test_small_screen_navigation_uses_left_drawer(self) -> None:
+        self.assertIn('id="report-directory"', self.template)
+        self.assertIn("data-nav-launch", self.template)
+        self.assertIn('aria-controls="report-directory"', self.template)
+        self.assertIn("data-nav-backdrop", self.template)
+        self.assertIn("mobileNavMedia", self.template)
+        self.assertIn("nav-drawer-open", self.template)
+        self.assertIn("backdrop-filter: blur(5px)", self.template)
+        self.assertNotIn(
+            ".chapter-nav ol {\n        display: flex;\n        gap: 8px;\n        overflow-x: auto;",
+            self.template,
+        )
+
     def test_old_report_without_scene_remains_valid(self) -> None:
         report = copy.deepcopy(self.base)
         report.pop("scene_explanation", None)

@@ -99,6 +99,12 @@ class ReportParser(HTMLParser):
         self.scene_provenance = 0
         self.scene_interview_questions = 0
         self.scene_interview_answers = 0
+        self.scene_playback_roots = 0
+        self.scene_replay_buttons = 0
+        self.scene_exchange_indexes: list[str] = []
+        self.scene_collected_indexes: list[str] = []
+        self.nav_launchers = 0
+        self.nav_backdrops = 0
         self.workflow_full = 0
         self.explainable_terms = 0
         self.explainable_term_descriptions: list[str] = []
@@ -174,6 +180,18 @@ class ReportParser(HTMLParser):
             self.scene_interview_questions += 1
         if "scene-interview-answer" in classes:
             self.scene_interview_answers += 1
+        if "data-scene-playback" in attributes:
+            self.scene_playback_roots += 1
+        if "data-scene-replay" in attributes:
+            self.scene_replay_buttons += 1
+        if attributes.get("data-scene-exchange"):
+            self.scene_exchange_indexes.append(attributes["data-scene-exchange"])
+        if "data-scene-collected-item" in attributes:
+            self.scene_collected_indexes.append(attributes.get("data-scene-index", ""))
+        if "data-nav-launch" in attributes:
+            self.nav_launchers += 1
+        if "data-nav-backdrop" in attributes:
+            self.nav_backdrops += 1
         if "workflow-full" in classes:
             self.workflow_full += 1
         if "data-explainable-term" in attributes:
@@ -334,6 +352,12 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
         errors.append("design review needs exactly three category tabs")
     if parser.review_details < 3:
         errors.append("design review needs at least one item per category")
+    if parser.nav_launchers != 1:
+        errors.append("report needs exactly one small-screen navigation launcher")
+    if parser.nav_backdrops != 1:
+        errors.append("report needs exactly one navigation backdrop")
+    if "report-directory" not in parser.ids:
+        errors.append("report needs an addressable navigation directory")
     if parser.scene_roots > 1:
         errors.append("workflow may contain at most one scene explanation")
     if parser.scene_roots == 1:
@@ -358,6 +382,16 @@ def validate(path: Path, max_bytes: int) -> dict[str, Any]:
                 errors.append(
                     "guided interview prompt and result bubble counts must match"
                 )
+            if parser.scene_playback_roots != 1:
+                errors.append("guided interview needs exactly one playback controller")
+            if parser.scene_replay_buttons != 1:
+                errors.append("guided interview needs exactly one replay button")
+            if len(parser.scene_exchange_indexes) != parser.scene_interview_questions:
+                errors.append("guided interview exchanges need stable sequence indexes")
+            if parser.scene_exchange_indexes != parser.scene_collected_indexes:
+                errors.append("guided interview exchanges and collected items must align")
+        elif parser.scene_playback_roots or parser.scene_replay_buttons:
+            errors.append("only guided interview scenes may use message playback")
     elif parser.workflow_full:
         errors.append("full-workflow disclosure must accompany a scene explanation")
     if parser.explainable_terms != parser.term_descriptions:
